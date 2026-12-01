@@ -21,6 +21,7 @@ import { checkArithmetic } from '@/quality/arithmetic';
 import type { ApiModelContext } from '@/services/content/turn-content.service';
 import type { AnswerResync } from '@/services/tutor/answer-target';
 import { handleEngagementSignal } from '@/services/tutor/engagement-turn';
+import { isStepAnswer } from '@/services/tutor/procedure-context';
 import { resolveSpokenAnswer, type ChoiceOption } from '@/services/tutor/spoken-answer';
 import { isStaleSilence, type LatestMoveLookup } from '@/services/tutor/stale-silence';
 import { strategiesFor } from '@/services/tutor/strategy-evidence';
@@ -206,6 +207,19 @@ function grade(
       ? (context.answerKey !== null && normalise(answer) === normalise(context.answerKey)) ||
         judged === 'correct'
       : checkArithmetic(context.arithmeticProblem, answer).verdict === 'correct';
+  // P3-08-F1: the latest asking pointed at one step of the method. The whole answer still
+  // closes the item whenever it comes; anything else is graded against the step. No
+  // misconception is matched: the signatures are written for answers to the whole item.
+  const step =
+    correct || context.arithmeticProblem === null ? null : (context.procedureStep ?? null);
+  if (step !== null) {
+    return {
+      correct: isStepAnswer(answer, step),
+      misconception: null,
+      strategies: [],
+      step: step.index,
+    };
+  }
   // P2H-10: several signatures can fit one answer, so the wrong idea this child has already
   // shown outranks a first sighting rather than authored order deciding it silently.
   const misconception = correct

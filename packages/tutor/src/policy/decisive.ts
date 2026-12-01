@@ -31,6 +31,8 @@ export const DECISIVE_REASONS = [
   'engagement_noted',
   // P3-06: the child corrected their own memory; the acknowledgement is fixed text.
   'self_correction',
+  // P3-08-F1: a right step of a written method; the next step is the only thing to do.
+  'procedure_step_right',
 ] as const;
 
 export type DecisiveReason = (typeof DECISIVE_REASONS)[number];

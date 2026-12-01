@@ -52,6 +52,11 @@ export type SessionSnapshot = Readonly<{
    * with no method to walk (a fact, a number-sense question): the policy is then unchanged.
    */
   procedureSteps?: number;
+  /**
+   * P3-08-F1: steps of the current item's method the child has already answered right. Each
+   * is a turn on the item, like a stuck turn, so the next step pointed at counts both.
+   */
+  procedureStepsRight?: number;
 }>;
 
 export type LoadedTurnContext<TModelContext> = Readonly<{
@@ -94,6 +99,12 @@ export type PolicyDecision = Readonly<{
      * required — everything downstream is guessing.
      */
     strategies?: readonly string[];
+    /**
+     * P3-08-F1: this answer was graded against step `step` of the item's written method, not
+     * against the whole item, and `correct` is about that step. A right step leaves the item
+     * open: it is not praise, not a right answer on the skill, and not mastery evidence.
+     */
+    step?: number;
   }> | null;
   terminal: boolean;
   /**

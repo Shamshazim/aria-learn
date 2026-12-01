@@ -104,10 +104,14 @@ function stuckInput<TModelContext>(
 ): Parameters<typeof forbiddenAfterStuck>[0] {
   const before = context.session.wrongOnSkill ?? context.session.consecutiveWrong;
   const correct = decided.graded?.correct;
+  // P3-08-F1: a right step neither clears the run of wrong answers nor adds to it.
+  const step = decided.graded?.step !== undefined && correct === true;
   return {
-    wrongOnSkill: correct === true ? 0 : before + (correct === false ? 1 : 0),
+    wrongOnSkill: step ? before : correct === true ? 0 : before + (correct === false ? 1 : 0),
     stuckOnItem: context.session.consecutiveStuck,
-    newProcedureStep: decided.plan.approach === 'point-to-step' && stepsRemaining(context.session),
+    newProcedureStep:
+      (decided.plan.approach === 'point-to-step' && stepsRemaining(context.session)) ||
+      decided.plan.approach === 'whole-answer',
   };
 }
 

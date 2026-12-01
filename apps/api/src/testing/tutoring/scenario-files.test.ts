@@ -28,6 +28,8 @@ describe('checked-in tutoring scenarios', () => {
       'arrival-after-absence',
       'changed-preference',
       'interruption',
+      // Sorted by file name: `long-division-steps.json` comes before `long-division.json`.
+      'long-division-steps',
       'long-division',
       'question-mid-lesson',
       'recalled-breakthrough',
@@ -59,5 +61,31 @@ describe('checked-in tutoring scenarios', () => {
       'visual-model',
       'prerequisite-step',
     ]);
+  });
+
+  it('runs "long division, step by step" through the production policy (P3-08-F1)', async () => {
+    const scenarios = await loadTutoringScenarios(SCENARIO_DIRECTORY);
+    const scenario = scenarios.find((candidate) => candidate.id === 'long-division-steps');
+    if (scenario === undefined) throw new Error('long-division-steps scenario is missing');
+    const transcript = await replayScenario(scenario, createHarnessTutor(scenario));
+
+    expect(checkTutoringInvariants(transcript).passed).toBe(true);
+    // A right step moves to the next step, never to a new item; only the whole answer closes it.
+    expect(
+      transcript.turns.map((turn) => [
+        turn.evidence.approachId,
+        turn.evidence.stepReached,
+        turn.evidence.stuckOnItem,
+      ]),
+    ).toEqual([
+      ['point-to-step:1', undefined, 1],
+      ['point-to-step:2', 1, 1],
+      ['point-to-step:3', 2, 1],
+      // The stall: step 3 is named, and the stuck count on the item rises to 2.
+      ['point-to-step:4', 3, 2],
+      ['whole-answer', 4, 2],
+      ['specific-evidence', undefined, undefined],
+    ]);
+    expect(transcript.turns.at(-1)?.evidence.plannedMove).toBe('PRAISE');
   });
 });

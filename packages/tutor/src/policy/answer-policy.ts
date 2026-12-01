@@ -1,7 +1,7 @@
 import { shouldReteachWithFix, sighted } from '../scheduler/misconception';
 
 import { nextApproach, outcome, plan, type PolicyOutcome } from './outcome';
-import { nextStepOutcome, stepsRemaining } from './procedure-policy';
+import { nextStepOutcome, stepRightOutcome, stepsRemaining } from './procedure-policy';
 import { MASTERED_TOPIC_REASON, MASTERY_STREAK, nextTopicOutcome } from './stuck-policy';
 
 import type { LoadedTurnContext, PolicyDecision } from '../types';
@@ -19,6 +19,8 @@ export function answerOutcome<TModelContext>(
   context: LoadedTurnContext<TModelContext>,
   graded: Graded,
 ): PolicyOutcome {
+  // P3-08-F1: a right step is not a right answer. The item stays open for the next step.
+  if (graded.correct && graded.step !== undefined) return stepRightOutcome(context, graded);
   if (graded.correct) return correctOutcome(context, graded);
   return wrongAnswerOutcome(context, graded);
 }
