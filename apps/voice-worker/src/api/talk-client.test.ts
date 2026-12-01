@@ -42,7 +42,11 @@ describe('the talk client', () => {
   });
 
   it('raises on a rejected call instead of guessing', async () => {
-    const client = createTalkClient({ baseUrl: 'http://api', token: 'tok', fetcher: fetcher({}, 403) });
+    const client = createTalkClient({
+      baseUrl: 'http://api',
+      token: 'tok',
+      fetcher: fetcher({}, 403),
+    });
     await expect(client.spoken('s1', { connectionEpoch: 2, text: 'hi' })).rejects.toThrow(/403/);
   });
 });
