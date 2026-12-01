@@ -37,6 +37,14 @@ export const ERROR_CODES = {
    * about a child. Its own code because the parent app shows the rule and lets them rephrase.
    */
   VALUE_REJECTED: 'VALUE_REJECTED',
+  /**
+   * X-02: the family's plan does not cover a new session. Its own code because the two
+   * audiences answer it differently: the child app shows the P0-25 "not right now" screen and
+   * never a price; the parent app shows the reason and the way to fix it.
+   */
+  PAYMENT_REQUIRED: 'PAYMENT_REQUIRED',
+  /** X-02: the family's plan covers no more children. Parent-facing only. */
+  CHILD_LIMIT_REACHED: 'CHILD_LIMIT_REACHED',
   INTERNAL: 'INTERNAL',
   SERVICE_UNAVAILABLE: 'SERVICE_UNAVAILABLE',
 } as const;

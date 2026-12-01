@@ -29,18 +29,26 @@ export function createStudentRouter(deps: {
   replay: RequestHandler;
   arrival: ArrivalController;
   sessions: SessionControllers;
+  /**
+   * X-02: whether the family's plan covers starting something now. On the arrival and on a new
+   * session only — a session already under way finishes. Absent means billing is not wired.
+   */
+  entitle?: RequestHandler;
 }): Router {
   const router = Router();
+  const entitle = deps.entitle ?? passThrough;
   router.use('/student', deps.authorize);
   router.post(
     '/student/arrival',
     deps.limit('session'),
+    entitle,
     validate(arrivalRequestSchema, 'body'),
     asyncHandler(deps.arrival),
   );
   router.post(
     '/student/session',
     deps.limit('session'),
+    entitle,
     deps.replay,
     validate(createSessionRequestSchema, 'body'),
     asyncHandler(deps.sessions.create),
@@ -71,3 +79,8 @@ export function createStudentRouter(deps: {
   );
   return router;
 }
+
+/** Where billing is not wired, starting something needs nothing beyond the child gate. */
+const passThrough: RequestHandler = (_request, _response, next) => {
+  next();
+};

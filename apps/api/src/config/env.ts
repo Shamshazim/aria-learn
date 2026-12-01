@@ -3,10 +3,12 @@ import { z } from 'zod';
 import type { Band } from '@aria/shared';
 
 import { authEnvSchema, toAuthConfig, toDemoStudentId } from './auth';
+import { billingEnvSchema, billingIssues, toBillingConfig } from './billing';
 import { withoutBlanks } from './blank';
 import { databaseEnvSchema, toDatabaseConfig } from './database';
 
 import type { AuthConfig } from './auth';
+import type { BillingConfig } from './billing';
 import type { DatabaseConfig } from './database';
 
 /**
@@ -52,6 +54,7 @@ const envObjectSchema = z.object({
 
   ...authEnvSchema.shape,
   ...databaseEnvSchema.shape,
+  ...billingEnvSchema.shape,
 });
 
 export const envSchema = envObjectSchema.superRefine(validateEnvironment);
@@ -86,6 +89,7 @@ function validateEnvironment(env: ParsedEnvironment, context: z.RefinementCtx): 
   validateProductionEnvironment(env, context);
   validateIdentityEnvironment(env, context);
   validateVoiceEnvironment(env, context);
+  for (const issue of billingIssues(env)) addIssue(context, issue.path, issue.message);
 }
 
 /**
@@ -193,6 +197,8 @@ export type AppConfig = {
       }>
     | undefined;
   database: DatabaseConfig;
+  /** X-02. Always present; `enforced` is false until launch. */
+  billing: BillingConfig;
 };
 
 /**
@@ -242,27 +248,31 @@ export function loadConfig(source: NodeJS.ProcessEnv, version: string): AppConfi
     auth: toAuthConfig(env),
     safeguardingWebhookUrl: env.SAFEGUARDING_WEBHOOK_URL,
     safeguardingWebhookToken: env.SAFEGUARDING_WEBHOOK_TOKEN,
-    voice:
-      env.LIVEKIT_URL === undefined ||
-      env.LIVEKIT_API_KEY === undefined ||
-      env.LIVEKIT_API_SECRET === undefined ||
-      env.VOICE_WORKER_TOKEN === undefined
-        ? undefined
-        : {
-            livekitUrl: env.LIVEKIT_URL,
-            apiKey: env.LIVEKIT_API_KEY,
-            apiSecret: env.LIVEKIT_API_SECRET,
-            workerToken: env.VOICE_WORKER_TOKEN,
-            region: env.VOICE_REGION,
-            privacySignoffId: env.VOICE_PRIVACY_SIGNOFF_ID,
-            sttModel: env.VOICE_STT_MODEL,
-            ttsModel: env.VOICE_TTS_MODEL,
-            ttsVoices: {
-              early: env.VOICE_TTS_VOICE_EARLY,
-              middle: env.VOICE_TTS_VOICE_MIDDLE,
-              senior: env.VOICE_TTS_VOICE_SENIOR,
-            },
-          },
+    voice: toVoiceConfig(env),
     database: toDatabaseConfig(env),
+    billing: toBillingConfig(env),
   };
+}
+
+function toVoiceConfig(env: Env): AppConfig['voice'] {
+  return env.LIVEKIT_URL === undefined ||
+    env.LIVEKIT_API_KEY === undefined ||
+    env.LIVEKIT_API_SECRET === undefined ||
+    env.VOICE_WORKER_TOKEN === undefined
+    ? undefined
+    : {
+        livekitUrl: env.LIVEKIT_URL,
+        apiKey: env.LIVEKIT_API_KEY,
+        apiSecret: env.LIVEKIT_API_SECRET,
+        workerToken: env.VOICE_WORKER_TOKEN,
+        region: env.VOICE_REGION,
+        privacySignoffId: env.VOICE_PRIVACY_SIGNOFF_ID,
+        sttModel: env.VOICE_STT_MODEL,
+        ttsModel: env.VOICE_TTS_MODEL,
+        ttsVoices: {
+          early: env.VOICE_TTS_VOICE_EARLY,
+          middle: env.VOICE_TTS_VOICE_MIDDLE,
+          senior: env.VOICE_TTS_VOICE_SENIOR,
+        },
+      };
 }
