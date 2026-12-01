@@ -173,6 +173,10 @@ async function engagementMoves(
 
 function sourceError(error: unknown): Error {
   if (error instanceof ContentUnavailableError || error instanceof TurnRejectedError) return error;
+  // X-02: the family's plan, not the child's turn. A code, never a price, reaches this far.
+  if (error instanceof ApiError && error.code === 'PAYMENT_REQUIRED') {
+    return new ContentUnavailableError('not_now');
+  }
   if (error instanceof ApiError && error.kind === 'http' && isClientRejection(error.status)) {
     return new TurnRejectedError(error.code);
   }

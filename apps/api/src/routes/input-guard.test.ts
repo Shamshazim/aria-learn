@@ -29,6 +29,7 @@ describe('every mounted route', () => {
     expect(routes.map(label)).toContain('POST /student/session/turn');
     // X-02: billing is walked like everything else, the provider's webhook included.
     expect(routes.map(label)).toContain('POST /billing/webhook');
+    expect(routes.map(label)).toContain('POST /parent/disclosure/accept');
   });
 
   it.each(routes.map((route) => [label(route), route] as const))(
@@ -100,6 +101,7 @@ function mountedRoutes(): readonly MountedRoute[] {
         parentAuth: ok,
         controllers: { status: ok, checkout: ok, portal: ok, webhook: ok },
       },
+      disclosure: { parentAuth: ok, controllers: { status: ok, accept: ok, gate: ok } },
       voice: {
         student: { authorize: ok, controller: voiceControllers(ok) },
         worker: {

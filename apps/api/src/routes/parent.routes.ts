@@ -40,8 +40,11 @@ export function createParentRouter(
     access?: ParentAccessControllers;
     /** P3-06: correcting what Aria remembers about a child. */
     memory?: MemoryCorrectionControllers;
-    /** X-02: refuses a new child past the plan's limit. Absent where billing is not wired. */
-    childRoom?: RequestHandler;
+    /**
+     * X-02: run before a child row is written — the cloud disclosure, then the plan's child
+     * limit. Absent where neither is wired.
+     */
+    beforeAddChild?: readonly RequestHandler[];
   }>,
 ): Router {
   const router = Router();
@@ -57,7 +60,7 @@ export function createParentRouter(
   router.get('/parent/children', asyncHandler(deps.controller.listChildren));
   router.post(
     '/parent/children',
-    ...(deps.childRoom === undefined ? [] : [deps.childRoom]),
+    ...(deps.beforeAddChild ?? []),
     validate(createChildRequestSchema, 'body'),
     asyncHandler(deps.controller.addChild),
   );
