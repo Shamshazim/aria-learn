@@ -1,8 +1,10 @@
 import { type Room, Track } from 'livekit-client';
 import { useCallback } from 'react';
 
+import { unlockOnNextTap } from '@/features/voice/model/audio-unlock';
+import { blockerFromMicrophoneError } from '@/features/voice/model/device-capabilities';
 import { setRemoteVolume, startVad } from '@/features/voice/model/voice-audio';
-import type { VoiceState } from '@/features/voice/model/voice-state';
+import { type VoiceState, withBlocker } from '@/features/voice/model/voice-state';
 import { publishAcknowledgement, publishClientEvent } from '@/features/voice/model/voice-transport';
 import type { TurnTimingReporter } from '@/lib/observability/timing';
 
@@ -69,20 +71,48 @@ export function useVoiceActions(refs: VoiceActionRefs): VoiceActions {
  * resolves nothing this page does can make a sound. Everything after it — the microphone, the
  * acknowledgement, the sync, the VAD — is bookkeeping that only matters once there is audio.
  *
+ * X-03: the two refusals are told apart because they mean different things. Sound refused is
+ * "not yet" and waits for a tap; a microphone refused is a fact about the device, and the
+ * screen says so instead of promising a voice that is not coming.
+ *
  * Extracted from the hook rather than written inside the callback because it is a sequence
  * with a failure path, not a one-liner, and a hook should read as a list of what it returns.
  */
 async function enableVoice(refs: VoiceActionRefs): Promise<void> {
-  const { room, generation, enabled, acknowledgedSeq, vad, setState, timings } = refs;
+  const { room, enabled, setState, timings } = refs;
   const activeRoom = room.current;
   if (activeRoom === null) return;
   try {
     await activeRoom.startAudio();
+  } catch {
+    // X-03 / P2-08: the browser wants a gesture first. The session carries on on screen and
+    // the child's next tap, whatever it was for, turns the voice on — never a "tap Aria".
+    setState((current) => ({ ...current, status: 'ready' }));
+    unlockOnNextTap(document, () => enableVoice(refs));
+    return;
+  }
+  try {
     await activeRoom.localParticipant.setMicrophoneEnabled(true, {
       echoCancellation: true,
       noiseSuppression: true,
       autoGainControl: true,
     });
+  } catch (error) {
+    enabled.current = false;
+    timings?.cancel('audible_welcome');
+    const blocker = blockerFromMicrophoneError(error);
+    setState((current) =>
+      blocker === null ? { ...current, status: 'unavailable' } : withBlocker(current, blocker),
+    );
+    return;
+  }
+  await startListening(refs, activeRoom);
+}
+
+/** The microphone is on: acknowledge, sync, and start listening for the child. */
+async function startListening(refs: VoiceActionRefs, activeRoom: Room): Promise<void> {
+  const { generation, enabled, acknowledgedSeq, vad, setState, timings } = refs;
+  try {
     enabled.current = true;
     // X-04: the browser has just permitted sound. That closes `audio_unlocked` and opens the
     // §11 audible-welcome bar, which runs from here to the first sample out of the speaker.

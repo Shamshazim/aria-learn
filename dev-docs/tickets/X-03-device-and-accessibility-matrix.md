@@ -9,6 +9,72 @@
 | **Parallel-safe with** | all Backend tickets |
 | **Size** | M |
 
+## Status
+
+**Part 1 done, 2026-12-01,** on `feat/X-03-device-a11y-matrix`, pending review. It is stacked
+on P3-08-F2 (#49). Everything that a browser on this machine can check is built and passing.
+What needs real hardware, or a voice room (LiveKit plus the worker), is written down to be run,
+not claimed.
+
+**Built:**
+
+- **Device capabilities and the fallback.**
+  - `features/voice/model/device-capabilities.ts` detects WebRTC, `getUserMedia`,
+    `AudioContext`, echo-cancellation support and the microphone permission, without prompting.
+    It names four blockers.
+  - `components/DeviceFallback.tsx` is the one calm notice. It has a line for the child (taps
+    and typing work) and a line for a grown-up with the next step. It has no button and never
+    says "tap Aria".
+  - The voice hook checks for a blocker before asking for a room, so no-WebRTC never requests
+    one, and reads a refused `getUserMedia` as a blocker.
+  - "Talk to Aria" gets a sixth reason, `blocked`, in each band's register.
+- **Two bugs fixed.**
+  - When a browser refused to start sound, turning voice on fell into the same catch as a
+    network failure. The child saw "Voice is taking a break" for the rest of the session. Now
+    the session carries on, on screen, and the child's next tap or key press starts the sound
+    (`model/audio-unlock.ts`).
+  - A refused microphone said the same "taking a break". It is now the `mic-denied` fallback.
+  - The VAD's `AudioContext` is also resumed when an iOS tab comes back to the foreground. Where
+    the browser still refuses, the next tap resumes it.
+- **Tap targets** (`styles/targets.css`): 44 CSS px everywhere and 48 in the early band. Eight
+  controls failed before: the brand link (34 px tall), "Classes" (19), "End session" (34–38) and
+  "Pick another class" in the early band (42–46).
+- **320 px**: the senior top bar was 356 px wide, so it pushed "Classes" off screen. Below
+  480 px it now wraps. The fallback sits in the page rather than over it. At 320 px, a floating
+  bar covered the answer buttons.
+- **Playwright**:
+  - three device projects (`ipad-webkit`, `chromebook`, `android-tablet`), which run
+    `e2e/devices/`;
+  - `e2e/a11y/band-screens.spec.ts` on the twelve band screens (first question, wrong answer,
+    end card and device fallback, per band), covering axe WCAG 2.2 AA serious and critical,
+    tap target size, reduced motion, 320 px reflow, and a fallback that covers no control.
+- **The e2e server is hermetic.** `ARIA_API_PROXY` sends Vite's `/api` forwarding to a closed
+  port during tests, so a developer's running API can no longer answer a call a test forgot to
+  intercept. `E2E_PORT` moves the server off 4173 when something else holds that port.
+- **Docs**: `dev-docs/qa/device-matrix.md` and `apps/web/e2e/manual/voice-device-script.md`.
+
+**Not done, and why:**
+
+- **The arrival → speech → interrupt → answer device run with a fake stream.** It needs a
+  LiveKit server and the voice worker in the test environment, and neither exists here. The
+  autoplay path is covered by a unit test on a stand-in room. The full run belongs with X-01's
+  staging environment.
+- **The manual script on real Tier 1 hardware, and barge-in p95 under 250 ms on each device.**
+  These need the devices and a deployed voice stack.
+- **The stop button as the first tab stop while Aria speaks.** It is not built: it only matters
+  in a live voice session, which the browser suite cannot reach yet.
+- **CPU-throttled VAD (`vad_dropped`) and the Bluetooth push-to-talk fallback.** Neither is
+  built. Both need a live room to be worth anything. The manual script measures Bluetooth false
+  interruptions first, so the fallback is built only if they happen.
+- **The visual baseline.** It fails all 20 snapshots on `main`, independent of this change, so
+  it was not re-recorded here (README: never update to hide a failure). Filed as
+  [X-03-F1](X-03-F1-stale-visual-baseline.md). This PR's visual changes are larger top-bar
+  links, the "Pick another class" button in the early band, the narrow top bar and the fallback
+  notice. They were checked by eye from screenshots.
+- **One existing browser spec also fails on `main`.** `phase1-session` early/tablet: "End
+  session" is never clickable. It fails the same way at `ec363bc` with none of this branch, and
+  is recorded in X-03-F1. The rest of the browser suite passes: 185 tests.
+
 ## Why
 
 A five-year-old uses an iPad in Safari, a third-grader a school Chromebook, a family a
@@ -84,16 +150,19 @@ Accessibility rules:
 
 ## Acceptance criteria
 
-- [ ] `device-matrix.md` lists every Tier 1 and Tier 2 device with its expected behaviour.
+- [x] `device-matrix.md` lists every Tier 1 and Tier 2 device with its expected behaviour.
 - [ ] Device e2e specs run in CI for WebKit, Chromium and an Android descriptor, each
-      completing arrival → speech → interrupt → answer with a fake stream.
-- [ ] axe-core reports zero serious/critical violations on all twelve band screens.
+      completing arrival → speech → interrupt → answer with a fake stream. **Partly done:** the
+      three projects exist and run the fallback, consent and orientation paths. The voice path
+      needs LiveKit (X-01).
+- [x] axe-core reports zero serious/critical violations on all twelve band screens.
 - [ ] Manual script completed on real Tier 1 hardware with results recorded in the PR; every
       failure has a linked fix or ticket.
-- [ ] Autoplay-blocked, mic-denied and no-WebRTC each reach the fallback screen with no
-      demand to click Aria.
-- [ ] Tap targets meet the size rule in every band, asserted by a test.
-- [ ] `prefers-reduced-motion` disables every non-essential animation.
+- [x] Autoplay-blocked, mic-denied and no-WebRTC each reach the fallback screen with no
+      demand to click Aria. Blocked autoplay waits for the next natural tap rather than
+      showing a screen, as the edge cases ask. It is unit-tested; a browser run needs LiveKit.
+- [x] Tap targets meet the size rule in every band, asserted by a test.
+- [x] `prefers-reduced-motion` disables every non-essential animation.
 - [ ] Barge-in silence p95 < 250ms on each Tier 1 device in the manual run.
 
 ## Verification
