@@ -211,3 +211,54 @@ describe('signing a child in', () => {
     await request(app).post('/api/v1/auth/child/refresh').set('Cookie', cookie).expect(401);
   });
 });
+
+describe('a child session bound to its device (X-05)', () => {
+  const TABLET = 'tablet-nonce-aaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+  const LAPTOP = 'laptop-nonce-bbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+
+  it('keeps working on its own device and ends when the cookie turns up elsewhere', async () => {
+    const app = buildApp(buildIdentity());
+    await setPin(app, '4321');
+    const login = await asParent(app, '/api/v1/auth/child/login')
+      .set('x-aria-device-nonce', TABLET)
+      .send({ childId: SAM_ID, pin: '4321' })
+      .expect(200);
+    const cookie = cookieFrom(login);
+    const refreshed = await request(app)
+      .post('/api/v1/auth/child/refresh')
+      .set('Cookie', cookie)
+      .set('x-aria-device-nonce', TABLET)
+      .expect(200);
+    const rotated = cookieFrom(refreshed);
+
+    // The copied cookie, from a laptop: refused, and the cookie cleared there.
+    const stolen = await request(app)
+      .post('/api/v1/auth/child/refresh')
+      .set('Cookie', rotated)
+      .set('x-aria-device-nonce', LAPTOP)
+      .expect(401);
+    expect(stolen.headers['set-cookie']?.[0]).toContain('Expires=Thu, 01 Jan 1970');
+    // And ended: back on the tablet, the child picks their picture again.
+    await request(app)
+      .post('/api/v1/auth/child/refresh')
+      .set('Cookie', rotated)
+      .set('x-aria-device-nonce', TABLET)
+      .expect(401);
+  });
+
+  it('treats a nonce that is not one we would issue as no nonce', async () => {
+    const app = buildApp(buildIdentity());
+    await setPin(app, '4321');
+    const login = await asParent(app, '/api/v1/auth/child/login')
+      .set('x-aria-device-nonce', 'short')
+      .send({ childId: SAM_ID, pin: '4321' })
+      .expect(200);
+
+    // Not bound, so any device may refresh it, as before X-05.
+    await request(app)
+      .post('/api/v1/auth/child/refresh')
+      .set('Cookie', cookieFrom(login))
+      .set('x-aria-device-nonce', LAPTOP)
+      .expect(200);
+  });
+});

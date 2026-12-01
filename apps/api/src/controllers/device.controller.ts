@@ -2,6 +2,7 @@ import { childListResponseSchema, childSessionResponseSchema } from '@aria/share
 import type { ChildListResponse, ChildSessionResponse, ChildSummary } from '@aria/shared';
 
 import {
+  readDeviceNonce,
   requireGrant,
   setChildCookie,
   type ChildLoginAttempt,
@@ -62,6 +63,7 @@ export function createDeviceControllers(deps: {
         attempt: attemptOf(body),
         deviceLabel: grant.label,
         deviceGrantId: grant.id,
+        deviceNonce: readDeviceNonce(request),
       });
 
       respondWithSession(deps, response, result);

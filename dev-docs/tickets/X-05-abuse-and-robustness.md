@@ -110,7 +110,28 @@ Delivered in two parts. **Part 1** (merged, PR #27) is rate limiting and idempot
 **Part 2** is strict input validation, the folded deterministic rules, the worker's event
 validator and the adversarial suite.
 
-Still open: the device-nonce half of the last criterion. Binding a child session to a device
+**Device nonce, done 2026-12-01** on `feat/X-05-device-nonce`, stacked on P3-08-F1 (#52):
+
+- **The binding.** The web client keeps a random 32-byte nonce in local storage
+  (`lib/device-nonce.ts`). It sends it as `x-aria-device-nonce` on every request, added once,
+  in the client's fetch wrapper.
+- **Storage.** Migration `033` adds `child_session.device_nonce_hash`. Sign-in, through a parent
+  or through a device grant, stores the SHA-256 of the nonce, never the nonce itself.
+- **The check.** The child gate and refresh compare the nonce on every request, in constant
+  time. A bound session presented without its nonce is **ended**, not just refused, so a copied
+  cookie becomes worthless to both devices. The child picks their picture again, and no parent
+  is told.
+- **Kept off the record.** The hash sits beside the session record (`LiveChildSession`), never
+  in it, for the reason the token hash is not: a record can be serialised.
+- **Unbound sessions.** A session issued before 033, or by a device whose storage is blocked,
+  is unbound and lasts until its own expiry (twelve hours at most). The client never makes a
+  fresh nonce per page load, because that would end the child's session on every reload. A
+  header that is not 22–128 URL-safe characters counts as no nonce.
+- **Why a header and not a cookie.** A cookie would travel with the session cookie it is checked
+  against. To use a session, someone would need both the http-only cookie, which no script can
+  read, and the stored nonce, which no cookie carries.
+
+What follows is the original note, kept for the record. Still open (before the above): the device-nonce half of the last criterion. Binding a child session to a device
 needs a column on `child_session`, and X-05's migration number (028) is already merged, so it
 belongs with the ticket that renumbers rather than in a follow-up to this one.
 `security/clock.ts` was not written: server time is already authoritative everywhere it
@@ -133,8 +154,8 @@ client-supplied timestamp — so the file would have had nothing in it.
       no model call (call count asserted).
 - [x] The worker drops malformed events, counts them, and disconnects after the threshold;
       a valid session continues unaffected.
-- [ ] Child session cookies are httpOnly/Secure/SameSite with idle and absolute expiry
-      (done in P2H-12); device-nonce mismatch invalidates the session (**open**, see Status).
+- [x] Child session cookies are httpOnly/Secure/SameSite with idle and absolute expiry
+      (done in P2H-12); device-nonce mismatch invalidates the session (done; see Status).
 
 ## Verification
 
