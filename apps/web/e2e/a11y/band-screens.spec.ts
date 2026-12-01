@@ -1,7 +1,9 @@
 import { AxeBuilder } from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 import { BAND_SCREENS, minimumTarget } from '../fixtures/band-screens';
+import { PROFILES, setupSessionRoutes } from '../fixtures/http-session';
+import { signedInChild } from '../fixtures/signed-in';
 
 /**
  * X-03: WCAG 2.2 AA on all twelve band screens, as axe can judge it, plus the three rules axe
@@ -101,28 +103,50 @@ for (const screen of BAND_SCREENS.filter(
   });
 }
 
-for (const screen of BAND_SCREENS.filter((item) => item.name === 'device-fallback')) {
+/** The two notices that stay on screen for a whole session: no consent, and no voice device. */
+const NOTICES = PROFILES.flatMap((profile) => [
+  {
+    label: `${profile.band} consent notice`,
+    open: async (page: Page) => {
+      await signedInChild(page);
+      await setupSessionRoutes(page, profile, { realtime: 403 });
+      await page.goto(`/session/${profile.grade}/math?voice=1`);
+      await page.getByText('A parent needs to turn on voice.').waitFor();
+    },
+  },
+  ...BAND_SCREENS.filter(
+    (item) => item.band === profile.band && item.name === 'device-fallback',
+  ).map((screen) => ({ label: `${profile.band} device-fallback`, open: screen.open })),
+]);
+
+for (const notice of NOTICES) {
   for (const width of [320, 820]) {
-    test(`${screen.band} device-fallback: covers no control at ${String(width)} px`, async ({
+    test(`${notice.label}: covers no control at ${String(width)} px, wherever it is scrolled to`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 640 });
-      await screen.open(page);
-      const covered = await page.evaluate(() => {
-        const notice = document.querySelector('.device-fallback')?.getBoundingClientRect();
-        if (notice === undefined) return ['no fallback'];
-        return [...document.querySelectorAll('main :is(button, input, a[href])')].flatMap(
-          (element) => {
-            const box = element.getBoundingClientRect();
-            const overlaps =
-              box.left < notice.right &&
-              box.right > notice.left &&
-              box.top < notice.bottom &&
-              box.bottom > notice.top;
-            return overlaps ? [element.textContent.trim() || element.tagName] : [];
-          },
-        );
-      });
+      await notice.open(page);
+      const controls = page.locator('main :is(button, input, a[href])');
+      const covered: string[] = [];
+      for (const control of await controls.all()) {
+        if (!(await control.isVisible())) continue;
+        // Bottom of the viewport is where a floating bar sits, so look at each control there.
+        await control.evaluate((element) => {
+          element.scrollIntoView({ block: 'end' });
+        });
+        const overlaps = await control.evaluate((element) => {
+          const box = element.getBoundingClientRect();
+          const bar = document.querySelector('.voice-controls--notice')?.getBoundingClientRect();
+          return (
+            bar !== undefined &&
+            box.left < bar.right &&
+            box.right > bar.left &&
+            box.top < bar.bottom &&
+            box.bottom > bar.top
+          );
+        });
+        if (overlaps) covered.push((await control.textContent()) ?? 'control');
+      }
 
       expect(covered).toEqual([]);
     });

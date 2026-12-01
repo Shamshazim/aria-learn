@@ -1,15 +1,22 @@
 import { expect, test } from '@playwright/test';
 
+import { routeArrival } from '../fixtures/arrival';
 import { answerWrong, BAND_ROUTES, finishSession } from '../fixtures/scripted-session';
 import { signedInChild } from '../fixtures/signed-in';
 
 test.beforeEach(async ({ page }) => page.emulateMedia({ reducedMotion: 'reduce' }));
 
 test('class picker baseline', async ({ page }) => {
+  await routeArrival(page, { band: 'middle', grade: '4' });
   await signedInChild(page);
   await page.goto('/');
-  await page.getByRole('heading', { level: 1 }).waitFor();
-  await expect(page).toHaveScreenshot('class-picker.png', { animations: 'disabled' });
+  await page.getByRole('heading', { name: 'Welcome back, Sam.' }).waitFor();
+  // The grade switcher exists only in a development build, which is what this suite serves;
+  // a child never sees it, so it is not part of the picture.
+  await expect(page).toHaveScreenshot('class-picker.png', {
+    animations: 'disabled',
+    mask: [page.locator('.grade-override')],
+  });
 });
 
 for (const [band, route] of Object.entries(BAND_ROUTES)) {

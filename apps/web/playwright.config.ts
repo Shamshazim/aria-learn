@@ -13,7 +13,9 @@ const PORT = process.env.E2E_PORT ?? '4173';
 export default defineConfig({
   testDir: './e2e',
   outputDir: '../../.cache/playwright',
-  snapshotPathTemplate: '{testDir}/snapshots/{projectName}/{arg}{ext}',
+  // Per platform: font and emoji rendering differ between macOS and the Linux CI image, so one
+  // picture cannot be right on both. `linux` is recorded in the Playwright image CI runs in.
+  snapshotPathTemplate: '{testDir}/snapshots/{platform}/{projectName}/{arg}{ext}',
   fullyParallel: false,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
