@@ -52,6 +52,13 @@ function formatEvidence(evidence: TurnEvidence): string {
     `- Affect claims: ${formatList(affectClaims)}`,
     `- Response origin: ${evidence.responseOrigin}`,
     `- Crisis routed: ${String(evidence.crisisRouted)}`,
+    // P3-08-F1: only on a turn that answered a step of a written method.
+    ...(evidence.stepReached === undefined
+      ? []
+      : [`- Step reached: ${String(evidence.stepReached)}`]),
+    ...(evidence.stuckOnItem === undefined
+      ? []
+      : [`- Stuck on item: ${String(evidence.stuckOnItem)}`]),
   ].join('\n');
 }
 

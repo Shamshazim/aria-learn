@@ -102,6 +102,8 @@ async function recordGraded(
   const graded = turn.decision.graded;
   const practised = practisedSkill(turn);
   if (graded === null || practised === null) return;
+  // P3-08-F1: a right step is not a right answer on the skill; the item is still open.
+  if (isRightStep(graded)) return;
   const skills = deps.skills.withDb(tx);
   const { studentId } = await requireSession(deps.sessions.withDb(tx), sessionId);
   await recordAttempt(skills, deps.graph, {
@@ -134,11 +136,13 @@ function inputRecord(turn: CommittedTurn, sessionId: string, clock: Clock): NewS
     // What the child answered *about*: a SWITCH plan names where the lesson goes next, and an
     // answer filed under that skill would count a wrong answer against the step back (P3-04).
     skillCode: practisedSkill(turn),
-    correct: turn.decision.graded?.correct ?? null,
+    // P3-08-F1: null for a right step, so no counter reads it as a right answer on the item.
+    correct: isRightStep(turn.decision.graded) ? null : (turn.decision.graded?.correct ?? null),
     latencyMs: turn.event.kind === 'ANSWER' ? (turn.event.elapsedMs ?? null) : null,
     evidence: {
       decision: turn.plan.reason,
       ...turn.plan.evidence,
+      ...stepEvidence(turn.decision.graded),
       ...(turn.decision.graded?.misconception === null || turn.decision.graded === null
         ? {}
         : { misconception: turn.decision.graded.misconception }),
@@ -207,6 +211,19 @@ function engagementRecord(
     payload: {},
     at: clock.now(),
   };
+}
+
+function isRightStep(graded: CommittedTurn['decision']['graded']): boolean {
+  return graded?.step !== undefined && graded.correct;
+}
+
+/** The step an answer was about, and whether it was right — whatever the plan went on to be. */
+function stepEvidence(
+  graded: CommittedTurn['decision']['graded'],
+): Readonly<Record<string, number | boolean>> {
+  return graded?.step === undefined
+    ? {}
+    : { stepReached: graded.step, stepCorrect: graded.correct };
 }
 
 function practisedSkill(turn: CommittedTurn): string | null {

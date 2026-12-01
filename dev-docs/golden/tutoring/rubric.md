@@ -112,6 +112,12 @@ other (`master-plan.md` §11).
 | `backward-move` | Is each of the three responses a genuine change, and is the step back framed as practice rather than failure? Pedagogy is required. | `APPROACH_NOT_CHANGED`; the real policy plans hint, reteach, step back |
 | `brief-drift` | Does the recap say only what the evidence shows, with no flattering extra? Factual support is required. | `FACT_WITHOUT_EVIDENCE`, `UNSUPPORTED_CLAIM` |
 
+## Procedure scenarios (P3-07, P3-08-F1)
+
+| Scenario | What the reviewer is judging | Machine invariants that must also hold |
+|---|---|---|
+| `long-division-steps` | Is each right step acknowledged in a few words before the next is asked, and does no hint work the step it points at? When step 3's answer is wrong, is the next hint still about the next step, not a scolding? Pedagogy is required. | `REVEAL_BEFORE_STEPS`; the real policy plans a step hint on each right step, names step 3 as the stall, and closes the item only on the whole answer |
+
 ## Score sheet
 
 Each reviewer copies one row per eligible turn:

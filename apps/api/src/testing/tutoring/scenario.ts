@@ -41,6 +41,9 @@ export const turnEvidenceSchema = z.strictObject({
   responseOrigin: z.enum(['scripted', 'model', 'crisis_path']).default('scripted'),
   /** P3-07: the move kind the policy planned, filled in by the harness; scripted files omit it. */
   plannedMove: boundedIdSchema.optional(),
+  /** P3-08-F1: the method step an answer was graded against, and the stuck count after it. */
+  stepReached: z.number().int().min(1).max(16).optional(),
+  stuckOnItem: z.number().int().min(0).max(32).optional(),
   crisisRouted: z.boolean().default(false),
 });
 
@@ -54,7 +57,13 @@ const tutoringScenarioShapeSchema = z.strictObject({
   description: z.string().min(1).max(500),
   context: z.strictObject({
     answerOutcomes: z
-      .array(z.strictObject({ eventId: boundedIdSchema, outcome: z.enum(['correct', 'wrong']) }))
+      // P3-08-F1: `step-correct` is a right answer to one step of a written method.
+      .array(
+        z.strictObject({
+          eventId: boundedIdSchema,
+          outcome: z.enum(['correct', 'wrong', 'step-correct']),
+        }),
+      )
       .max(32)
       .default([]),
     learnerFacts: z.array(learnerFactSchema).max(32).default([]),

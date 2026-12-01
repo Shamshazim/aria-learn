@@ -28,8 +28,9 @@ export function checkProcedureReveals(transcript: TutoringTranscript): readonly 
       });
     }
     const outcome = outcomes.get(turn.event.id);
+    // P3-08-F1: a right step is a step that has had its turn, the same as a wrong one.
     if (outcome === 'correct') tried = 0;
-    else if (outcome === 'wrong') tried += 1;
+    else if (outcome === 'wrong' || outcome === 'step-correct') tried += 1;
   }
   return findings;
 }

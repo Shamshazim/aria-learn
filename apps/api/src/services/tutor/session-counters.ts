@@ -44,6 +44,18 @@ export function consecutiveStuck(records: Records): number {
   return count;
 }
 
+/**
+ * P3-08-F1: steps of the current item's method answered right. A right step is written with
+ * `correct` null — it is not a right answer on the item — and says so in its evidence.
+ */
+export function procedureStepsRight(records: Records): number {
+  const boundary = currentItemBoundary(records);
+  return records.filter(
+    (record) =>
+      record.seq > boundary && record.actor === 'child' && record.evidence.stepCorrect === true,
+  ).length;
+}
+
 /** Right answers in a row on the current skill; a switch of skill starts the count over. */
 export function correctStreak(records: Records): number {
   let count = 0;

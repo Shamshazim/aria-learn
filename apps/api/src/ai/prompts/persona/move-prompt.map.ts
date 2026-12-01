@@ -50,6 +50,9 @@ export const APPROACH_INSTRUCTIONS: Readonly<Record<string, string>> = {
     'The child has been quiet for a while. Gently check whether they are still there and want to keep going. One or two sentences.',
   'HINT:single-nudge':
     'The child does not know where to start. Say that is fine, then give one small nudge toward the first step — a question to ask themselves, or the one thing to look at first. Do not give the answer. One or two sentences.',
+  // P3-08-F1: after the last step of a written method, before the item closes.
+  'HINT:whole-answer':
+    'The child has worked every step of the method. Say briefly that the steps are done, then ask them to put the steps together and give the whole answer. Do not give it. One or two sentences.',
   'REVEAL:move-on':
     'The child asked to skip this one, or has been stuck on it for a while. Say that is fine in a few words, say the answer with one short reason, and say a new question is coming. No "that was a hard one", no consolation, nothing about what they did wrong. Two sentences at most.',
   'SWITCH:next-topic':

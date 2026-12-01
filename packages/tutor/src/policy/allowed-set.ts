@@ -33,14 +33,18 @@ export function allowedSet(input: AllowedSetInput): readonly MoveKind[] {
 
 type Limit = (input: AllowedSetInput) => boolean;
 
-const stillWorking: Limit = (input) => input.graded?.correct !== true;
+/** P3-08-F1: the item is answered — a right step leaves it open, so it does not count. */
+const itemAnswered = (input: AllowedSetInput): boolean =>
+  input.graded?.correct === true && input.graded.step === undefined;
+
+const stillWorking: Limit = (input) => !itemAnswered(input);
 
 /**
  * One rule per move that a situation can take off the table. A move with no rule here is
  * allowed whenever its event allows it.
  */
 const LIMITS: Readonly<Partial<Record<MoveKind, Limit>>> = {
-  PRAISE: (input) => input.graded?.correct === true,
+  PRAISE: itemAnswered,
   HINT: stillWorking,
   RETEACH: stillWorking,
   SHOW: stillWorking,
@@ -49,8 +53,7 @@ const LIMITS: Readonly<Partial<Record<MoveKind, Limit>>> = {
   // a procedure keeps its answer until every step has had a turn, whatever else is true.
   REVEAL: (input) =>
     !stepsRemaining(input.session) &&
-    (input.event.kind === 'SKIP' ||
-      (input.graded?.correct !== true && input.session.consecutiveStuck >= 2)),
+    (input.event.kind === 'SKIP' || (!itemAnswered(input) && input.session.consecutiveStuck >= 2)),
   SWITCH: (input) => input.session.unmetPrerequisite !== null,
   // Stopping is the policy's call, never the planner's.
   BREAK: (input) => input.defaultPlan.kind === 'BREAK',

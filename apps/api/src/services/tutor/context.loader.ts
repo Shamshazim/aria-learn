@@ -11,7 +11,7 @@ import type { LessonNote } from '@/curriculum';
 import { NotFoundError, ValidationError } from '@/errors';
 import type { Clock } from '@/lib/clock';
 import type { RawDialogueTurn } from '@/privacy';
-import { arithmeticProblemSchema, procedureSteps } from '@/quality/arithmetic';
+import { arithmeticProblemSchema } from '@/quality/arithmetic';
 import type { SessionEventRepository } from '@/repositories/session-event.repository';
 import type { SessionRepository } from '@/repositories/session.repository';
 import type { SkillStateRepository } from '@/repositories/skill-state.repository';
@@ -29,6 +29,7 @@ import {
 } from '@/services/tutor/answer-target';
 import { dialogueWindow } from '@/services/tutor/dialogue-window';
 import { engagementContext } from '@/services/tutor/engagement-context';
+import { askedStep, stepCount } from '@/services/tutor/procedure-context';
 import {
   consecutiveSilences,
   consecutiveStuck,
@@ -36,6 +37,7 @@ import {
   correctStreak,
   latestEvidenceString,
   previousMisconception,
+  procedureStepsRight,
   recentEvidenceStrings,
   wrongOnSkill,
 } from '@/services/tutor/session-counters';
@@ -107,14 +109,11 @@ async function load(
       engagement: engagementContext(records, event, session.band),
       // P3-07: a written method's steps, so the policy never reveals before they are tried.
       procedureSteps: stepCount(askArithmeticProblem(askEvidence)),
+      procedureStepsRight: procedureStepsRight(records),
     },
     modelContext: modelContext(deps, { records, memory, ask, askEvidence, skillCode }),
     recentKinds: records.map((record) => record.kind),
   };
-}
-
-function stepCount(problem: ReturnType<typeof askArithmeticProblem>): number {
-  return problem === null ? 0 : procedureSteps(problem).length;
 }
 
 type SessionRecord = NonNullable<Awaited<ReturnType<SessionRepository['findById']>>>;
@@ -176,6 +175,7 @@ function modelContext(
     recentContentItemIds: recentEvidenceStrings(records, 'contentItemId', 5),
     recentIntents: [...recentEvidenceStrings(records, 'intent', 3)].reverse(),
     arithmeticProblem: askArithmeticProblem(askEvidence),
+    procedureStep: askedStep(ask, askArithmeticProblem(askEvidence)),
     lesson: skillCode === null ? null : deps.lesson(skillCode),
     completionOnly: evidenceBoolean(askEvidence, 'completionOnly') ?? false,
     latestAsk: ask?.ask ?? null,
