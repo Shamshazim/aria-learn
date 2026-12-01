@@ -1,7 +1,11 @@
+import { DeviceFallback } from '@/features/voice/components/DeviceFallback';
 import type { RealtimeVoice } from '@/features/voice/hooks/useRealtimeVoice';
 
 export function VoiceControls(props: { voice: RealtimeVoice }): React.JSX.Element {
   const voice = props.voice;
+  if (voice.status === 'blocked' && voice.blocker !== null) {
+    return <DeviceFallback blocker={voice.blocker} />;
+  }
   if (voice.status === 'needs-consent') {
     return (
       <aside className="voice-controls voice-controls--notice" role="status">

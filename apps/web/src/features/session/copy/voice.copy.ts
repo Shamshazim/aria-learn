@@ -25,6 +25,12 @@ export const VOICE_REASON_COPY: Readonly<
     middle: 'Voice is taking a break. Typing and tapping still work.',
     senior: 'Voice is unavailable right now. Typing and tapping still work.',
   },
+  // X-03: the device fallback beside it says why, and what a grown-up can do about it.
+  blocked: {
+    early: 'Talking does not work on this device. You can tap instead.',
+    middle: 'Voice does not work on this device. Typing and tapping still work.',
+    senior: 'Voice does not work on this device. Typing and tapping still work.',
+  },
   off: {
     early: 'Talking is not on today. You can tap instead.',
     middle: 'Voice is not on for this session. Typing and tapping still work.',

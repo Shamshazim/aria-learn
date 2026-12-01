@@ -1,0 +1,25 @@
+/*
+ * X-03: minimum tap targets. 44 CSS px everywhere (WCAG 2.5.5's enhanced size, and Apple's
+ * guidance); 48 in the early band, where the hands are smallest and the taps least precise.
+ * Asserted on all twelve band screens by `e2e/a11y/band-screens.spec.ts`.
+ *
+ * Minimums only: nothing here makes a control smaller or changes how a larger one looks.
+ * `inline-flex` because a link is inline, and an inline box ignores `min-height`.
+ */
+.session-app :is(.session-brand, .session-back, .session-action) {
+  align-items: center;
+  display: inline-flex;
+  justify-content: center;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+}
+
+.session-app :is(button, select, input:not([type='hidden']), textarea, [role='button']) {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+}
+
+.session-app[data-band='early'] :is(a[href], button, select, input, textarea, [role='button']) {
+  min-height: 3rem;
+  min-width: 3rem;
+}

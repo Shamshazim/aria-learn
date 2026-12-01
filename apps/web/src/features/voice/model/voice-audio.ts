@@ -1,5 +1,7 @@
 import { type Room, Track } from 'livekit-client';
 
+import { resumeWhenVisible } from './audio-unlock';
+
 import type { VoiceState } from './voice-state';
 
 export function startVad(
@@ -11,6 +13,9 @@ export function startVad(
   const media = publication?.track?.mediaStreamTrack;
   if (media === undefined) return () => undefined;
   const context = new AudioContext();
+  // X-03: iOS suspends this when the tab is backgrounded; without it the level stays at zero
+  // and a child's interruption is never heard on return.
+  const stopResuming = resumeWhenVisible(document, context);
   const analyser = context.createAnalyser();
   context.createMediaStreamSource(new MediaStream([media])).connect(analyser);
   const samples = new Uint8Array(analyser.fftSize);
@@ -38,6 +43,7 @@ export function startVad(
   return () => {
     window.cancelAnimationFrame(frame);
     window.clearTimeout(restore);
+    stopResuming();
     void context.close();
   };
 }

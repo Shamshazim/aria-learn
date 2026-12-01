@@ -101,3 +101,25 @@
   gap: 0.25rem;
   text-decoration: none;
 }
+
+/*
+ * X-03: a phone, or a laptop at 400% zoom (320 CSS px). The bar wraps rather than pushing
+ * "Classes" off the side of the screen, and the decorative progress bar gives up its width.
+ */
+@media (max-width: 30rem) {
+  .session-topbar {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .session-topbar__right {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: flex-end;
+  }
+
+  .level-progress {
+    width: 3.5rem;
+  }
+}

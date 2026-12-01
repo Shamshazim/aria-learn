@@ -1,5 +1,15 @@
+import type { VoiceBlocker } from './device-capabilities';
+
 export type VoiceStatus =
-  'connecting' | 'ready' | 'listening' | 'muted' | 'recovering' | 'needs-consent' | 'unavailable';
+  | 'connecting'
+  | 'ready'
+  | 'listening'
+  | 'muted'
+  | 'recovering'
+  | 'needs-consent'
+  | 'unavailable'
+  /** X-03: this device cannot do voice right now, for the reason in `blocker`. */
+  | 'blocked';
 
 export type VoiceState = Readonly<{
   status: VoiceStatus;
@@ -21,6 +31,8 @@ export type VoiceState = Readonly<{
   talks: boolean;
   /** True while Aria is talking, from the worker; the status line follows this. */
   speaking: boolean;
+  /** X-03: why voice cannot run here, when `status` is `blocked`; otherwise `null`. */
+  blocker: VoiceBlocker | null;
 }>;
 
 export const INITIAL_VOICE_STATE: VoiceState = {
@@ -34,6 +46,7 @@ export const INITIAL_VOICE_STATE: VoiceState = {
   heard: '',
   talks: false,
   speaking: false,
+  blocker: null,
 };
 
 export function withVoiceDevices(
@@ -46,4 +59,9 @@ export function withVoiceDevices(
 /** The voice is connected and the child can be heard: the worker owns silence and status. */
 export function isVoiceLive(status: VoiceStatus): boolean {
   return status === 'listening' || status === 'muted';
+}
+
+/** X-03: the device cannot do voice; the screen says why once and taps and typing carry on. */
+export function withBlocker(state: VoiceState, blocker: VoiceBlocker): VoiceState {
+  return { ...state, status: 'blocked', blocker };
 }
