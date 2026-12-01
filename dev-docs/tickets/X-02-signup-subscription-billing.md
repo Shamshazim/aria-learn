@@ -9,6 +9,58 @@
 | **Parallel-safe with** | P3-*, P4-* |
 | **Size** | M |
 
+## Status
+
+**Part 1 (backend) done, 2026-12-01,** on `feat/X-02-billing-backend`, pending review. It is
+stacked on X-05's device nonce (#53). Part 2 is the web: `DisclosureStep`, `PlanStep` and
+`BillingPage`.
+
+- **Decided first:** `dev-docs/decisions/pricing.md`.
+  - $12.99 a month or $99 a year, per family.
+  - A 14-day trial with no card.
+  - 3 children per family.
+  - Stripe as the provider.
+  - A 7-day grace period after a failed payment.
+  - One paying parent per family.
+- **Migration `034`** (027 was taken): `subscription`, one row per parent, and
+  `subscription_event` with a unique `provider_event_id`. Both cascade from `parent`, and
+  nothing cascades the other way. The event payload is the *normalised* event, never Stripe's
+  raw body, which carries the parent's email and address.
+- **`billing/`:**
+  - Provider-neutral types, and the `PaymentProvider` port.
+  - `adapters/stripe.adapter.ts` uses Stripe's HTTPS API with `fetch`; no SDK.
+  - `stripe-events.ts` holds the documented HMAC-SHA256 signature check (five-minute tolerance,
+    several `v1` signatures accepted) and a field-by-field event reader. It knows both Stripe
+    API shapes for period ends and invoice subscriptions.
+  - A pure `subscription-machine`, a pure `entitlement`, and `subscription.service`, which
+    creates the trial at first use and applies each webhook as verify → store → lock → apply
+    in one transaction.
+- **Entitlement** is checked on `POST /student/arrival` and `POST /student/session` only, so
+  "trial ends mid-session: the current session finishes; the next arrival is unentitled". An
+  unentitled request gets **402 `PAYMENT_REQUIRED`**, whose body names no price. It sits behind
+  `BILLING_ENFORCED`, off by default, which needs every Stripe setting before the API boots.
+- **Routes:**
+  - `GET /parent/billing` (the plan, for the billing page);
+  - `POST /parent/billing/checkout` and `/portal` (a provider outage gives a 503 and writes
+    nothing);
+  - `POST /billing/webhook`, which reads the raw body. `app.ts` leaves that one path to
+    `express.raw`, so the signature is checked over the exact bytes Stripe sent.
+- **Child limit:** adding a fourth child gets **409 `CHILD_LIMIT_REACHED`**. Existing children
+  keep their access.
+- **Lint rule:** `apps/web/src/features/session/**` and `packages/tutor/src/**` cannot import
+  billing (`BILLING_IMPORT_PATTERN`). A test proves it fires on both sides.
+
+**Not in part 1:**
+
+- **The web steps.** These are `DisclosureStep` (the versioned cloud disclosure, accepted before
+  any child row, with the accepted version stored on the parent), `PlanStep` and
+  `BillingPage`. The child app also needs to map a 402 to the P0-25 screen.
+- **Emailing the parent once on a failed payment.** No email channel exists yet. Stripe's own
+  dunning emails can be switched on in its dashboard in the meantime.
+- **Operational steps before charging anyone:** Stripe Tax or tax registration (see
+  `pricing.md`), creating the two prices, and pointing a webhook endpoint at
+  `/api/v1/billing/webhook` with the eight event types `stripe-events.ts` reads.
+
 ## Why
 
 `master-plan.md` §7: "a parent buys this for their own child first"; §13 Phase 6 exit: "a
@@ -101,19 +153,20 @@ Rules:
 
 ## Acceptance criteria
 
-- [ ] `pricing.md` records price, trial, child limit, provider, and the no-card decision.
-- [ ] Migration `027` applies; cascades from `parent`; `provider_event_id` unique.
-- [ ] The state machine is unit tested for every transition including replay and
+- [x] `pricing.md` records price, trial, child limit, provider, and the no-card decision.
+- [x] Migration `027` applies; cascades from `parent`; `provider_event_id` unique. (As `034`.)
+- [x] The state machine is unit tested for every transition including replay and
       out-of-order events.
-- [ ] Webhook signature verification rejects a tampered payload.
+- [x] Webhook signature verification rejects a tampered payload.
 - [ ] An unentitled parent's child gets a 402 on `/student/*` and the P0-25 screen; the
-      child never sees a price or a paywall.
-- [ ] Grace period keeps sessions running for `past_due`; expiry ends them at the next
+      child never sees a price or a paywall. (**API half done:** a 402 on arrival and new
+      session, with no price in the body. The child screen is part 2.)
+- [x] Grace period keeps sessions running for `past_due`; expiry ends them at the next
       arrival, not mid-session.
 - [ ] The disclosure step lists the actual configured vendors and must be accepted before
       any child row exists; the accepted version is stored.
-- [ ] Cancelling does not delete anything; a test proves rows remain.
-- [ ] No code path in `apps/web/src/features/session` or `packages/tutor` imports anything
+- [x] Cancelling does not delete anything; a test proves rows remain.
+- [x] No code path in `apps/web/src/features/session` or `packages/tutor` imports anything
       from `billing/` (lint rule).
 
 ## Verification

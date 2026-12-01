@@ -18,8 +18,11 @@ import { requestLogger } from '@/middleware/request-logger';
 import type { Metrics } from '@/observability/metrics';
 import { API_PREFIX, createApiRouter } from '@/routes';
 import type { RouterDeps } from '@/routes';
+import { BILLING_WEBHOOK_PATH } from '@/routes/billing.routes';
 import { createHealthService } from '@/services/health.service';
 import type { StatusService } from '@/services/status.service';
+
+import type { IncomingMessage } from 'node:http';
 
 /**
  * The composition root: it wires dependencies and middleware, and contains no business logic.
@@ -51,6 +54,8 @@ export type AppDeps = {
   /** P2H-12: parent sign-in and the child picker. Absent where no project is configured. */
   identity?: RouterDeps['identity'];
   student?: RouterDeps['student'];
+  /** X-02: billing. Absent where there is no parent app to pay through. */
+  billing?: RouterDeps['billing'];
   /** X-04: the client timing route, which needs the same child gate `student` is behind. */
   telemetry?: RouterDeps['telemetry'];
   voice?: RouterDeps['voice'];
@@ -70,7 +75,9 @@ export function createApp(deps: AppDeps): Express {
       credentials: true,
     }),
   );
-  app.use(json({ limit: config.jsonBodyLimit }));
+  // X-02: every JSON body is parsed here except the billing webhook's, whose signature is over
+  // the exact bytes sent; its route reads them raw.
+  app.use(json({ limit: config.jsonBodyLimit, type: parsedAsJson }));
   // P2H-12: the child session travels in a signed cookie. Without a secret nothing can be
   // signed, so `signedCookies` stays empty and every student route refuses — which is the
   // right behaviour for a deployment that has not been given one.
@@ -111,9 +118,18 @@ function routerDeps(deps: AppDeps): RouterDeps {
     ...(deps.idempotency === undefined ? {} : { idempotency: deps.idempotency }),
     ...(deps.identity === undefined ? {} : { identity: deps.identity }),
     ...(deps.student === undefined ? {} : { student: deps.student }),
+    ...(deps.billing === undefined ? {} : { billing: deps.billing }),
     ...(deps.telemetry === undefined ? {} : { telemetry: deps.telemetry }),
     ...(deps.voice === undefined ? {} : { voice: deps.voice }),
   };
+}
+
+const WEBHOOK_URL = `${API_PREFIX}${BILLING_WEBHOOK_PATH}`;
+
+function parsedAsJson(request: IncomingMessage): boolean {
+  const path = (request.url ?? '').split('?')[0];
+  const type = request.headers['content-type'] ?? '';
+  return path !== WEBHOOK_URL && /^application\/json\b/iu.test(type);
 }
 
 function buildHealthController({ config, clock }: Pick<AppDeps, 'config' | 'clock'>) {

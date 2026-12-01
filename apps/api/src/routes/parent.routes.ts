@@ -40,6 +40,8 @@ export function createParentRouter(
     access?: ParentAccessControllers;
     /** P3-06: correcting what Aria remembers about a child. */
     memory?: MemoryCorrectionControllers;
+    /** X-02: refuses a new child past the plan's limit. Absent where billing is not wired. */
+    childRoom?: RequestHandler;
   }>,
 ): Router {
   const router = Router();
@@ -55,6 +57,7 @@ export function createParentRouter(
   router.get('/parent/children', asyncHandler(deps.controller.listChildren));
   router.post(
     '/parent/children',
+    ...(deps.childRoom === undefined ? [] : [deps.childRoom]),
     validate(createChildRequestSchema, 'body'),
     asyncHandler(deps.controller.addChild),
   );
@@ -77,16 +80,19 @@ export function createParentRouter(
     validate(parentVoiceConsentSchema, 'body'),
     asyncHandler(deps.controller.grantVoiceConsent),
   );
-  if (deps.memory !== undefined) {
-    router.post(
-      '/parent/children/:id/learner-memory/correct',
-      validate(childParamsSchema, 'params'),
-      validate(memoryCorrectionRequestSchema, 'body'),
-      asyncHandler(deps.memory.correct),
-    );
-  }
+  if (deps.memory !== undefined) mountMemory(router, deps.memory);
   if (deps.access !== undefined) mountAccess(router, deps.access);
   return router;
+}
+
+/** P3-06: correcting what Aria remembers about a child. */
+function mountMemory(router: Router, memory: MemoryCorrectionControllers): void {
+  router.post(
+    '/parent/children/:id/learner-memory/correct',
+    validate(childParamsSchema, 'params'),
+    validate(memoryCorrectionRequestSchema, 'body'),
+    asyncHandler(memory.correct),
+  );
 }
 
 /**

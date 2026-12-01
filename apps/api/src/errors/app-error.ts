@@ -94,6 +94,30 @@ export class ConsentRequiredError extends AppError {
 }
 
 /**
+ * X-02: the family's plan does not cover starting a session now. The message is for the parent
+ * app; the child app never shows it, only the calm "not right now" screen. `details.reason`
+ * says which edge was crossed — the trial ended, a payment failed — so the parent can act.
+ */
+export class PaymentRequiredError extends AppError {
+  constructor(reason: string) {
+    super(ERROR_CODES.PAYMENT_REQUIRED, 402, 'Your Aria plan needs attention.', {
+      logMessage: `not entitled: ${reason}`,
+      details: { reason },
+    });
+  }
+}
+
+/** X-02: a parent at the plan's child limit asked to add another. The ones they have keep going. */
+export class ChildLimitError extends AppError {
+  constructor(limit: number) {
+    super(ERROR_CODES.CHILD_LIMIT_REACHED, 409, `Your plan covers ${String(limit)} children.`, {
+      logMessage: `family at its child limit of ${String(limit)}`,
+      details: { limit: String(limit) },
+    });
+  }
+}
+
+/**
  * A uniqueness or invariant the store already holds. The safe message names nothing about
  * which row collided: the colliding value is usually the very thing we must not disclose.
  */

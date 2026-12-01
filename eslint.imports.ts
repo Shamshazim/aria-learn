@@ -76,3 +76,13 @@ export const WORDLIST_IMPORT_PATTERN = {
   message:
     'The band wordlists are phonics data for decodable text only; the readability gate replaced them (P2H-02).',
 };
+
+/**
+ * X-02: nothing a child's session runs may know billing exists. The child never sees a price
+ * or a paywall; an unentitled family meets the P0-25 screen, decided on the server.
+ */
+export const BILLING_IMPORT_PATTERN = {
+  group: ['@/billing', '@/billing/**', '**/billing/**', '**/billing.*'],
+  message:
+    "A child's session never imports billing: the child never sees a price or a paywall (X-02).",
+};

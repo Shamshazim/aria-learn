@@ -10,7 +10,9 @@ import {
   requireParentAuth,
 } from '@/auth';
 import { createParentIdentityService } from '@/auth/parent-identity.service';
+import { createBillingRuntime } from '@/billing/billing.runtime';
 import { loadConfig } from '@/config';
+import type { BillingConfig } from '@/config/billing';
 import { createAuthControllers } from '@/controllers/auth.controller';
 import { createMemoryCorrectionControllers } from '@/controllers/parent/memory-correction.controller';
 import { createParentControllers } from '@/controllers/parent.controller';
@@ -70,7 +72,8 @@ export type Harness = Readonly<{
   sweep(): Promise<number>;
 }>;
 
-export function buildHarness(database: TestDatabase): Harness {
+/** X-02: pass a billing configuration to mount billing and gate arrivals on it. */
+export function buildHarness(database: TestDatabase, billing?: BillingConfig): Harness {
   let now = new Date('2026-08-25T10:00:00.000Z');
   const clock = { now: () => now };
   const ids = uuidGenerator;
@@ -125,6 +128,7 @@ export function buildHarness(database: TestDatabase): Harness {
       sessions,
       expiry,
       end: ownershipCheckedEnd(sessionRepo, clock),
+      ...(billing === undefined ? {} : { billing }),
     }),
   };
 }
@@ -139,9 +143,11 @@ function identityApp(
     sessions: ReturnType<typeof createChildSessionService>;
     expiry: ReturnType<typeof createIdleExpiryService>;
     end: EndSession;
+    billing?: BillingConfig;
   }>,
 ): Express {
   const { children, sessions } = parts;
+  const billing = billingFor(parts);
   const parentAuth = requireParentAuth({
     verifier: {
       verify: (token) =>
@@ -173,10 +179,34 @@ function identityApp(
         parentAuth,
         controller: createParentControllers({ children, sessions }),
         memory: memoryCorrections(parts.database, parts.ids, parts.clock, children),
+        ...(billing === undefined ? {} : { childRoom: billing.childRoom }),
       },
     },
-    student: studentRoutes(requireChildSession({ sessions, expiry: parts.expiry }), parts.end),
+    student: {
+      ...studentRoutes(requireChildSession({ sessions, expiry: parts.expiry }), parts.end),
+      ...(billing === undefined ? {} : { entitle: billing.entitle }),
+    },
+    ...(billing === undefined ? {} : { billing: { parentAuth, controllers: billing.controllers } }),
   });
+}
+
+/** X-02: the real billing runtime over the test database, when a test asks for one. */
+function billingFor(
+  parts: Readonly<{
+    database: TestDatabase;
+    ids: typeof uuidGenerator;
+    clock: Readonly<{ now(): Date }>;
+    billing?: BillingConfig;
+  }>,
+) {
+  return parts.billing === undefined
+    ? undefined
+    : createBillingRuntime({
+        pool: parts.database.pool,
+        config: parts.billing,
+        clock: parts.clock,
+        ids: parts.ids,
+      });
 }
 
 /** P3-06: the real correction path over the real tables, behind the real parent gate. */
