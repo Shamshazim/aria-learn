@@ -1,6 +1,7 @@
 import { AiConfigError, loadAiConfig } from '@/ai/provider';
 import { createAiRuntime } from '@/ai/runtime';
 import { createApp } from '@/app';
+import { createBillingRuntime } from '@/billing/billing.runtime';
 import { loadRepoEnvFile, readConfigOrExit } from '@/config';
 import type { AppConfig } from '@/config';
 import { createInventoryService } from '@/curriculum';
@@ -16,8 +17,10 @@ import { createPhase2Runtime } from '@/phase2/runtime';
 import { createIdempotencyRepository } from '@/repositories/idempotency.repository';
 import { createPostgresRateLimitStore } from '@/repositories/rate-limit.repository';
 import { createVoiceSessionRepository } from '@/repositories/voice-session.repository';
+import type { RouterDeps } from '@/routes';
 import { createSegmentBus } from '@/services/content/segment-bus';
 
+import type { RequestHandler } from 'express';
 import type { Server } from 'node:http';
 import type { Pool } from 'pg';
 
@@ -106,6 +109,12 @@ function composeApp(
   }>,
 ): ReturnType<typeof createApp> {
   const { config, logger, ai, pool, phase1, identity, voice } = input;
+  const billing = createBillingRuntime({
+    pool,
+    config: config.billing,
+    clock: systemClock,
+    ids: uuidGenerator,
+  });
   return createApp({
     config,
     logger,
@@ -115,11 +124,24 @@ function composeApp(
     metrics: input.metrics,
     rateLimitStore: createPostgresRateLimitStore(pool),
     idempotency: createIdempotencyRepository(pool),
-    student: phase1.student,
+    student: { ...phase1.student, entitle: billing.entitle },
     telemetry: phase1.telemetry,
-    ...(identity === undefined ? {} : { identity }),
+    ...(identity === undefined ? {} : { identity: withChildRoom(identity, billing.childRoom) }),
+    ...(identity?.parent === undefined
+      ? {}
+      : { billing: { parentAuth: identity.parent.parentAuth, controllers: billing.controllers } }),
     ...(voice === undefined ? {} : { voice: voice.routes }),
   });
+}
+
+/** X-02: the parent router gets the plan's child limit on "add a child". */
+function withChildRoom(
+  identity: NonNullable<RouterDeps['identity']>,
+  childRoom: RequestHandler,
+): NonNullable<RouterDeps['identity']> {
+  return identity.parent === undefined
+    ? identity
+    : { ...identity, parent: { ...identity.parent, childRoom } };
 }
 
 /**

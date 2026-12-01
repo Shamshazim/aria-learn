@@ -9,6 +9,8 @@ export {
   ForbiddenError,
   ConsentRequiredError,
   ConflictError,
+  PaymentRequiredError,
+  ChildLimitError,
   RateLimitedError,
   ServiceUnavailableError,
   isAppError,

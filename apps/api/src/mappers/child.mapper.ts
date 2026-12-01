@@ -1,4 +1,4 @@
-import type { ChildCredential, ChildSessionRecord } from '@/types/auth';
+import type { ChildCredential, ChildSessionRecord, LiveChildSession } from '@/types/auth';
 
 import { unmappableRow } from './row';
 
@@ -19,6 +19,8 @@ export type ChildSessionRow = {
   expires_at: Date;
   revoked_at: Date | null;
   device_label: string | null;
+  /** X-05, migration 033. */
+  device_nonce_hash?: string | null;
 };
 
 export type ChildCredentialRow = {
@@ -49,6 +51,11 @@ export function toChildSession(row: ChildSessionRow): ChildSessionRecord {
     revokedAt: row.revoked_at,
     deviceLabel: row.device_label,
   };
+}
+
+/** X-05: the record, and the device binding the device check alone reads. */
+export function toLiveChildSession(row: ChildSessionRow): LiveChildSession {
+  return { session: toChildSession(row), deviceNonceHash: row.device_nonce_hash ?? null };
 }
 
 export function toChildCredential(row: ChildCredentialRow): ChildCredential {

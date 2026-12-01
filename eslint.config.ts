@@ -6,6 +6,7 @@ import { flatConfigs as importXConfigs } from 'eslint-plugin-import-x';
 import { configs as tseslintConfigs } from 'typescript-eslint';
 
 import {
+  BILLING_IMPORT_PATTERN,
   FORBIDDEN_IMPORT_PATTERNS,
   PROVIDER_COMPOSITION_IMPORT_RESTRICTION,
   PROVIDER_INTERNAL_IMPORT_PATTERN,
@@ -134,6 +135,17 @@ export default defineConfig([
     files: ['apps/api/**/*.ts'],
     rules: {
       'no-param-reassign': ['error', { props: true, ignorePropertyModificationsFor: ['req'] }],
+    },
+  },
+
+  {
+    // X-02: the child's session and the tutor policy cannot reach billing at all.
+    files: ['apps/web/src/features/session/**/*.{ts,tsx}', 'packages/tutor/src/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [...FORBIDDEN_IMPORT_PATTERNS, BILLING_IMPORT_PATTERN] },
+      ],
     },
   },
 

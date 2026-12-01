@@ -10,6 +10,7 @@ import type { IdempotencyRepository } from '@/types/idempotency';
 import type { RateLimitStore } from '@/types/rate-limit';
 
 import { createAuthRouter } from './auth.routes';
+import { createBillingRouter } from './billing.routes';
 import { createDeviceRouter } from './device.routes';
 import { createHealthRouter } from './health.routes';
 import { createParentRouter } from './parent.routes';
@@ -72,6 +73,8 @@ export type RouterDeps = {
    */
   idempotency?: IdempotencyRepository;
   student?: WithoutLimit<Parameters<typeof createStudentRouter>[0]>;
+  /** X-02: the parent's billing routes and the provider's webhook. Absent with no parent app. */
+  billing?: WithoutLimit<Parameters<typeof createBillingRouter>[0]>;
   /**
    * X-04: where the browser files what it measured.
    *
@@ -96,6 +99,7 @@ export function createApiRouter({
   identity,
   status,
   student,
+  billing,
   telemetry,
   voice,
   rateLimitStore,
@@ -129,6 +133,7 @@ export function createApiRouter({
     router.use(createStatusRouter(status.controller, status.authorize, status.metrics));
   }
   if (student !== undefined) router.use(createStudentRouter({ ...student, limit, replay }));
+  if (billing !== undefined) router.use(createBillingRouter({ ...billing, limit, replay }));
   if (telemetry !== undefined) router.use(createTelemetryRouter({ ...telemetry, limit }));
   if (voice !== undefined) {
     router.use(createVoiceStudentRouter({ ...voice.student, limit }));

@@ -13,6 +13,22 @@ import type { CookieOptions, Request, Response } from 'express';
  */
 export const CHILD_SESSION_COOKIE = 'aria_child_session';
 
+/**
+ * X-05: the device's own nonce, sent by the web client on every request. A header and not a
+ * cookie on purpose: a cookie would travel with the session cookie it is meant to be checked
+ * against, so copying one would copy both. The client keeps it in storage no cookie reaches.
+ */
+export const DEVICE_NONCE_HEADER = 'x-aria-device-nonce';
+
+/** 22–128 URL-safe characters; anything else is treated as no nonce at all. */
+const NONCE_PATTERN = /^[A-Za-z0-9_-]{22,128}$/u;
+
+export function readDeviceNonce(request: Request): string | null {
+  const raw = request.headers[DEVICE_NONCE_HEADER];
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  return value !== undefined && NONCE_PATTERN.test(value) ? value : null;
+}
+
 /** `<session id>.<secret>`: the id finds the row, the secret proves the holder. */
 export function packCookie(sessionId: string, secret: string): string {
   return `${sessionId}.${secret}`;

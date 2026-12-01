@@ -1,0 +1,195 @@
+import { createHmac } from 'node:crypto';
+
+import { describe, expect, it, vi } from 'vitest';
+
+import { createStripeProvider } from '@/billing/adapters/stripe.adapter';
+import { PaymentProviderError } from '@/billing/payment-provider.port';
+
+const CONFIG = {
+  secretKey: 'sk_test_abcdefghij',
+  webhookSecret: 'whsec_testsecret123',
+  prices: { monthly: 'price_monthly1', yearly: 'price_yearly1' },
+  returnUrl: 'https://parents.aria.test/billing',
+};
+const NOW = new Date('2026-12-01T10:00:00.000Z');
+const SECONDS = NOW.getTime() / 1_000;
+
+function signed(body: string, timestamp = SECONDS, secret = CONFIG.webhookSecret): string {
+  const digest = createHmac('sha256', secret)
+    .update(`${String(timestamp)}.${body}`)
+    .digest('hex');
+  return `t=${String(timestamp)},v1=${digest}`;
+}
+
+/** The adapter sends a string body; anything else is a test failure, not a stringification. */
+function formOf(init: RequestInit | undefined): string {
+  if (typeof init?.body !== 'string') throw new Error('expected a form-encoded string body');
+  return init.body;
+}
+
+const provider = (fetcher: typeof fetch = vi.fn()) => createStripeProvider(CONFIG, fetcher);
+
+function stripeEvent(type: string, object: Record<string, unknown>): Buffer {
+  return Buffer.from(
+    JSON.stringify({ id: `evt_${type}`, type, created: SECONDS, data: { object } }),
+  );
+}
+
+describe('Stripe webhook signatures (X-02)', () => {
+  const body = '{"id":"evt_1","type":"invoice.paid"}';
+
+  it('accepts a body Stripe signed, recently', () => {
+    expect(provider().verifyWebhook(Buffer.from(body), signed(body), NOW)).toBe(true);
+  });
+
+  it('accepts any one valid signature among several, as during a secret rotation', () => {
+    const header = `${signed(body)},v1=${'0'.repeat(64)}`;
+    expect(provider().verifyWebhook(Buffer.from(body), header, NOW)).toBe(true);
+  });
+
+  it('rejects a tampered payload, a wrong secret, a stale timestamp and a missing header', () => {
+    const verify = (raw: string, header: string | null) =>
+      provider().verifyWebhook(Buffer.from(raw), header, NOW);
+    expect(verify(body.replace('paid', 'pa1d'), signed(body))).toBe(false);
+    expect(verify(body, signed(body, SECONDS, 'whsec_someoneelse'))).toBe(false);
+    expect(verify(body, signed(body, SECONDS - 6 * 60))).toBe(false);
+    expect(verify(body, null)).toBe(false);
+    expect(verify(body, 'garbage')).toBe(false);
+  });
+});
+
+describe('Stripe events, normalised (X-02)', () => {
+  it('reads a completed checkout, naming the parent and the plan', () => {
+    const parsed = provider().parseEvent(
+      stripeEvent('checkout.session.completed', {
+        client_reference_id: 'parent-1',
+        customer: 'cus_1',
+        subscription: 'sub_1',
+        metadata: { plan: 'yearly' },
+        customer_details: { email: 'grown.up@example.test', address: { line1: '1 Road' } },
+      }),
+    );
+    expect(parsed).toMatchObject({
+      kind: 'checkout_completed',
+      parentId: 'parent-1',
+      customerId: 'cus_1',
+      subscriptionId: 'sub_1',
+      plan: 'yearly',
+      at: NOW,
+    });
+    // The parent's email and address stop at the adapter.
+    expect(JSON.stringify(parsed)).not.toMatch(/grown\.up|1 Road/u);
+  });
+
+  it('reads a subscription update in the newer shape, period end on the first item', () => {
+    const parsed = provider().parseEvent(
+      stripeEvent('customer.subscription.updated', {
+        id: 'sub_1',
+        customer: 'cus_1',
+        status: 'past_due',
+        cancel_at_period_end: true,
+        metadata: { parent_id: 'parent-1' },
+        items: {
+          data: [{ price: { id: 'price_monthly1' }, current_period_end: SECONDS + 86_400 }],
+        },
+      }),
+    );
+    expect(parsed).toMatchObject({
+      kind: 'subscription_updated',
+      subscriptionId: 'sub_1',
+      parentId: 'parent-1',
+      plan: 'monthly',
+      status: 'past_due',
+      cancelAtPeriodEnd: true,
+      currentPeriodEnd: new Date(NOW.getTime() + 86_400_000),
+    });
+  });
+
+  it.each([
+    ['invoice.paid', 'payment_succeeded'],
+    ['invoice.payment_failed', 'payment_failed'],
+    ['customer.subscription.deleted', 'subscription_deleted'],
+    ['charge.refunded', 'refunded'],
+    ['charge.dispute.created', 'refunded'],
+  ] as const)('maps %s to %s', (type, kind) => {
+    expect(provider().parseEvent(stripeEvent(type, { customer: 'cus_1' }))?.kind).toBe(kind);
+  });
+
+  it('finds an invoice’s subscription under `parent` in newer API versions', () => {
+    const parsed = provider().parseEvent(
+      stripeEvent('invoice.paid', {
+        customer: 'cus_1',
+        parent: { subscription_details: { subscription: 'sub_9' } },
+        lines: { data: [{ period: { end: SECONDS + 60 } }] },
+      }),
+    );
+    expect(parsed).toMatchObject({
+      subscriptionId: 'sub_9',
+      currentPeriodEnd: new Date(NOW.getTime() + 60_000),
+    });
+  });
+
+  it('ignores an event kind billing has no use for', () => {
+    expect(provider().parseEvent(stripeEvent('customer.created', { id: 'cus_1' }))).toBeNull();
+  });
+});
+
+describe('Stripe checkout and portal (X-02)', () => {
+  it('asks for a subscription checkout for this parent and plan', async () => {
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(
+        new Response(JSON.stringify({ url: 'https://checkout.stripe.test/c/1' }), { status: 200 }),
+      );
+    await expect(
+      provider(fetcher).createCheckout({ parentId: 'parent-1', plan: 'monthly', customerId: null }),
+    ).resolves.toEqual({ url: 'https://checkout.stripe.test/c/1' });
+
+    const [url, init] = fetcher.mock.calls[0] ?? [];
+    expect(url).toBe('https://api.stripe.com/v1/checkout/sessions');
+    expect(new Headers(init?.headers).get('authorization')).toBe('Bearer sk_test_abcdefghij');
+    const form = new URLSearchParams(formOf(init));
+    expect(Object.fromEntries(form)).toMatchObject({
+      mode: 'subscription',
+      'line_items[0][price]': 'price_monthly1',
+      client_reference_id: 'parent-1',
+      'subscription_data[metadata][parent_id]': 'parent-1',
+      success_url: 'https://parents.aria.test/billing?checkout=success',
+    });
+    expect(form.has('customer')).toBe(false);
+  });
+
+  it('opens the portal for a customer, back to the billing page', async () => {
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(
+        new Response(JSON.stringify({ url: 'https://billing.stripe.test/p/1' }), { status: 200 }),
+      );
+    await provider(fetcher).createPortal({ customerId: 'cus_1' });
+
+    const [url, init] = fetcher.mock.calls[0] ?? [];
+    expect(url).toBe('https://api.stripe.com/v1/billing_portal/sessions');
+    expect(Object.fromEntries(new URLSearchParams(formOf(init)))).toEqual({
+      customer: 'cus_1',
+      return_url: 'https://parents.aria.test/billing',
+    });
+  });
+
+  it('fails with the status only, never Stripe’s body, and on an outage', async () => {
+    const refusing = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(JSON.stringify({ error: { message: 'No such customer: parent-1' } }), {
+        status: 400,
+      }),
+    );
+    const error = await provider(refusing)
+      .createPortal({ customerId: 'cus_1' })
+      .catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(PaymentProviderError);
+    expect(String(error)).not.toContain('parent-1');
+
+    const down = vi.fn<typeof fetch>().mockRejectedValue(new TypeError('fetch failed'));
+    await expect(provider(down).createPortal({ customerId: 'cus_1' })).rejects.toBeInstanceOf(
+      PaymentProviderError,
+    );
+  });
+});

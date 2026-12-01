@@ -2,6 +2,7 @@ import { z, type ZodType } from 'zod';
 
 import { ApiError } from '@/api/errors';
 import { readSse } from '@/api/sse';
+import { deviceNonce as storedDeviceNonce, deviceNonceHeader } from '@/lib/device-nonce';
 
 const errorSchema = z.object({ error: z.object({ code: z.string() }) });
 const DEFAULT_TIMEOUT_MS = 10_000;
@@ -46,10 +47,15 @@ type RequestOptions = Readonly<{
 export function createApiClient(dependencies: {
   baseUrl: string;
   fetcher?: typeof globalThis.fetch;
+  /** X-05: where this device's nonce comes from; local storage unless a test says otherwise. */
+  deviceNonce?: () => string | null;
 }): ApiClient {
   // Native `fetch` must be called with `this` unbound or as the window: a reference stored on
   // an object and invoked as a method throws "Illegal invocation" in the browser.
-  const fetcher = dependencies.fetcher ?? globalThis.fetch.bind(globalThis);
+  const fetcher = withDeviceNonce(
+    dependencies.fetcher ?? globalThis.fetch.bind(globalThis),
+    dependencies.deviceNonce ?? (() => storedDeviceNonce()),
+  );
   return {
     get: (path, schema, options) =>
       request({
@@ -90,6 +96,21 @@ export function createApiClient(dependencies: {
         ...(options === undefined ? {} : { options }),
       }),
   };
+}
+
+/**
+ * X-05: every call carries this device's nonce, because the child session is bound to it.
+ * Added here, once, rather than in each request shape, so a new one cannot forget it.
+ */
+function withDeviceNonce(
+  fetcher: typeof globalThis.fetch,
+  nonce: () => string | null,
+): typeof globalThis.fetch {
+  return (url, init) =>
+    fetcher(url, {
+      ...init,
+      headers: { ...deviceNonceHeader(nonce()), ...(init?.headers as Record<string, string>) },
+    });
 }
 
 async function request<T>(input: {

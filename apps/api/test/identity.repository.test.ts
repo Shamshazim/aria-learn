@@ -131,6 +131,37 @@ suite('identity, migration 009', () => {
     await expect(sessions.revoke(session.id, NOW)).resolves.toBe(false);
   });
 
+  it('keeps the device binding beside the record, through a rotation (X-05, 033)', async () => {
+    const { parentId, studentId } = await family();
+    const session = await sessions.insert({
+      id: ids.next(),
+      studentId,
+      parentId,
+      tokenHash: 'hash-bound',
+      issuedAt: NOW,
+      expiresAt: new Date(NOW.getTime() + 12 * HOUR),
+      deviceLabel: 'kitchen tablet',
+      deviceNonceHash: 'nonce-hash',
+    });
+    await issue(parentId, studentId, 'hash-unbound');
+
+    await expect(sessions.findLiveWithDevice('hash-bound', NOW)).resolves.toMatchObject({
+      session: { id: session.id },
+      deviceNonceHash: 'nonce-hash',
+    });
+    await expect(sessions.findLiveWithDevice('hash-unbound', NOW)).resolves.toMatchObject({
+      deviceNonceHash: null,
+    });
+    // Never on the record itself, which is what gets serialised.
+    expect(JSON.stringify(await sessions.findLiveByTokenHash('hash-bound', NOW))).not.toContain(
+      'nonce-hash',
+    );
+    await sessions.rotate(session.id, 'hash-rotated', NOW);
+    await expect(sessions.findLiveWithDevice('hash-rotated', NOW)).resolves.toMatchObject({
+      deviceNonceHash: 'nonce-hash',
+    });
+  });
+
   it('stops finding a session past its absolute deadline', async () => {
     const { parentId, studentId } = await family();
     await issue(parentId, studentId, 'hash-1');

@@ -33,10 +33,12 @@ export type ChildLoginService = Readonly<{
        * revoking the device ends it.
        */
       deviceGrantId?: string | null;
+      /** X-05: the nonce the signing-in device holds; the session is bound to it. */
+      deviceNonce?: string | null;
     }>,
   ): Promise<ChildLoginResult>;
   logout(cookie: string): Promise<void>;
-  refresh(cookie: string): Promise<ChildLoginResult | null>;
+  refresh(cookie: string, deviceNonce?: string | null): Promise<ChildLoginResult | null>;
 }>;
 
 export function createChildLoginService(deps: {
@@ -58,6 +60,7 @@ export function createChildLoginService(deps: {
         parentId: input.parentId,
         deviceLabel: input.deviceLabel,
         deviceGrantId: input.deviceGrantId ?? null,
+        deviceNonce: input.deviceNonce ?? null,
       });
       return {
         child: toChildSummary(student, await deps.credentials.methodFor(student.id)),
@@ -67,8 +70,8 @@ export function createChildLoginService(deps: {
 
     logout: (cookie) => deps.sessions.end(cookie),
 
-    refresh: async (cookie) => {
-      const issued = await deps.sessions.rotate(cookie);
+    refresh: async (cookie, deviceNonce) => {
+      const issued = await deps.sessions.rotate(cookie, deviceNonce ?? null);
       if (issued === null) return null;
       return { child: await summarise(deps, issued.session.studentId), issued };
     },
