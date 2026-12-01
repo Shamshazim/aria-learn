@@ -32,6 +32,7 @@ import '@/features/session/styles/session-chrome.css';
 import '@/features/session/styles/session-controls.css';
 import '@/features/session/styles/session-feedback.css';
 import '@/features/voice/styles/voice.css';
+import '@/styles/targets.css';
 
 const sessionApi = createSessionApi(createApiClient({ baseUrl: webConfig.apiBaseUrl }));
 

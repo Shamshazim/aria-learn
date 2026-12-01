@@ -16,7 +16,7 @@ describe('SpeakButton', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
-  it.each(['connecting', 'needs-consent', 'unavailable', 'off'] as const)(
+  it.each(['connecting', 'needs-consent', 'unavailable', 'blocked', 'off'] as const)(
     'is disabled with the reason beside it when voice is %s',
     (voice) => {
       render(<SpeakButton band="early" onSpeech={() => undefined} voice={voice} />);

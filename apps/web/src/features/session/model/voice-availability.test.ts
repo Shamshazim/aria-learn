@@ -17,6 +17,7 @@ describe('voiceAvailability', () => {
     ['recovering', 'connecting'],
     ['needs-consent', 'needs-consent'],
     ['unavailable', 'unavailable'],
+    ['blocked', 'blocked'],
     ['ready', 'ready'],
     ['listening', 'ready'],
     ['muted', 'ready'],
