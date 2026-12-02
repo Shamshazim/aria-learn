@@ -8,6 +8,7 @@ import {
 import { spokenForm } from '@aria/voice';
 
 import type { TutorVoiceClient } from '@/api/tutor-client';
+import type { TurnTracing } from '@/observability/turn-tracing';
 import type { BridgeTurn } from '@/session/bridge-turn';
 import {
   answerEvent,
@@ -32,6 +33,8 @@ type MoveStreamInput = Readonly<{
   renderer: SpeechRenderer;
   /** P2H-09: absent where no clips are recorded, and then no gap is ever covered. */
   bridge?: BridgeTurn | undefined;
+  /** X-04: the turn's trace, opened at speech-final; absent means no tracing. */
+  tracing?: TurnTracing | undefined;
   nextId(): string;
   now(): Date;
 }>;
@@ -67,6 +70,7 @@ export function createMoveStream(input: MoveStreamInput): MoveStream {
       // P2H-09: stamped here, outside the queue, so rule 3 can tell speech that started after
       // this transcript from speech that started before it.
       input.bridge?.observeTranscript();
+      input.tracing?.speechFinal();
       return serialize(() => {
         // Before the request, not after it: the gap opens the moment the child stops.
         input.bridge?.cover({ text, confidence });
@@ -177,6 +181,7 @@ async function* send(
   const onFirstSentence = async (): Promise<void> => {
     if (spoken) return;
     spoken = true;
+    input.tracing?.firstSentence();
     // Stopped before the wait, not after it: the API had this sentence ready now, and a first
     // audio figure that includes the bridge's own clip would make rule 1 stop firing exactly
     // when a bridge has just played.
