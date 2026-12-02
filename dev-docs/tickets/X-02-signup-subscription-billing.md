@@ -50,11 +50,37 @@ stacked on X-05's device nonce (#53). Part 2 is the web: `DisclosureStep`, `Plan
 - **Lint rule:** `apps/web/src/features/session/**` and `packages/tutor/src/**` cannot import
   billing (`BILLING_IMPORT_PATTERN`). A test proves it fires on both sides.
 
-**Not in part 1:**
+**Part 2 (web and disclosure) done, 2026-12-02,** on `feat/X-02-billing-web`, stacked on
+part 1 (#54):
 
-- **The web steps.** These are `DisclosureStep` (the versioned cloud disclosure, accepted before
-  any child row, with the accepted version stored on the parent), `PlanStep` and
-  `BillingPage`. The child app also needs to map a 402 to the P0-25 screen.
+- **The cloud disclosure is built from this deployment's real configuration**
+  (`privacy/disclosure/cloud-disclosure.ts`):
+  - the AI vendors the routing actually uses, named once each;
+  - the voice processors, when voice is on;
+  - Supabase and Stripe, each marked as seeing only the grown-up's details;
+  - every P0-23 category of learning detail.
+
+  Its version is a fingerprint of all of that, so a new vendor or a reworded sentence is a new
+  version and parents are asked again. Nobody has to remember to bump it.
+- **Migration `035`** stores the accepted version on the parent row. Accepting any version
+  other than the current one is a 409.
+- **Adding a child** is refused with **403 `DISCLOSURE_REQUIRED`** until the current version is
+  accepted, before the plan's child limit is checked.
+- **Web, `features/account`:**
+  - `DisclosureStep`: the vendors split by whose data they see, the per-category detail, and a
+    checkbox that has to be ticked before Continue works.
+  - `PlanStep`: $12.99 a month, $99 a year, the family facts.
+  - `PlanSummary`: one sentence for every entitlement state, and Stripe's portal for paying
+    families.
+  - The `/parent/billing` page.
+  - The parent page shows the disclosure in place of the add-child form until it is accepted.
+- **The child's 402.** A class pick refused for the family's plan shows "Aria isn't available
+  right now. A grown-up can help." That is a new `not_now` connection status. It gives no
+  price and no reason, does not blame the internet, and does not retry. The create path used
+  to turn every error into an outage; it now maps `PAYMENT_REQUIRED` first.
+
+**Still not done:**
+
 - **Emailing the parent once on a failed payment.** No email channel exists yet. Stripe's own
   dunning emails can be switched on in its dashboard in the meantime.
 - **Operational steps before charging anyone:** Stripe Tax or tax registration (see
@@ -158,12 +184,12 @@ Rules:
 - [x] The state machine is unit tested for every transition including replay and
       out-of-order events.
 - [x] Webhook signature verification rejects a tampered payload.
-- [ ] An unentitled parent's child gets a 402 on `/student/*` and the P0-25 screen; the
-      child never sees a price or a paywall. (**API half done:** a 402 on arrival and new
-      session, with no price in the body. The child screen is part 2.)
+- [x] An unentitled parent's child gets a 402 on `/student/*` and the P0-25 screen; the
+      child never sees a price or a paywall. (A 402 on arrival and new session; the calm
+      `not_now` notice, proven in a browser.)
 - [x] Grace period keeps sessions running for `past_due`; expiry ends them at the next
       arrival, not mid-session.
-- [ ] The disclosure step lists the actual configured vendors and must be accepted before
+- [x] The disclosure step lists the actual configured vendors and must be accepted before
       any child row exists; the accepted version is stored.
 - [x] Cancelling does not delete anything; a test proves rows remain.
 - [x] No code path in `apps/web/src/features/session` or `packages/tutor` imports anything
