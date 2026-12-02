@@ -181,6 +181,24 @@ Rules:
 - Two parents on one family: out of scope; one paying parent per family, recorded in
   `pricing.md`.
 
+## Review findings (2026-12-02)
+
+A second pass over the billing PRs found three problems:
+
+- **Fixed: a partial refund ended the family's access.** Stripe sends `charge.refunded` for any
+  refund, partial ones included. Only a charge refunded in full (`refunded: true`) now counts.
+- **Fixed: a consent webhook retried after 24 hours failed forever.** Stripe forgets an
+  idempotency key after 24 hours but retries a webhook for 3 days. The second refund was
+  answered `charge_already_refunded`, which the webhook turned into a 500, and Stripe kept
+  retrying. That answer now counts as refunded.
+- **Open, needs a decision: a chargeback never reaches the family.** A Stripe Dispute carries
+  no customer, subscription or metadata, only its charge and payment intent. So
+  `charge.dispute.created` is stored as unmatched and changes nothing. Acting on it means
+  looking the charge up in Stripe (`GET /v1/charges/:id`, for its customer) before the event
+  is applied. That is a network call inside webhook handling, so it should be decided rather
+  than slipped in. Until then, a disputed family keeps their access, which is the safer way
+  for this to fail.
+
 ## Acceptance criteria
 
 - [x] `pricing.md` records price, trial, child limit, provider, and the no-card decision.

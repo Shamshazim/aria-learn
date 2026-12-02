@@ -110,10 +110,32 @@ describe('Stripe events, normalised (X-02)', () => {
     ['invoice.paid', 'payment_succeeded'],
     ['invoice.payment_failed', 'payment_failed'],
     ['customer.subscription.deleted', 'subscription_deleted'],
-    ['charge.refunded', 'refunded'],
-    ['charge.dispute.created', 'refunded'],
   ] as const)('maps %s to %s', (type, kind) => {
     expect(provider().parseEvent(stripeEvent(type, { customer: 'cus_1' }))?.kind).toBe(kind);
+  });
+
+  it('ends access only for a charge refunded in full, never for a partial refund', () => {
+    const refund = (refunded: boolean) =>
+      provider().parseEvent(
+        stripeEvent('charge.refunded', {
+          customer: 'cus_1',
+          amount: 1_299,
+          amount_refunded: refunded ? 1_299 : 300,
+          refunded,
+        }),
+      );
+
+    expect(refund(true)?.kind).toBe('refunded');
+    expect(refund(false)).toBeNull();
+  });
+
+  it('cannot name the family from a dispute, which carries no customer (known gap)', () => {
+    // A real Stripe Dispute: the charge and payment intent, but no customer or metadata.
+    const event = provider().parseEvent(
+      stripeEvent('charge.dispute.created', { id: 'dp_1', charge: 'ch_1', payment_intent: 'pi_1' }),
+    );
+
+    expect(event).toMatchObject({ kind: 'refunded', customerId: null, parentId: null });
   });
 
   it('finds an invoice’s subscription under `parent` in newer API versions', () => {
@@ -228,6 +250,22 @@ describe('the consent card check (P0-28)', () => {
     expect(url).toBe('https://api.stripe.com/v1/refunds');
     expect(new Headers(init?.headers).get('idempotency-key')).toBe('consent-refund-evt_1');
     expect(new URLSearchParams(formOf(init)).get('payment_intent')).toBe('pi_1');
+  });
+
+  it('counts a charge Stripe says is already refunded as refunded, for a retry after 24 hours', async () => {
+    const answer = (code: string) =>
+      vi.fn<typeof fetch>().mockResolvedValue(
+        new Response(JSON.stringify({ error: { code, message: 'pi_1 parent-1' } }), {
+          status: 400,
+        }),
+      );
+
+    await expect(
+      provider(answer('charge_already_refunded')).refund({ paymentId: 'pi_1', key: 'k' }),
+    ).resolves.toBeUndefined();
+    await expect(
+      provider(answer('resource_missing')).refund({ paymentId: 'pi_1', key: 'k' }),
+    ).rejects.toThrow(PaymentProviderError);
   });
 
   it('reads a paid consent checkout as consent, and an unpaid one as nothing', () => {

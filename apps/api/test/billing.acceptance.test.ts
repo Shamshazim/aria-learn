@@ -237,7 +237,11 @@ suite('a family paying for Aria (X-02)', () => {
       metadata: { plan: 'monthly' },
     }).expect(200);
     harness.advance(DAY);
-    await webhook('evt_2', 'charge.refunded', { customer: 'cus_1' }).expect(200);
+    // A partial refund is goodwill, not the money going back: the plan stands.
+    await webhook('evt_2', 'charge.refunded', { customer: 'cus_1', refunded: false }).expect(200);
+    await expect(subscription()).resolves.toMatchObject({ status: 'active' });
+    harness.advance(DAY);
+    await webhook('evt_3', 'charge.refunded', { customer: 'cus_1', refunded: true }).expect(200);
 
     await expect(subscription()).resolves.toMatchObject({ status: 'canceled' });
     const children = await asParent('get', '/api/v1/parent/children').expect(200);

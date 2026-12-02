@@ -48,6 +48,9 @@ export function parseStripeEvent(rawBody: Buffer, prices: Prices): BillingEvent 
   if (consent !== undefined) return consent;
   const kind = KINDS[text(event.type) ?? ''];
   if (kind === undefined) return null;
+  // `charge.refunded` fires for a partial refund too: a goodwill refund of a few dollars is not
+  // the family's money going back, so only a charge refunded in full ends their access.
+  if (text(event.type) === 'charge.refunded' && object.refunded !== true) return null;
   const subscription =
     kind === 'checkout_completed' ? text(object.subscription) : subscriptionId(object, kind);
   return {
@@ -106,6 +109,9 @@ const KINDS: Readonly<Record<string, BillingEvent['kind']>> = {
   'invoice.paid': 'payment_succeeded',
   'invoice.payment_failed': 'payment_failed',
   'charge.refunded': 'refunded',
+  // Known gap: a Stripe Dispute carries no customer, subscription or metadata, so this event
+  // never finds the family's subscription and is stored as unmatched. Acting on a chargeback
+  // needs the dispute's charge looked up first; see X-02's open items.
   'charge.dispute.created': 'refunded',
 };
 
