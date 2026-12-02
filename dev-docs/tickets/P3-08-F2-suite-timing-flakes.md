@@ -40,6 +40,28 @@ timed out mid-transaction and left a deadlock and a duplicate key for the next t
 the machine had 7.3 of 8 GB of swap in use and over a million pageouts. A 10–20× slowdown from
 swapping defeats any timeout, and no change in the tests can fix that.
 
+**The auth-route hang, investigated again (2026-12-02).** The flake recurred three times in later
+work, each time as a single test hitting the 30 s timeout. The hangs were in `auth.routes`
+(refresh rotation; the X-05 malformed-nonce test) and in `parent-access.routes` (sign-out
+everywhere, which is two plain requests). Each passed on every rerun.
+
+- **Not reproduced.** Twelve concurrent runs of those two files, then ten full `api` runs two at
+  a time, all came back clean.
+- **No defect in the shared request path.** The rate limiter, idempotency, parent and child
+  authentication, and the child session service always reach `next()` or a response. The
+  `.then(onFulfilled, next)` pattern cannot drop a request here, because Express 5 catches a
+  synchronous throw from a later handler. Supertest waits for its throwaway server to close
+  before reporting, but a lingering keep-alive connection holds that for at most the server's
+  5 s keep-alive timeout, not 30 s.
+- **The machine.** At the time of the investigation it had 11.25 of 12 GB of swap in use, a load
+  average of about 20, 7.3 million swap-outs and 165 days of uptime. A worker paged out
+  mid-request reaches the 30 s timeout on whatever test it was running. That fits a flake that
+  never reproduces on demand and is not specific to anything the tests do.
+
+**Conclusion: environmental until shown otherwise.** If it appears on CI, or on a restarted
+machine, give each supertest request its own short timeout, so the failure names the request
+that stalled rather than the test.
+
 **Remaining:**
 
 - Re-run the 20-run soak on CI or a freshly restarted machine. That is the acceptance this
