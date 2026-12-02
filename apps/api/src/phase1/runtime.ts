@@ -132,6 +132,7 @@ function buildTutor(
     },
     latestMoveId: (sessionId) => latestMoveId(repositories, sessionId),
     resyncAnswer: createAnswerResync(repositories.events, deps.logger),
+    ...(deps.tracer === undefined ? {} : { tracer: deps.tracer }),
     logger: deps.logger,
     vocalCuesAllowed: createVocalCueConsent(createVoiceConsentRepository(deps.pool)),
     intent: createIntentClassifier({
