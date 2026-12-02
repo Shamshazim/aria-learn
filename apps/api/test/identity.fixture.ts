@@ -179,7 +179,7 @@ function identityApp(
         parentAuth,
         controller: createParentControllers({ children, sessions }),
         memory: memoryCorrections(parts.database, parts.ids, parts.clock, children),
-        ...(billing === undefined ? {} : { childRoom: billing.childRoom }),
+        ...(billing === undefined ? {} : { beforeAddChild: [billing.childRoom] }),
       },
     },
     student: {

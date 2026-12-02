@@ -1,7 +1,7 @@
 import { AiConfigError, loadAiConfig } from '@/ai/provider';
 import { createAiRuntime } from '@/ai/runtime';
 import { createApp } from '@/app';
-import { createBillingRuntime } from '@/billing/billing.runtime';
+import { createAccountRuntime } from '@/billing/account.runtime';
 import { loadRepoEnvFile, readConfigOrExit } from '@/config';
 import type { AppConfig } from '@/config';
 import { createInventoryService } from '@/curriculum';
@@ -17,10 +17,8 @@ import { createPhase2Runtime } from '@/phase2/runtime';
 import { createIdempotencyRepository } from '@/repositories/idempotency.repository';
 import { createPostgresRateLimitStore } from '@/repositories/rate-limit.repository';
 import { createVoiceSessionRepository } from '@/repositories/voice-session.repository';
-import type { RouterDeps } from '@/routes';
 import { createSegmentBus } from '@/services/content/segment-bus';
 
-import type { RequestHandler } from 'express';
 import type { Server } from 'node:http';
 import type { Pool } from 'pg';
 
@@ -68,7 +66,7 @@ export async function start(): Promise<void> {
   const phase1 = await createPhase1Runtime(runtimeDeps);
   const voice = config.voice === undefined ? undefined : createPhase2Runtime(runtimeDeps, phase1);
   const identity = phase1.identity.routerDeps(voice?.consent);
-  const app = composeApp({ config, logger, ai, pool, phase1, identity, voice, metrics });
+  const app = composeApp({ config, aiConfig, logger, ai, pool, phase1, identity, voice, metrics });
   const stopSweeper = startIdleSweeper(phase1.identity.expiry, logger);
   const server = app.listen(config.port, () => {
     logger.info({ port: config.port, env: config.env }, 'API listening');
@@ -99,6 +97,7 @@ export async function start(): Promise<void> {
 function composeApp(
   input: Readonly<{
     config: AppConfig;
+    aiConfig: ReturnType<typeof loadAiConfig>;
     logger: Logger;
     ai: Awaited<ReturnType<typeof createAiRuntime>>;
     pool: Pool;
@@ -109,9 +108,10 @@ function composeApp(
   }>,
 ): ReturnType<typeof createApp> {
   const { config, logger, ai, pool, phase1, identity, voice } = input;
-  const billing = createBillingRuntime({
+  const account = createAccountRuntime({
     pool,
-    config: config.billing,
+    config,
+    aiConfig: input.aiConfig,
     clock: systemClock,
     ids: uuidGenerator,
   });
@@ -124,24 +124,12 @@ function composeApp(
     metrics: input.metrics,
     rateLimitStore: createPostgresRateLimitStore(pool),
     idempotency: createIdempotencyRepository(pool),
-    student: { ...phase1.student, entitle: billing.entitle },
+    student: { ...phase1.student, entitle: account.billing.entitle },
     telemetry: phase1.telemetry,
-    ...(identity === undefined ? {} : { identity: withChildRoom(identity, billing.childRoom) }),
-    ...(identity?.parent === undefined
-      ? {}
-      : { billing: { parentAuth: identity.parent.parentAuth, controllers: billing.controllers } }),
+    ...(identity === undefined ? {} : { identity: account.withParentGates(identity) }),
+    ...account.routes(identity),
     ...(voice === undefined ? {} : { voice: voice.routes }),
   });
-}
-
-/** X-02: the parent router gets the plan's child limit on "add a child". */
-function withChildRoom(
-  identity: NonNullable<RouterDeps['identity']>,
-  childRoom: RequestHandler,
-): NonNullable<RouterDeps['identity']> {
-  return identity.parent === undefined
-    ? identity
-    : { ...identity, parent: { ...identity.parent, childRoom } };
 }
 
 /**

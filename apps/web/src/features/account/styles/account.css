@@ -1,0 +1,81 @@
+/* X-02: the parent's account screens. Plain, readable, the same tone as the parent page. */
+.account-card {
+  width: min(100%, 36rem);
+  border: 1px solid currentcolor;
+  border-radius: 0.75rem;
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.account-card h2,
+.account-card h3,
+.account-card p {
+  margin: 0;
+}
+
+.disclosure__vendors {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.disclosure__vendors span {
+  display: block;
+  font-size: 0.9375rem;
+}
+
+.disclosure__data dl {
+  margin: 0.5rem 0 0;
+}
+
+.disclosure__data dt {
+  font-weight: 700;
+}
+
+.disclosure__data dd {
+  margin: 0 0 0.5rem;
+}
+
+.disclosure__agree {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  min-height: 2.75rem;
+}
+
+.disclosure__agree input {
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+}
+
+.disclosure__version {
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+
+.plans {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+}
+
+.plans__plan {
+  border: 1px solid currentcolor;
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.plans__price {
+  font-size: 1.25rem;
+  font-weight: 800;
+}

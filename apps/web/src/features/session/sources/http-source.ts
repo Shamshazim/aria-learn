@@ -84,10 +84,15 @@ async function recoverable(
 ): Promise<MoveBatch | null> {
   try {
     return await batch;
-  } catch {
+  } catch (error) {
     if (isAborted(signal)) return null;
-    throw new ContentUnavailableError();
+    throw notNow(error) ? new ContentUnavailableError('not_now') : new ContentUnavailableError();
   }
+}
+
+/** X-02: the family's plan, not the child's turn. A code, never a price, reaches this far. */
+function notNow(error: unknown): boolean {
+  return error instanceof ApiError && error.code === 'PAYMENT_REQUIRED';
 }
 
 type MoveBatch = Readonly<{
@@ -173,6 +178,7 @@ async function engagementMoves(
 
 function sourceError(error: unknown): Error {
   if (error instanceof ContentUnavailableError || error instanceof TurnRejectedError) return error;
+  if (notNow(error)) return new ContentUnavailableError('not_now');
   if (error instanceof ApiError && error.kind === 'http' && isClientRejection(error.status)) {
     return new TurnRejectedError(error.code);
   }

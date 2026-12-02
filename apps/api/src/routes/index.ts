@@ -12,6 +12,7 @@ import type { RateLimitStore } from '@/types/rate-limit';
 import { createAuthRouter } from './auth.routes';
 import { createBillingRouter } from './billing.routes';
 import { createDeviceRouter } from './device.routes';
+import { createDisclosureRouter } from './disclosure.routes';
 import { createHealthRouter } from './health.routes';
 import { createParentRouter } from './parent.routes';
 import { createStatusRouter } from './status.routes';
@@ -75,6 +76,8 @@ export type RouterDeps = {
   student?: WithoutLimit<Parameters<typeof createStudentRouter>[0]>;
   /** X-02: the parent's billing routes and the provider's webhook. Absent with no parent app. */
   billing?: WithoutLimit<Parameters<typeof createBillingRouter>[0]>;
+  /** X-02: the cloud disclosure a parent accepts before adding a child. */
+  disclosure?: WithoutLimit<Parameters<typeof createDisclosureRouter>[0]>;
   /**
    * X-04: where the browser files what it measured.
    *
@@ -100,6 +103,7 @@ export function createApiRouter({
   status,
   student,
   billing,
+  disclosure,
   telemetry,
   voice,
   rateLimitStore,
@@ -134,6 +138,9 @@ export function createApiRouter({
   }
   if (student !== undefined) router.use(createStudentRouter({ ...student, limit, replay }));
   if (billing !== undefined) router.use(createBillingRouter({ ...billing, limit, replay }));
+  if (disclosure !== undefined) {
+    router.use(createDisclosureRouter({ ...disclosure, limit, replay }));
+  }
   if (telemetry !== undefined) router.use(createTelemetryRouter({ ...telemetry, limit }));
   if (voice !== undefined) {
     router.use(createVoiceStudentRouter({ ...voice.student, limit }));

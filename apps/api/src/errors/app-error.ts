@@ -107,6 +107,18 @@ export class PaymentRequiredError extends AppError {
   }
 }
 
+/** X-02: a child cannot be added until the parent has read and accepted the cloud disclosure. */
+export class DisclosureRequiredError extends AppError {
+  constructor(logMessage: string) {
+    super(
+      ERROR_CODES.DISCLOSURE_REQUIRED,
+      403,
+      'Please read what Aria shares with its cloud services first.',
+      { logMessage },
+    );
+  }
+}
+
 /** X-02: a parent at the plan's child limit asked to add another. The ones they have keep going. */
 export class ChildLimitError extends AppError {
   constructor(limit: number) {

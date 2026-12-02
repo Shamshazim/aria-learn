@@ -43,6 +43,11 @@ export const ERROR_CODES = {
    * never a price; the parent app shows the reason and the way to fix it.
    */
   PAYMENT_REQUIRED: 'PAYMENT_REQUIRED',
+  /**
+   * X-02: the parent has not accepted the current cloud disclosure. Its own code because the
+   * parent app answers it with one screen — the disclosure — before a child can be added.
+   */
+  DISCLOSURE_REQUIRED: 'DISCLOSURE_REQUIRED',
   /** X-02: the family's plan covers no more children. Parent-facing only. */
   CHILD_LIMIT_REACHED: 'CHILD_LIMIT_REACHED',
   INTERNAL: 'INTERNAL',

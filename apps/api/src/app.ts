@@ -56,6 +56,8 @@ export type AppDeps = {
   student?: RouterDeps['student'];
   /** X-02: billing. Absent where there is no parent app to pay through. */
   billing?: RouterDeps['billing'];
+  /** X-02: the cloud disclosure, beside billing. */
+  disclosure?: RouterDeps['disclosure'];
   /** X-04: the client timing route, which needs the same child gate `student` is behind. */
   telemetry?: RouterDeps['telemetry'];
   voice?: RouterDeps['voice'];
@@ -119,6 +121,7 @@ function routerDeps(deps: AppDeps): RouterDeps {
     ...(deps.identity === undefined ? {} : { identity: deps.identity }),
     ...(deps.student === undefined ? {} : { student: deps.student }),
     ...(deps.billing === undefined ? {} : { billing: deps.billing }),
+    ...(deps.disclosure === undefined ? {} : { disclosure: deps.disclosure }),
     ...(deps.telemetry === undefined ? {} : { telemetry: deps.telemetry }),
     ...(deps.voice === undefined ? {} : { voice: deps.voice }),
   };

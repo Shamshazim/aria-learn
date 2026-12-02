@@ -242,7 +242,9 @@ async function runSourceOperation(operation: SourceOperation): Promise<void> {
     failed = true;
     if (error instanceof ContentUnavailableError) {
       retryRef.current = { payload: operation.payload, source: operation.source };
-      operation.dispatchers.connection({ kind: 'CONTENT_EXHAUSTED' });
+      operation.dispatchers.connection({
+        kind: error.reason === 'not_now' ? 'NOT_NOW' : 'CONTENT_EXHAUSTED',
+      });
       // The notice says why; the status line must stop saying "thinking".
       if (operation.refs.source.current === operation.source) {
         operation.dispatchers.session({ kind: 'SOURCE_SETTLED' });
