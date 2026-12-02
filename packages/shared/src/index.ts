@@ -101,3 +101,4 @@ export type {
   EndSessionResponse,
   SessionStartResponse,
 } from './protocol/schemas/phase1.schema';
+export * from './tracing';

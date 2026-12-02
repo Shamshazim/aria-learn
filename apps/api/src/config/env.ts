@@ -7,11 +7,13 @@ import { billingEnvSchema, billingIssues, toBillingConfig } from './billing';
 import { withoutBlanks } from './blank';
 import { databaseEnvSchema, toDatabaseConfig } from './database';
 import { emailEnvSchema, emailIssues, toEmailConfig } from './email';
+import { toTracingConfig, tracingEnvSchema } from './tracing';
 
 import type { AuthConfig } from './auth';
 import type { BillingConfig } from './billing';
 import type { DatabaseConfig } from './database';
 import type { EmailConfig } from './email';
+import type { TracingConfig } from './tracing';
 
 /**
  * Configuration is parsed once, at boot, and never read from `process.env` again.
@@ -58,6 +60,7 @@ const envObjectSchema = z.object({
   ...databaseEnvSchema.shape,
   ...billingEnvSchema.shape,
   ...emailEnvSchema.shape,
+  ...tracingEnvSchema.shape,
 });
 
 export const envSchema = envObjectSchema.superRefine(validateEnvironment);
@@ -206,6 +209,8 @@ export type AppConfig = {
   billing: BillingConfig;
   /** Parent email. `gmail` is absent where it is not configured. */
   email: EmailConfig;
+  /** X-04: where traces go; `exporter` is absent where no collector is configured. */
+  tracing: TracingConfig;
 };
 
 /**
@@ -259,6 +264,7 @@ export function loadConfig(source: NodeJS.ProcessEnv, version: string): AppConfi
     database: toDatabaseConfig(env),
     billing: toBillingConfig(env),
     email: toEmailConfig(env),
+    tracing: toTracingConfig(env),
   };
 }
 

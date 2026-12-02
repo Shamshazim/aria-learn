@@ -3,6 +3,8 @@ import cors from 'cors';
 import express, { json, type Express } from 'express';
 import helmet from 'helmet';
 
+import type { Tracer } from '@aria/shared';
+
 import type { AppConfig } from '@/config';
 import { createHealthController } from '@/controllers/health.controller';
 import { createMetricsController } from '@/controllers/metrics.controller';
@@ -16,6 +18,7 @@ import { operatorOnly } from '@/middleware/operator-only';
 import { requestId } from '@/middleware/request-id';
 import { requestLogger } from '@/middleware/request-logger';
 import type { Metrics } from '@/observability/metrics';
+import { traceRequests } from '@/observability/tracing/request-trace';
 import { API_PREFIX, createApiRouter } from '@/routes';
 import type { RouterDeps } from '@/routes';
 import { BILLING_WEBHOOK_PATH } from '@/routes/billing.routes';
@@ -58,6 +61,8 @@ export type AppDeps = {
   billing?: RouterDeps['billing'];
   /** X-02: the cloud disclosure, beside billing. */
   disclosure?: RouterDeps['disclosure'];
+  /** X-04: one server span per request, continuing the caller's trace. */
+  tracer?: Tracer;
   /** X-04: the client timing route, which needs the same child gate `student` is behind. */
   telemetry?: RouterDeps['telemetry'];
   voice?: RouterDeps['voice'];
@@ -85,6 +90,7 @@ export function createApp(deps: AppDeps): Express {
   // right behaviour for a deployment that has not been given one.
   app.use(cookieParser(config.auth?.childSessionSecret));
   app.use(requestId(ids));
+  if (deps.tracer !== undefined) app.use(traceRequests(deps.tracer));
   app.use(requestLogger(logger));
 
   app.use(API_PREFIX, createApiRouter(routerDeps(deps)));

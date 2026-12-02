@@ -131,6 +131,30 @@ Two decisions the ticket did not settle:
   Aria's speech"; the button silences the room locally and instantly, so folding it in would
   dilute the bar with a path that cannot miss it.
 
+**Part 3: tracing, API half delivered (2026-12-02).** It was started early, because everything
+else open needs the owner or a deployment.
+
+- **No OpenTelemetry SDK.** OTLP over HTTP with the JSON encoding is a small documented protocol.
+  `packages/shared/src/tracing/` holds W3C `traceparent` parsing and formatting, a
+  provider-neutral tracer, and an OTLP/JSON exporter: batched, flushed on shutdown, and never
+  failing a request. It runs in Node and the browser alike, so the worker and the web can use
+  the same code.
+- **The API.**
+  - **One server span per request.** It continues the caller's `traceparent`; a malformed one
+    starts a fresh trace. It is named by method, with the *route template* as `http.route`,
+    never the path with its ids.
+  - **A span per step of a tutor turn:** `tutor.load`, `tutor.policy`, `tutor.plan`,
+    `tutor.content`, `tutor.commit`. Each is nested under the request through
+    `AsyncLocalStorage`, so a slow turn names the slow step.
+  - **Privacy:** attributes are ids, routes, kinds and status codes. An error's message is never
+    recorded, because it can carry what a child said.
+- **Config.** The standard names: `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_HEADERS` and
+  `OTEL_SERVICE_NAME`. Unset means tracing is off and costs nothing.
+
+**Tracing, still to do.** The worker's per-turn spans (`speech_final → … → playback_end`,
+`interrupt → cancel → silence`) and the browser sending `traceparent`, so that one voice turn
+is one trace end to end. Both need a live voice room to verify, as the device run in X-03 does.
+
 **Part 2, still not built.** Neither is blocked by the other:
 
 - **Per-turn spans and the OTLP exporter.** The traces the tracing criterion asks for. The
@@ -148,7 +172,9 @@ Two decisions the ticket did not settle:
 - [x] `/metrics` exports every counter and histogram from the `Metrics` port with SLO-aligned
       buckets. **Scraped in staging: not verified** — no staging environment to scrape from.
 - [ ] A full voice turn produces one trace with spans from `speech_final` to `playback_end`
-      across web, API and worker, visible in the X-01 platform. (**Part 2**)
+      across web, API and worker, visible in the X-01 platform. (**API half done:** the request
+      continues the caller's trace, and each tutor step is a span. The worker and browser halves
+      need a live voice room.)
 - [x] Every §11 bar exists in `slos.ts`; `slo:rules` generates alert rules; each rule fires
       in a test with synthetic bad data and has a runbook.
 - [x] Client timings arrive for arrival, first audio and interrupt silence, and are

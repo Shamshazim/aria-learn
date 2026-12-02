@@ -1,4 +1,4 @@
-import type { TutorInputEvent, TutorMove } from '@aria/shared';
+import type { Tracer, TutorInputEvent, TutorMove } from '@aria/shared';
 import {
   createTeachingPolicy,
   createTutorHarness,
@@ -17,6 +17,7 @@ import type { IntentClassifier } from '@/ai/intent/model-intent.classifier';
 import { matchMisconception } from '@/curriculum/misconception.matcher';
 import type { Clock } from '@/lib/clock';
 import type { Logger } from '@/lib/logger';
+import { stepTracer } from '@/observability/tracing/request-trace';
 import { checkArithmetic } from '@/quality/arithmetic';
 import type { ApiModelContext } from '@/services/content/turn-content.service';
 import type { AnswerResync } from '@/services/tutor/answer-target';
@@ -52,6 +53,8 @@ export function createTutorService(deps: {
   planner: TutorPorts<ApiModelContext>['planMove'];
   plannerBudgetMs?: TutorPorts<ApiModelContext>['plannerBudgetMs'];
   observePlan?: TutorPorts<ApiModelContext>['observePlan'];
+  /** X-04: where each step of a turn is timed, under the request's trace. */
+  tracer?: Tracer;
 }): TutorService {
   const harness = buildHarness(deps);
   return {
@@ -90,35 +93,50 @@ function buildHarness(
   deps: Parameters<typeof createTutorService>[0],
 ): TutorHarness<ApiModelContext> {
   const remembered = new Map<string, Promise<Judgement>>();
+  const step = stepTracer(deps.tracer);
   return createTutorHarness<ApiModelContext>({
     ...deps.ports,
-    commit: async (turn) => {
-      await deps.ports.commit(turn);
-      logStuckTwice(deps.logger, turn);
-    },
-    applyPolicy: async (context, event) => {
-      // The intent decides which branch the turn takes, so it is resolved before the policy
-      // runs rather than inside it: the model second pass is asynchronous, the policy is pure.
-      const { intent, judged } = await rememberJudgement(remembered, event.id, () =>
-        judgeTurn(deps, context, event),
-      );
-      return createTeachingPolicy<ApiModelContext>({
-        gradeAnswer: (answer) =>
-          grade(answer, context.modelContext, judged, {
-            code: context.session.skillCode,
-            repeatedMisconception: context.session.repeatedMisconception,
-          }),
-        classifyIntent: () => intent,
-        sessionLimitMs: (band) => deps.sessionLimitMs(band),
-        now: () => deps.clock.now(),
-      })(context, event);
-    },
-    planMove: deps.planner,
+    loadContext: (event) => step('tutor.load', () => deps.ports.loadContext(event)),
+    resolveContent: (turn, signal) =>
+      step('tutor.content', () => deps.ports.resolveContent(turn, signal), {
+        'move.kind': turn.plan.kind,
+      }),
+    commit: (turn) =>
+      step('tutor.commit', async () => {
+        await deps.ports.commit(turn);
+        logStuckTwice(deps.logger, turn);
+      }),
+    applyPolicy: (context, event) =>
+      step('tutor.policy', () => policyFor(deps, remembered, context, event)),
+    planMove: (input) => step('tutor.plan', () => deps.planner(input)),
     ...(deps.plannerBudgetMs === undefined ? {} : { plannerBudgetMs: deps.plannerBudgetMs }),
     ...(deps.observePlan === undefined ? {} : { observePlan: deps.observePlan }),
     emit: (moves) => Promise.resolve(moves),
     nowMs: () => deps.clock.now().getTime(),
   });
+}
+
+async function policyFor(
+  deps: Parameters<typeof createTutorService>[0],
+  remembered: Map<string, Promise<Judgement>>,
+  context: LoadedTurnContext<ApiModelContext>,
+  event: TutorInputEvent,
+): Promise<PolicyDecision> {
+  // The intent decides which branch the turn takes, so it is resolved before the policy runs
+  // rather than inside it: the model second pass is asynchronous, the policy is pure.
+  const { intent, judged } = await rememberJudgement(remembered, event.id, () =>
+    judgeTurn(deps, context, event),
+  );
+  return createTeachingPolicy<ApiModelContext>({
+    gradeAnswer: (answer) =>
+      grade(answer, context.modelContext, judged, {
+        code: context.session.skillCode,
+        repeatedMisconception: context.session.repeatedMisconception,
+      }),
+    classifyIntent: () => intent,
+    sessionLimitMs: (band) => deps.sessionLimitMs(band),
+    now: () => deps.clock.now(),
+  })(context, event);
 }
 
 async function rememberJudgement(
