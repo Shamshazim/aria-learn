@@ -1,3 +1,4 @@
+import { pino } from 'pino';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { Subscription } from '@/billing/billing.types';
@@ -32,8 +33,15 @@ describe('the Gmail sender', () => {
     });
   });
 
-  it('fails without repeating the address Gmail echoed back', async () => {
-    const sendMail = vi.fn(() => Promise.reject(new Error('550 grown.up@example.test rejected')));
+  it('fails without repeating the address Gmail echoed back, even in what the log prints', async () => {
+    // nodemailer's shape: the address in the message, the rejected list and Gmail's response.
+    const smtp = Object.assign(new Error('550 5.1.1 <grown.up@example.test> rejected'), {
+      code: 'EENVELOPE',
+      responseCode: 550,
+      rejected: ['grown.up@example.test'],
+      response: '550 5.1.1 <grown.up@example.test> no such user',
+    });
+    const sendMail = vi.fn(() => Promise.reject(smtp));
     const sender = createGmailSender({ fromName: 'Aria Learn', gmail: GMAIL }, () => ({
       sendMail,
     }));
@@ -42,8 +50,12 @@ describe('the Gmail sender', () => {
       .send({ to: 'grown.up@example.test', subject: 'Hi', text: 'Body' })
       .catch((caught: unknown) => caught);
 
+    const printed: string[] = [];
+    pino({}, { write: (line: string) => printed.push(line) }).error({ err: error }, 'failed');
+
     expect(error).toBeInstanceOf(EmailSendError);
-    expect(String(error)).not.toContain('grown.up');
+    expect(String(error)).toContain('EENVELOPE 550');
+    expect(printed.join('')).not.toContain('grown.up');
   });
 });
 
@@ -59,6 +71,8 @@ describe('the payment-failed email (X-02)', () => {
     expect(email.text).toContain('https://parents.aria.test/parent/billing');
     expect(email.text).toContain('Nothing has been deleted');
     expect(email.text).toContain('the only email');
+    // A yearly plan fails once a year, so the email never says "this month's".
+    expect(email.text).not.toMatch(/month/u);
   });
 });
 

@@ -26,7 +26,8 @@ export function paymentFailedEmail(
     text: [
       'Hello,',
       '',
-      'We couldn’t take this month’s payment for your Aria plan.',
+      // Not "this month's": a yearly plan fails once a year.
+      'We couldn’t take the latest payment for your Aria plan.',
       '',
       `Lessons keep working until ${until}. To keep them going after that, please update your card here:`,
       input.billingUrl,

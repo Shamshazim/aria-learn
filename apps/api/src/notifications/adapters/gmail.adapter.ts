@@ -31,9 +31,22 @@ export function createGmailSender(
       try {
         await transport.sendMail({ from, to, subject, text });
       } catch (error) {
-        // Gmail's error can echo the recipient back; the log gets the cause, not the address.
-        throw new EmailSendError('gmail refused the message', { cause: error });
+        // Not passed on as the cause: nodemailer's error carries the recipient in its message,
+        // its `rejected` list and Gmail's response, and the logger prints a cause in full.
+        throw new EmailSendError(`gmail refused the message (${smtpCodes(error)})`);
       }
     },
   };
+}
+
+/** What went wrong, without who it was for: nodemailer's code and Gmail's SMTP status number. */
+function smtpCodes(error: unknown): string {
+  if (typeof error !== 'object' || error === null) return 'unknown';
+  const code: unknown = Reflect.get(error, 'code');
+  const status: unknown = Reflect.get(error, 'responseCode');
+  const parts = [
+    typeof code === 'string' && /^[A-Z_]{1,32}$/u.test(code) ? code : null,
+    typeof status === 'number' && Number.isInteger(status) ? String(status) : null,
+  ].filter((part) => part !== null);
+  return parts.length === 0 ? 'unknown' : parts.join(' ');
 }
