@@ -35,19 +35,19 @@ export function createAccountRuntime(deps: {
   clock: Clock;
   ids: IdGenerator;
 }): AccountRuntime {
+  const disclosures = createCloudDisclosureService({
+    disclosure: buildCloudDisclosure({ ai: deps.aiConfig, app: deps.config }),
+    repository: createCloudDisclosureRepository(deps.pool),
+    clock: deps.clock,
+  });
   const billing = createBillingRuntime({
     pool: deps.pool,
     config: deps.config.billing,
     clock: deps.clock,
     ids: deps.ids,
+    disclosures,
   });
-  const disclosure = createDisclosureControllers({
-    disclosures: createCloudDisclosureService({
-      disclosure: buildCloudDisclosure({ ai: deps.aiConfig, app: deps.config }),
-      repository: createCloudDisclosureRepository(deps.pool),
-      clock: deps.clock,
-    }),
-  });
+  const disclosure = createDisclosureControllers({ disclosures });
   return {
     billing,
     disclosure,

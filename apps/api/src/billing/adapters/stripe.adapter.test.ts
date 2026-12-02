@@ -10,6 +10,7 @@ const CONFIG = {
   webhookSecret: 'whsec_testsecret123',
   prices: { monthly: 'price_monthly1', yearly: 'price_yearly1' },
   returnUrl: 'https://parents.aria.test/billing',
+  consentCheckCents: 50,
 };
 const NOW = new Date('2026-12-01T10:00:00.000Z');
 const SECONDS = NOW.getTime() / 1_000;
@@ -191,5 +192,69 @@ describe('Stripe checkout and portal (X-02)', () => {
     await expect(provider(down).createPortal({ customerId: 'cus_1' })).rejects.toBeInstanceOf(
       PaymentProviderError,
     );
+  });
+});
+
+describe('the consent card check (P0-28)', () => {
+  it('asks for a one-off 50¢ payment carrying the parent and the disclosure they accepted', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(JSON.stringify({ url: 'https://checkout.stripe.test/c/consent' }), {
+        status: 200,
+      }),
+    );
+    await provider(fetcher).createConsentCheck({ parentId: 'parent-1', disclosureVersion: 'cd-1' });
+
+    const [, init] = fetcher.mock.calls[0] ?? [];
+    expect(Object.fromEntries(new URLSearchParams(formOf(init)))).toMatchObject({
+      mode: 'payment',
+      'line_items[0][price_data][unit_amount]': '50',
+      'line_items[0][price_data][currency]': 'usd',
+      'metadata[purpose]': 'consent',
+      'metadata[parent_id]': 'parent-1',
+      'metadata[disclosure_version]': 'cd-1',
+      success_url: 'https://parents.aria.test/parent?consent=done',
+    });
+  });
+
+  it('refunds with an idempotency key, so a retried webhook refunds once', async () => {
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(
+        new Response(JSON.stringify({ id: 're_1', status: 'succeeded' }), { status: 200 }),
+      );
+    await provider(fetcher).refund({ paymentId: 'pi_1', key: 'consent-refund-evt_1' });
+
+    const [url, init] = fetcher.mock.calls[0] ?? [];
+    expect(url).toBe('https://api.stripe.com/v1/refunds');
+    expect(new Headers(init?.headers).get('idempotency-key')).toBe('consent-refund-evt_1');
+    expect(new URLSearchParams(formOf(init)).get('payment_intent')).toBe('pi_1');
+  });
+
+  it('reads a paid consent checkout as consent, and an unpaid one as nothing', () => {
+    const paid = provider().parseEvent(
+      stripeEvent('checkout.session.completed', {
+        payment_status: 'paid',
+        payment_intent: 'pi_1',
+        client_reference_id: 'parent-1',
+        metadata: { purpose: 'consent', parent_id: 'parent-1', disclosure_version: 'cd-1' },
+        customer_details: { email: 'grown.up@example.test' },
+      }),
+    );
+    expect(paid).toMatchObject({
+      kind: 'consent_verified',
+      parentId: 'parent-1',
+      paymentId: 'pi_1',
+      disclosureVersion: 'cd-1',
+    });
+    expect(JSON.stringify(paid)).not.toContain('grown.up');
+
+    const unpaid = provider().parseEvent(
+      stripeEvent('checkout.session.completed', {
+        payment_status: 'unpaid',
+        payment_intent: 'pi_1',
+        metadata: { purpose: 'consent', parent_id: 'parent-1', disclosure_version: 'cd-1' },
+      }),
+    );
+    expect(unpaid).toBeNull();
   });
 });

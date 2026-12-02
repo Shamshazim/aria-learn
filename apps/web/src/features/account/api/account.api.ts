@@ -34,6 +34,8 @@ const billingSchema = z.object({
 });
 
 const redirectSchema = z.object({ url: z.url() });
+/** P0-28: the consent history. Only whether a live one exists matters to these screens. */
+const consentsSchema = z.array(z.object({ withdrawnAt: z.string().nullable() }).loose());
 const acceptedSchema = z.object({ accepted: z.literal(true) });
 
 export type CloudDisclosure = z.infer<typeof disclosureSchema>;
@@ -48,6 +50,10 @@ export type AccountApi = Readonly<{
   checkout(token: string, plan: PaidPlan): Promise<string>;
   /** Stripe's page for changing a card or plan, or cancelling. */
   portal(token: string): Promise<string>;
+  /** P0-28: whether this parent has live, verified consent on file. */
+  consented(token: string): Promise<boolean>;
+  /** P0-28: Stripe's page for the 50¢ card check, refunded straight away. */
+  startConsentCheck(token: string): Promise<string>;
 }>;
 
 export function createAccountApi(client: ApiClient): AccountApi {
@@ -71,5 +77,11 @@ export function createAccountApi(client: ApiClient): AccountApi {
         .url,
     portal: async (token) =>
       (await client.post('/api/v1/parent/billing/portal', {}, redirectSchema, once(token))).url,
+    consented: async (token) =>
+      (await client.get('/api/v1/parent/consent', consentsSchema, asParent(token))).some(
+        (record) => record.withdrawnAt === null,
+      ),
+    startConsentCheck: async (token) =>
+      (await client.post('/api/v1/parent/consent/card-check', {}, redirectSchema, once(token))).url,
   };
 }

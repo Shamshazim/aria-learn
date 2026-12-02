@@ -1,7 +1,13 @@
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 
 import { accountApi, identityApi } from '@/app/services';
-import { DisclosureStep, PlanSummary, useAccount } from '@/features/account';
+import {
+  ConsentStep,
+  DisclosureStep,
+  PlanSummary,
+  useAccount,
+  useConsentReturn,
+} from '@/features/account';
 import { AddChildForm, ChildSettingsRow, useAuth, useParentChildren } from '@/features/auth';
 import '@/features/auth/styles/auth.css';
 import '@/features/account/styles/account.css';
@@ -62,25 +68,15 @@ function ChildrenAccount(
   }>,
 ): React.JSX.Element {
   const { account, family } = props;
-  const disclosure = account.disclosure;
+  const [params] = useSearchParams();
+  const checking = useConsentReturn({
+    returned: params.get('consent') === 'done',
+    consented: account.consented,
+    refresh: account.refresh,
+  });
   return (
     <>
-      {disclosure !== null && !disclosure.accepted ? (
-        <DisclosureStep
-          busy={account.busy}
-          disclosure={disclosure}
-          onAccept={() => {
-            void account.accept();
-          }}
-        />
-      ) : (
-        <AddChildForm
-          busy={family.busy}
-          onSubmit={(input) => {
-            void family.add(input);
-          }}
-        />
-      )}
+      <FirstStep account={account} checking={checking} family={family} />
       {account.billing === null ? null : (
         <PlanSummary
           billing={account.billing}
@@ -91,5 +87,51 @@ function ChildrenAccount(
         />
       )}
     </>
+  );
+}
+
+/**
+ * What stands between this parent and adding a child, in order: the cloud disclosure, then
+ * verified consent (P0-28), then the form itself. Where a step cannot be loaded the form shows
+ * — the API refuses a child without both, so the rule never rests on this screen.
+ */
+function FirstStep(
+  props: Readonly<{
+    account: ReturnType<typeof useAccount>;
+    family: ReturnType<typeof useParentChildren>;
+    checking: boolean;
+  }>,
+): React.JSX.Element {
+  const { account, family } = props;
+  const disclosure = account.disclosure;
+  if (disclosure !== null && !disclosure.accepted) {
+    return (
+      <DisclosureStep
+        busy={account.busy}
+        disclosure={disclosure}
+        onAccept={() => {
+          void account.accept();
+        }}
+      />
+    );
+  }
+  if (account.consented === false) {
+    return (
+      <ConsentStep
+        busy={account.busy}
+        checking={props.checking}
+        onConfirm={() => {
+          void account.startConsent();
+        }}
+      />
+    );
+  }
+  return (
+    <AddChildForm
+      busy={family.busy}
+      onSubmit={(input) => {
+        void family.add(input);
+      }}
+    />
   );
 }

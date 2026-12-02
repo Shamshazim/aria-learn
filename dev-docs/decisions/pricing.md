@@ -38,3 +38,30 @@ trialing` and `trial_ends_at`, created for a parent the first time their child i
     parent-facing code, and the child app shows the P0-25 "not right now" screen.
   - Not paying never deletes anything. Deletion is the parent's own act (P6-06).
   - No ads, no data sale, no upsell in a child's session, ever (`master-plan.md` §12.7).
+
+## Verifiable parental consent by card check (P0-28)
+
+COPPA requires verifiable parental consent before collecting anything from a child under
+thirteen. The FTC's approved methods include a card used in a monetary transaction. The owner
+chose that method; counsel should confirm it for this product before launch.
+
+1. **The order.** A parent must accept the cloud disclosure first. The consent record stores
+   the disclosure version the parent was shown.
+2. **The check.** `POST /parent/consent/card-check` returns Stripe's checkout page for a one-off
+   payment of `CONSENT_CHECK_CENTS` (default 50, Stripe's US minimum). The payment carries
+   `metadata.purpose = consent`, the parent and the disclosure version.
+3. **The webhook.** When Stripe's signed `checkout.session.completed` says the check was
+   **paid**, the API refunds it (idempotent on the event id), then records the event and a
+   `consent_record` in one transaction: method `credit_card`, with the payment intent as its
+   reference. A replay records nothing more. A refund that fails records nothing, so Stripe's
+   retry does both again.
+4. **The gate.** Only then can a child be added. The server already refused a child without
+   consent (`CONSENT_REQUIRED`), and still does.
+5. **No self-service grant.** The old `POST /parent/consent`, which let a signed-in parent
+   write their own consent record with any method and reference, **is removed**. Consent is
+   written only by the verified webhook. `GET /parent/consent` still lists the history, for
+   the audit and for the parent app.
+
+**Consequence for the trial:** the trial still asks for no card for *billing*. Every family
+does need a card once, briefly, for *consent*, and is refunded. That is the honest way to
+describe it to parents.

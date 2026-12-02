@@ -15,14 +15,19 @@ import type { BillingEvent, Subscription } from '@/billing/billing.types';
  *   any      → canceled                  the provider deletes it, or a refund or chargeback
  */
 export function applyEvent(current: Subscription, event: BillingEvent): Subscription | null {
+  // A consent card check (P0-28) is not about a plan; it never changes one.
+  if (event.kind === 'consent_verified') return null;
   if (current.providerEventAt !== null && event.at.getTime() < current.providerEventAt.getTime()) {
     return null;
   }
-  const next = transition(current, event);
+  const next = transition(current, { ...event, kind: event.kind });
   return { ...next, providerEventAt: event.at };
 }
 
-function transition(current: Subscription, event: BillingEvent): Subscription {
+type PlanEvent = BillingEvent &
+  Readonly<{ kind: Exclude<BillingEvent['kind'], 'consent_verified'> }>;
+
+function transition(current: Subscription, event: PlanEvent): Subscription {
   const ids = {
     providerCustomerId: event.customerId ?? current.providerCustomerId,
     providerSubscriptionId: event.subscriptionId ?? current.providerSubscriptionId,

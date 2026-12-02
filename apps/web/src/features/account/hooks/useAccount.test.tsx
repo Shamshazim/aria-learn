@@ -65,4 +65,16 @@ describe('the family account (X-02)', () => {
 
     expect(disclosure).not.toHaveBeenCalled();
   });
+
+  it('sends the parent to Stripe for the consent card check (P0-28)', async () => {
+    const go = vi.fn();
+    const { result } = renderHook(() => useAccount(accountApi(), 'parent-token', go));
+    await waitFor(() => {
+      expect(result.current.consented).toBe(false);
+    });
+
+    await act(() => result.current.startConsent());
+
+    expect(go).toHaveBeenCalledWith('https://checkout.stripe.test/consent');
+  });
 });

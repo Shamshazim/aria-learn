@@ -47,8 +47,22 @@ const json = (data: unknown) => ({
   body: JSON.stringify({ data }),
 });
 
-async function signedInParent(page: Page): Promise<{ accepted(): boolean }> {
-  let accepted = false;
+async function signedInParent(
+  page: Page,
+  options: Readonly<{ consented?: boolean; disclosureAccepted?: boolean }> = {},
+): Promise<{ accepted(): boolean }> {
+  let accepted = options.disclosureAccepted === true;
+  // P0-28: consent is listed, never granted, by the parent's own requests.
+  await page.route('**/api/v1/parent/consent', (route) =>
+    route.fulfill(
+      json(
+        options.consented === true ? [{ id: 'c-1', method: 'credit_card', withdrawnAt: null }] : [],
+      ),
+    ),
+  );
+  await page.route('**/api/v1/parent/consent/card-check', (route) =>
+    route.fulfill(json({ url: 'https://checkout.stripe.test/consent' })),
+  );
   await page.route('**/auth/v1/token**', (route) =>
     route.fulfill({
       status: 200,
@@ -113,6 +127,21 @@ test('the disclosure comes before adding a child, and must be read to be accepte
   await expect(disclosure).toHaveCount(0);
   expect(state.accepted()).toBe(true);
   await expect(page.getByRole('region', { name: 'Your plan' })).toContainText('Free trial');
+
+  // P0-28 next: still no form, until the grown-up has been verified by card.
+  const consent = page.getByRole('region', { name: /grown-up/u });
+  await expect(consent).toContainText('refunded straight away');
+  await expect(page.getByRole('button', { name: 'Add child' })).toHaveCount(0);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.getByRole('button', { name: 'Confirm with a card' }).click();
+  await expect(page).toHaveURL('https://checkout.stripe.test/consent');
+});
+
+test('a verified grown-up who accepted the disclosure can add a child', async ({ page }) => {
+  await signedInParent(page, { consented: true, disclosureAccepted: true });
+
+  await expect(page.getByRole('button', { name: 'Add child' })).toBeVisible();
+  await expect(page.getByRole('region', { name: /grown-up/u })).toHaveCount(0);
 });
 
 test('the billing page offers both plans and sends the grown-up to Stripe', async ({ page }) => {

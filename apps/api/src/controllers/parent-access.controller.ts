@@ -1,9 +1,5 @@
 import { requireParent, type ParentSessionService } from '@/auth';
-import {
-  createDeviceSchema,
-  deviceParamsSchema,
-  grantConsentSchema,
-} from '@/schemas/parent-access.schema';
+import { createDeviceSchema, deviceParamsSchema } from '@/schemas/parent-access.schema';
 import { childParamsSchema } from '@/schemas/parent.schema';
 import type { ConsentService } from '@/services/parent/consent.service';
 import type { DeletionService } from '@/services/parent/deletion.service';
@@ -21,7 +17,6 @@ import type { Request, RequestHandler, Response } from 'express';
  * `requireParent`, and every decision belongs to the service it calls.
  */
 export type ParentAccessControllers = Readonly<{
-  grantConsent: RequestHandler;
   listConsent: RequestHandler;
   listDevices: RequestHandler;
   createDevice: RequestHandler;
@@ -55,16 +50,8 @@ export function createParentAccessControllers(deps: {
 type Ended = Readonly<{ ended: number }>;
 type Deps = Parameters<typeof createParentAccessControllers>[0];
 
-function consentHandlers(
-  deps: Deps,
-): Pick<ParentAccessControllers, 'grantConsent' | 'listConsent'> {
+function consentHandlers(deps: Deps): Pick<ParentAccessControllers, 'listConsent'> {
   return {
-    grantConsent: async (request: Request, response: Response<ApiResponse<ConsentRecord>>) => {
-      const body = grantConsentSchema.parse(request.validated?.body);
-      const record = await deps.consent.grant({ parentId: requireParent(request).id, ...body });
-      response.status(201).json({ data: record });
-    },
-
     listConsent: async (
       request: Request,
       response: Response<ApiResponse<readonly ConsentRecord[]>>,

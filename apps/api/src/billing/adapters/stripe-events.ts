@@ -41,10 +41,13 @@ type Prices = Readonly<{ monthly: string; yearly: string }>;
 export function parseStripeEvent(rawBody: Buffer, prices: Prices): BillingEvent | null {
   const event = record(JSON.parse(rawBody.toString('utf8')));
   const object = record(record(event.data).object);
-  const kind = KINDS[text(event.type) ?? ''];
   const id = text(event.id);
   const created = number(event.created);
-  if (kind === undefined || id === null || created === null) return null;
+  if (id === null || created === null) return null;
+  const consent = consentEvent(text(event.type), object, id, created);
+  if (consent !== undefined) return consent;
+  const kind = KINDS[text(event.type) ?? ''];
+  if (kind === undefined) return null;
   const subscription =
     kind === 'checkout_completed' ? text(object.subscription) : subscriptionId(object, kind);
   return {
@@ -58,6 +61,40 @@ export function parseStripeEvent(rawBody: Buffer, prices: Prices): BillingEvent 
     status: kind === 'subscription_updated' ? statusOf(text(object.status)) : null,
     currentPeriodEnd: periodEnd(object),
     cancelAtPeriodEnd: object.cancel_at_period_end === true,
+  };
+}
+
+/**
+ * P0-28: a completed checkout whose purpose is the consent card check. `undefined` means "not a
+ * consent checkout, read it as billing"; `null` means a consent checkout that has not been paid.
+ */
+function consentEvent(
+  type: string | null,
+  object: Readonly<Record<string, unknown>>,
+  id: string,
+  created: number,
+): BillingEvent | null | undefined {
+  const metadata = record(object.metadata);
+  if (type !== 'checkout.session.completed' || text(metadata.purpose) !== 'consent')
+    return undefined;
+  const paymentId = text(object.payment_intent);
+  const parentId = text(metadata.parent_id) ?? text(object.client_reference_id);
+  const disclosureVersion = text(metadata.disclosure_version);
+  if (object.payment_status !== 'paid' || paymentId === null || parentId === null) return null;
+  if (disclosureVersion === null) return null;
+  return {
+    id,
+    at: new Date(created * 1_000),
+    kind: 'consent_verified',
+    parentId,
+    customerId: text(object.customer),
+    subscriptionId: null,
+    plan: null,
+    status: null,
+    currentPeriodEnd: null,
+    cancelAtPeriodEnd: false,
+    paymentId,
+    disclosureVersion,
   };
 }
 

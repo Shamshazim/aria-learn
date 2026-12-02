@@ -44,6 +44,8 @@ export function accountApi(overrides: Partial<AccountApi> = {}): AccountApi {
     billing: () => Promise.resolve(TRIAL),
     checkout: () => Promise.resolve('https://checkout.stripe.test/c/1'),
     portal: () => Promise.resolve('https://billing.stripe.test/p/1'),
+    consented: () => Promise.resolve(false),
+    startConsentCheck: () => Promise.resolve('https://checkout.stripe.test/consent'),
     ...overrides,
   };
 }

@@ -17,6 +17,8 @@ export const billingEnvSchema = z.object({
   BILLING_TRIAL_DAYS: z.coerce.number().int().min(1).max(60).default(14),
   BILLING_GRACE_DAYS: z.coerce.number().int().min(0).max(30).default(7),
   BILLING_CHILD_LIMIT: z.coerce.number().int().min(1).max(10).default(3),
+  /** P0-28: the card check for consent, in cents; refunded at once. Stripe's US minimum is 50. */
+  CONSENT_CHECK_CENTS: z.coerce.number().int().min(50).max(500).default(50),
   /** Where Stripe sends a parent back to: the parent app's billing page. */
   BILLING_RETURN_URL: z.url().optional(),
   STRIPE_SECRET_KEY: z
@@ -44,6 +46,8 @@ export type StripeConfig = Readonly<{
   webhookSecret: string;
   prices: Readonly<{ monthly: string; yearly: string }>;
   returnUrl: string;
+  /** P0-28: the consent card check's amount, in cents. */
+  consentCheckCents: number;
 }>;
 
 export type BillingConfig = Readonly<{
@@ -97,6 +101,7 @@ export function toBillingConfig(env: BillingEnv): BillingConfig {
           webhookSecret: env.STRIPE_WEBHOOK_SECRET,
           prices: { monthly: env.STRIPE_PRICE_MONTHLY, yearly: env.STRIPE_PRICE_YEARLY },
           returnUrl: env.BILLING_RETURN_URL,
+          consentCheckCents: env.CONSENT_CHECK_CENTS,
         };
   return {
     enforced: env.BILLING_ENFORCED,

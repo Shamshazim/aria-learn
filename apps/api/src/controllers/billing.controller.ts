@@ -1,5 +1,7 @@
 import { requireParent } from '@/auth';
+import type { ConsentCheckService } from '@/billing/consent-check.service';
 import type { SubscriptionService } from '@/billing/subscription.service';
+import { ServiceUnavailableError } from '@/errors';
 import { checkoutRequestSchema } from '@/schemas/billing.schema';
 import type { ApiResponse } from '@/types/http';
 
@@ -14,6 +16,8 @@ export type BillingControllers = Readonly<{
   checkout: RequestHandler;
   portal: RequestHandler;
   webhook: RequestHandler;
+  /** P0-28: Stripe's page for the 50¢ card check that verifies the parent. */
+  consentCheck: RequestHandler;
 }>;
 
 type BillingStatus = Readonly<{
@@ -30,8 +34,16 @@ type BillingStatus = Readonly<{
 
 export function createBillingControllers(deps: {
   subscriptions: SubscriptionService;
+  consentCheck?: Pick<ConsentCheckService, 'start'>;
 }): BillingControllers {
   return {
+    consentCheck: async (request: Request, response: Response<ApiResponse<{ url: string }>>) => {
+      if (deps.consentCheck === undefined) {
+        throw new ServiceUnavailableError('consent card check is not configured');
+      }
+      const session = await deps.consentCheck.start(requireParent(request).id);
+      response.status(200).json({ data: { url: session.url } });
+    },
     status: async (request: Request, response: Response<ApiResponse<BillingStatus>>) => {
       const { subscription, entitlement } = await deps.subscriptions.statusFor(
         requireParent(request).id,

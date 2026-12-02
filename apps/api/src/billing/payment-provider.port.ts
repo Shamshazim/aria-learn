@@ -13,6 +13,15 @@ export type PaymentProvider = Readonly<{
   ): Promise<Readonly<{ url: string }>>;
   /** The provider's own page for changing plan, card, or cancelling. */
   createPortal(input: Readonly<{ customerId: string }>): Promise<Readonly<{ url: string }>>;
+  /**
+   * P0-28: a small card payment that verifies the parent is an adult with a card, refunded as
+   * soon as it clears. Carries the parent and the disclosure version they accepted.
+   */
+  createConsentCheck(
+    input: Readonly<{ parentId: string; disclosureVersion: string }>,
+  ): Promise<Readonly<{ url: string }>>;
+  /** Gives a payment back. Idempotent on `key`, so a retried webhook refunds once. */
+  refund(input: Readonly<{ paymentId: string; key: string }>): Promise<void>;
   /** Whether this body was signed by the provider, recently. A tampered byte fails it. */
   verifyWebhook(rawBody: Buffer, signature: string | null, now: Date): boolean;
   /** The event, normalised; `null` for a kind billing has no use for. Never throws on those. */

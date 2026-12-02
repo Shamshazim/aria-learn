@@ -26,7 +26,7 @@ import type { StudentRepository } from '@/repositories/student.repository';
 import type { RouterDeps } from '@/routes';
 import { createChildLoginService } from '@/services/auth/child-login.service';
 import { createParentChildrenService } from '@/services/parent/children.service';
-import { createConsentService } from '@/services/parent/consent.service';
+import { createConsentService, type ConsentService } from '@/services/parent/consent.service';
 import { createDeletionService } from '@/services/parent/deletion.service';
 import { createDevicesService } from '@/services/parent/devices.service';
 import type { Parent } from '@/types/parent';
@@ -143,6 +143,8 @@ export type IdentityFixture = Readonly<{
   advance(ms: number): void;
   /** P0-28: what the provider was asked to erase, so a test can prove it was. */
   deletedProviderUsers: readonly string[];
+  /** Consent is recorded here, as the server does when a card check clears; no route grants it. */
+  consent: ConsentService;
 }>;
 
 export function buildIdentity(
@@ -174,6 +176,7 @@ export function buildIdentity(
   return {
     students,
     deletedProviderUsers: access.deletedProviderUsers,
+    consent: access.consent,
     advance: (ms) => {
       now = new Date(now.getTime() + ms);
     },

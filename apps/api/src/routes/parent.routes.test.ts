@@ -40,11 +40,13 @@ const CONSENT: VoiceConsent = {
  * P0-28: the consent a parent gives before any child row exists. Its own helper because
  * almost every test that writes a child now has to do this first, which is the point of it.
  */
-async function grantConsent(app: Express): Promise<void> {
-  const response = await authed(app)
-    .post('/api/v1/parent/consent')
-    .send({ method: 'credit_card', sourceReference: 'card-check-1', disclosureVersion: 'v1' });
-  if (response.status !== 201) throw new Error(`consent failed: ${String(response.status)}`);
+async function grantConsent(fixture: IdentityFixture): Promise<void> {
+  await fixture.consent.grant({
+    parentId: PARENT_ID,
+    method: 'credit_card',
+    sourceReference: 'card-check-1',
+    disclosureVersion: 'v1',
+  });
 }
 
 const CONFIG = loadConfig(
@@ -102,10 +104,11 @@ describe('the parent surface', () => {
   });
 
   it('adds a child and gives back the picker row for them', async () => {
-    const app = buildApp(buildIdentity());
+    const fixture = buildIdentity();
+    const app = buildApp(fixture);
     // P0-28: verifiable parental consent comes first. COPPA's requirement is about timing —
     // before collection, not alongside it — so this is a precondition, not a checkbox.
-    await grantConsent(app);
+    await grantConsent(fixture);
 
     const response = await authed(app)
       .post('/api/v1/parent/children')

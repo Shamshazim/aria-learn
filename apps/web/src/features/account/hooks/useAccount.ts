@@ -17,11 +17,16 @@ import type {
 export type AccountView = Readonly<{
   disclosure: CloudDisclosure | null;
   billing: BillingStatus | null;
+  /** P0-28: live verified consent on file; `null` until known. */
+  consented: boolean | null;
   busy: boolean;
   failed: boolean;
   accept(): Promise<void>;
   choosePlan(plan: PaidPlan): Promise<void>;
   manage(): Promise<void>;
+  startConsent(): Promise<void>;
+  /** Ask again — after returning from Stripe, before its webhook has landed. */
+  refresh(): Promise<void>;
 }>;
 
 export function useAccount(
@@ -36,6 +41,7 @@ export function useAccount(
   return {
     disclosure: data.disclosure,
     billing: data.billing,
+    consented: data.consented,
     busy: action.busy,
     failed: data.failed,
     accept: () =>
@@ -52,6 +58,11 @@ export function useAccount(
       action.run(async (parentToken) => {
         go(await api.portal(parentToken));
       }),
+    refresh: () => data.reload().catch(() => undefined),
+    startConsent: () =>
+      action.run(async (parentToken) => {
+        go(await api.startConsentCheck(parentToken));
+      }),
   };
 }
 
@@ -59,15 +70,18 @@ export function useAccount(
 function useAccountData(api: AccountApi, token: string | null) {
   const [disclosure, setDisclosure] = useState<CloudDisclosure | null>(null);
   const [billing, setBilling] = useState<BillingStatus | null>(null);
+  const [consented, setConsented] = useState<boolean | null>(null);
   const [failed, setFailed] = useState(false);
   const reload = useCallback(async () => {
     if (token === null) return;
-    const [nextDisclosure, nextBilling] = await Promise.all([
+    const [nextDisclosure, nextBilling, nextConsented] = await Promise.all([
       api.disclosure(token),
       api.billing(token),
+      api.consented(token),
     ]);
     setDisclosure(nextDisclosure);
     setBilling(nextBilling);
+    setConsented(nextConsented);
   }, [api, token]);
   useEffect(() => {
     let cancelled = false;
@@ -78,7 +92,7 @@ function useAccountData(api: AccountApi, token: string | null) {
       cancelled = true;
     };
   }, [reload]);
-  return { disclosure, billing, failed, setFailed, reload };
+  return { disclosure, billing, consented, failed, setFailed, reload };
 }
 
 /** One shape for every parent action: busy while it runs, and a plain failure if it does not. */

@@ -1,4 +1,5 @@
 import type { Entitlement, PaidPlan, Subscription } from '@/billing/billing.types';
+import type { ConsentCheckService } from '@/billing/consent-check.service';
 import { entitlementOf } from '@/billing/entitlement';
 import { PaymentProviderError, type PaymentProvider } from '@/billing/payment-provider.port';
 import { applyEvent } from '@/billing/subscription-machine';
@@ -44,6 +45,8 @@ export function createSubscriptionService(deps: {
   config: BillingConfig;
   clock: Clock;
   ids: IdGenerator;
+  /** P0-28: where a verified consent card check goes. Absent where consent is not wired. */
+  consentCheck?: Pick<ConsentCheckService, 'apply'>;
 }): SubscriptionService {
   const trialFor = (parentId: string, repository = deps.subscriptions) => {
     const now = deps.clock.now();
@@ -103,6 +106,10 @@ async function handleWebhook(
   }
   const event = provider.parseEvent(rawBody);
   if (event === null) return 'ignored_kind';
+  // P0-28: a consent card check, not a plan. Its own service records it and refunds it.
+  if (event.kind === 'consent_verified') {
+    return deps.consentCheck === undefined ? 'ignored_kind' : deps.consentCheck.apply(event);
+  }
   return withTransaction(deps.pool, async (tx) => {
     const repository = deps.subscriptions.withDb(tx);
     // A checkout names the parent; it can arrive before the redirect, or before any child has

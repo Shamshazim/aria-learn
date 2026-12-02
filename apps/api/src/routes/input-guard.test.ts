@@ -99,7 +99,7 @@ function mountedRoutes(): readonly MountedRoute[] {
       telemetry: { authorize: ok, controller: { turn: ok } },
       billing: {
         parentAuth: ok,
-        controllers: { status: ok, checkout: ok, portal: ok, webhook: ok },
+        controllers: { status: ok, checkout: ok, portal: ok, webhook: ok, consentCheck: ok },
       },
       disclosure: { parentAuth: ok, controllers: { status: ok, accept: ok, gate: ok } },
       voice: {

@@ -35,6 +35,7 @@ const BILLING: BillingConfig = {
     webhookSecret: WEBHOOK_SECRET,
     prices: { monthly: 'price_monthly1', yearly: 'price_yearly1' },
     returnUrl: 'https://parents.aria.test/billing',
+    consentCheckCents: 50,
   },
 };
 
