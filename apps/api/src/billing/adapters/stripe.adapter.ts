@@ -104,10 +104,27 @@ async function stripePost(
   const body: unknown = await response.json().catch(() => null);
   const url = typeof body === 'object' && body !== null ? (body as { url?: unknown }).url : null;
   // A refund answers with no `url`; only a page-making call needs one.
-  if (response.ok && path === '/refunds') return '';
+  if (path === '/refunds' && (response.ok || alreadyRefunded(body))) return '';
   if (!response.ok || typeof url !== 'string') {
     // The status only: Stripe's error body can echo request fields back, the parent id among them.
     throw new PaymentProviderError(`stripe ${path} answered ${String(response.status)}`);
   }
   return url;
+}
+
+/**
+ * P0-28: the consent charge was refunded already, so the refund this call wanted is done.
+ *
+ * Stripe keeps an idempotency key for 24 hours but retries a webhook for 3 days, so a late
+ * retry (or one after a crash between the refund and the commit) asks again under a key Stripe
+ * has forgotten. Only the error's code is read, never the rest of the body.
+ */
+function alreadyRefunded(body: unknown): boolean {
+  if (typeof body !== 'object' || body === null) return false;
+  const error: unknown = Reflect.get(body, 'error');
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    Reflect.get(error, 'code') === 'charge_already_refunded'
+  );
 }
