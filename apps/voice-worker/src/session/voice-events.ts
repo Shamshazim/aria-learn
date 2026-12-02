@@ -3,6 +3,7 @@ import { RoomEvent, type LocalParticipant } from '@livekit/rtc-node';
 
 import type { VoiceMetric } from '@aria/shared';
 
+import type { TurnTracing } from '@/observability/turn-tracing';
 import type { AcknowledgementGate } from '@/session/acknowledgement-gate';
 import { createAcknowledgementGate } from '@/session/acknowledgement-gate';
 import type { AriaAgentSession } from '@/session/agent-session';
@@ -24,6 +25,8 @@ export type VoiceEventBindings = Readonly<{
   isSessionStarted(): boolean;
   finish(): void;
   recordMetric(metric: VoiceMetric): Promise<void>;
+  /** X-04: first audio, playback end, and interruptions on the turn's trace. */
+  tracing?: TurnTracing;
 }>;
 
 export function bindVoiceEvents(input: VoiceEventBindings): AcknowledgementGate {
@@ -35,13 +38,7 @@ export function bindVoiceEvents(input: VoiceEventBindings): AcknowledgementGate 
       topic: 'aria.voice-state',
     });
   });
-  input.session.on(AgentSessionEventTypes.AgentStateChanged, (event) => {
-    // A child cannot be silent while being spoken to, so the countdown pauses for Aria's turn.
-    input.silence.speaking(event.newState === 'speaking');
-    if (event.oldState === 'speaking' && event.newState !== 'speaking') {
-      reportSpeechFinished(input);
-    }
-  });
+  bindAgentState(input);
   input.session.on(AgentSessionEventTypes.MetricsCollected, (event) => {
     const metric = toVoiceMetric(event.metrics);
     if (metric === null) return;
@@ -68,6 +65,8 @@ export function bindVoiceEvents(input: VoiceEventBindings): AcknowledgementGate 
       return;
     }
     if (event.kind === 'SPEECH_STARTED') {
+      // An interruption only while Aria has something to say; otherwise it is just the child.
+      if (input.moves.activeGenerationId() !== null) input.tracing?.interrupted();
       input.silence.speechPartial();
       void discard(input.moves.speechStarted());
       return;
@@ -78,10 +77,25 @@ export function bindVoiceEvents(input: VoiceEventBindings): AcknowledgementGate 
     if (event.generationId !== input.moves.activeGenerationId()) return;
     // P2H-07: the child is talking over this answer. Nothing more from it gets spoken, and how
     // far they got is carried on the next turn so the transcript records what they heard.
+    input.tracing?.interrupted();
     input.moves.cancelGeneration(event.generationId);
     void input.session.interrupt({ force: true });
   });
   return gate;
+}
+
+/** Aria starting or stopping speech: the silence countdown, the turn's trace, the playback ack. */
+function bindAgentState(input: VoiceEventBindings): void {
+  input.session.on(AgentSessionEventTypes.AgentStateChanged, (event) => {
+    // A child cannot be silent while being spoken to, so the countdown pauses for Aria's turn.
+    input.silence.speaking(event.newState === 'speaking');
+    if (event.newState === 'speaking') input.tracing?.firstAudio();
+    if (event.oldState === 'speaking' && event.newState !== 'speaking') {
+      input.tracing?.silenced();
+      input.tracing?.playbackEnd();
+      reportSpeechFinished(input);
+    }
+  });
 }
 
 /**

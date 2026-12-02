@@ -151,9 +151,27 @@ else open needs the owner or a deployment.
 - **Config.** The standard names: `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_HEADERS` and
   `OTEL_SERVICE_NAME`. Unset means tracing is off and costs nothing.
 
-**Tracing, still to do.** The worker's per-turn spans (`speech_final → … → playback_end`,
-`interrupt → cancel → silence`) and the browser sending `traceparent`, so that one voice turn
-is one trace end to end. Both need a live voice room to verify, as the device run in X-03 does.
+**Tracing, the worker half (2026-12-02).**
+
+- **The span.** A voice turn opens a `voice.turn` span when the child's speech is final. Its
+  milestones are recorded as millisecond offsets on that span: `voice.first_sentence_ms`,
+  `voice.first_audio_ms` and `voice.playback_end_ms`. The span closes when playback ends, or as
+  `superseded` when the child's next turn starts first.
+- **One trace.** The worker's call to the API carries the turn's `traceparent`, so the API's
+  request span and its `tutor.*` steps are children in the same trace. One voice turn is one
+  trace, from speech-final to playback end.
+- **Interruptions.** A `voice.interrupt` span inside the turn runs from the child talking over
+  Aria (`SPEECH_STARTED` while a generation is live, or `STOP`) to Aria going silent: the
+  interrupt-to-silence bar.
+- **The browser** does not start the trace. A voice turn begins in the worker, at speech-final,
+  so that is where its trace starts. The browser's view, the audible welcome and
+  interrupt-to-silence as the child hears them, is already measured by part 2's client timings.
+- **Configuration.** The same `OTEL_*` settings as the API, with `OTEL_SERVICE_NAME` defaulting
+  to `aria-voice-worker`. Unset, it is off.
+
+**Not verified end to end.** Unit tests cover every transition and the header on the API call.
+Seeing one real voice turn as one trace in a collector needs a live voice room (LiveKit and the
+worker), the same gap as X-03's device run.
 
 **Part 2, still not built.** Neither is blocked by the other:
 
@@ -172,9 +190,9 @@ is one trace end to end. Both need a live voice room to verify, as the device ru
 - [x] `/metrics` exports every counter and histogram from the `Metrics` port with SLO-aligned
       buckets. **Scraped in staging: not verified** — no staging environment to scrape from.
 - [ ] A full voice turn produces one trace with spans from `speech_final` to `playback_end`
-      across web, API and worker, visible in the X-01 platform. (**API half done:** the request
-      continues the caller's trace, and each tutor step is a span. The worker and browser halves
-      need a live voice room.)
+      across web, API and worker, visible in the X-01 platform. (**Built:** the worker opens the
+      trace at speech-final and closes it at playback end, and the API's request and step spans
+      join it. **Not yet seen** in a collector from a live room.)
 - [x] Every §11 bar exists in `slos.ts`; `slo:rules` generates alert rules; each rule fires
       in a test with synthetic bad data and has a runbook.
 - [x] Client timings arrive for arrival, first audio and interrupt silence, and are
