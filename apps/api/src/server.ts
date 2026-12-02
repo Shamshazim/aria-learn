@@ -114,6 +114,7 @@ function composeApp(
     aiConfig: input.aiConfig,
     clock: systemClock,
     ids: uuidGenerator,
+    logger,
   });
   return createApp({
     config,

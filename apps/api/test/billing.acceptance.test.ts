@@ -54,7 +54,7 @@ suite('a family paying for Aria (X-02)', () => {
 
   beforeEach(async () => {
     await database.truncateAll();
-    harness = buildHarness(database, BILLING);
+    harness = buildHarness(database, { billing: BILLING });
     // The harness clock starts here and moves only with `advance`.
     let offset = 0;
     const start = new Date('2026-08-25T10:00:00.000Z').getTime();
