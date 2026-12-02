@@ -47,6 +47,8 @@ export function createSubscriptionService(deps: {
   ids: IdGenerator;
   /** P0-28: where a verified consent card check goes. Absent where consent is not wired. */
   consentCheck?: Pick<ConsentCheckService, 'apply'>;
+  /** X-02: told once, after the commit, when a family's payment first fails. Never throws. */
+  onPaymentFailed?(subscription: Subscription): Promise<void>;
 }): SubscriptionService {
   const trialFor = (parentId: string, repository = deps.subscriptions) => {
     const now = deps.clock.now();
@@ -110,7 +112,7 @@ async function handleWebhook(
   if (event.kind === 'consent_verified') {
     return deps.consentCheck === undefined ? 'ignored_kind' : deps.consentCheck.apply(event);
   }
-  return withTransaction(deps.pool, async (tx) => {
+  const result = await withTransaction(deps.pool, async (tx): Promise<Applied> => {
     const repository = deps.subscriptions.withDb(tx);
     // A checkout names the parent; it can arrive before the redirect, or before any child has
     // used the trial, so the row is made here if it does not exist yet.
@@ -125,14 +127,23 @@ async function handleWebhook(
       event,
       receivedAt: deps.clock.now(),
     });
-    if (!fresh) return 'replayed';
-    if (current === null) return 'unknown_subscription';
+    if (!fresh) return { outcome: 'replayed', firstFailure: null };
+    if (current === null) return { outcome: 'unknown_subscription', firstFailure: null };
     const next = applyEvent(current, event);
-    if (next === null) return 'stale';
+    if (next === null) return { outcome: 'stale', firstFailure: null };
     await repository.save(next, deps.clock.now());
-    return 'applied';
+    // X-02: "the parent is emailed once, not daily" — on the way into past_due, and never on a
+    // second failure, a replay or a late event, which the checks above have already stopped.
+    const first = next.status === 'past_due' && current.status !== 'past_due';
+    return { outcome: 'applied', firstFailure: first ? next : null };
   });
+  // After the commit: an email that fails is logged by the notifier, and never undoes a
+  // payment state that is true.
+  if (result.firstFailure !== null) await deps.onPaymentFailed?.(result.firstFailure);
+  return result.outcome;
 }
+
+type Applied = Readonly<{ outcome: WebhookOutcome; firstFailure: Subscription | null }>;
 
 /** A provider outage is a retry page for the parent, and nothing written (X-02 edge case). */
 async function outageSafe<T>(call: () => Promise<T>): Promise<T> {

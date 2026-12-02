@@ -6,10 +6,12 @@ import { authEnvSchema, toAuthConfig, toDemoStudentId } from './auth';
 import { billingEnvSchema, billingIssues, toBillingConfig } from './billing';
 import { withoutBlanks } from './blank';
 import { databaseEnvSchema, toDatabaseConfig } from './database';
+import { emailEnvSchema, emailIssues, toEmailConfig } from './email';
 
 import type { AuthConfig } from './auth';
 import type { BillingConfig } from './billing';
 import type { DatabaseConfig } from './database';
+import type { EmailConfig } from './email';
 
 /**
  * Configuration is parsed once, at boot, and never read from `process.env` again.
@@ -55,6 +57,7 @@ const envObjectSchema = z.object({
   ...authEnvSchema.shape,
   ...databaseEnvSchema.shape,
   ...billingEnvSchema.shape,
+  ...emailEnvSchema.shape,
 });
 
 export const envSchema = envObjectSchema.superRefine(validateEnvironment);
@@ -89,7 +92,9 @@ function validateEnvironment(env: ParsedEnvironment, context: z.RefinementCtx): 
   validateProductionEnvironment(env, context);
   validateIdentityEnvironment(env, context);
   validateVoiceEnvironment(env, context);
-  for (const issue of billingIssues(env)) addIssue(context, issue.path, issue.message);
+  for (const issue of [...billingIssues(env), ...emailIssues(env)]) {
+    addIssue(context, issue.path, issue.message);
+  }
 }
 
 /**
@@ -199,6 +204,8 @@ export type AppConfig = {
   database: DatabaseConfig;
   /** X-02. Always present; `enforced` is false until launch. */
   billing: BillingConfig;
+  /** Parent email. `gmail` is absent where it is not configured. */
+  email: EmailConfig;
 };
 
 /**
@@ -251,6 +258,7 @@ export function loadConfig(source: NodeJS.ProcessEnv, version: string): AppConfi
     voice: toVoiceConfig(env),
     database: toDatabaseConfig(env),
     billing: toBillingConfig(env),
+    email: toEmailConfig(env),
   };
 }
 

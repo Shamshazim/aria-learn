@@ -81,8 +81,12 @@ part 1 (#54):
 
 **Still not done:**
 
-- **Emailing the parent once on a failed payment.** No email channel exists yet. Stripe's own
-  dunning emails can be switched on in its dashboard in the meantime.
+- ~~Emailing the parent once on a failed payment.~~ **Done (2026-12-02),** through Gmail: see
+  `apps/api/src/notifications/`. The email goes out on the transition into `past_due` only,
+  after the commit; a second failure, a replay or a late event sends nothing. It says the date
+  lessons run until, links to the billing page, and says nothing is deleted. A failed send is
+  logged and never undoes the payment state. With Gmail unconfigured, it logs that nothing was
+  sent.
 - **Operational steps before charging anyone:** Stripe Tax or tax registration (see
   `pricing.md`), creating the two prices, and pointing a webhook endpoint at
   `/api/v1/billing/webhook` with the eight event types `stripe-events.ts` reads.

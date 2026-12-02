@@ -7,6 +7,9 @@ import {
 } from '@/controllers/disclosure.controller';
 import type { Clock } from '@/lib/clock';
 import type { IdGenerator } from '@/lib/ids';
+import type { Logger } from '@/lib/logger';
+import { createGmailSender } from '@/notifications/adapters/gmail.adapter';
+import { createUnconfiguredSender } from '@/notifications/adapters/unconfigured.adapter';
 import { buildCloudDisclosure } from '@/privacy/disclosure/cloud-disclosure';
 import { createCloudDisclosureService } from '@/privacy/disclosure/cloud-disclosure.service';
 import { createCloudDisclosureRepository } from '@/repositories/cloud-disclosure.repository';
@@ -34,7 +37,13 @@ export function createAccountRuntime(deps: {
   aiConfig: AiConfig;
   clock: Clock;
   ids: IdGenerator;
+  logger: Logger;
 }): AccountRuntime {
+  const gmail = deps.config.email.gmail;
+  const email =
+    gmail === undefined
+      ? createUnconfiguredSender(deps.logger)
+      : createGmailSender({ fromName: deps.config.email.fromName, gmail });
   const disclosures = createCloudDisclosureService({
     disclosure: buildCloudDisclosure({ ai: deps.aiConfig, app: deps.config }),
     repository: createCloudDisclosureRepository(deps.pool),
@@ -46,6 +55,7 @@ export function createAccountRuntime(deps: {
     clock: deps.clock,
     ids: deps.ids,
     disclosures,
+    notify: { email, logger: deps.logger },
   });
   const disclosure = createDisclosureControllers({ disclosures });
   return {
