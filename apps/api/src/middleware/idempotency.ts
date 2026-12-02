@@ -73,12 +73,24 @@ function recordOnFinish(
   identity: IdempotencyKey,
 ): void {
   const original = response.json.bind(response);
+  let recorded = false;
+  // A streamed turn writes frames and never calls `json`, and a dropped connection never gets
+  // that far. Either way there is no body to replay, so the claim is released when the
+  // response closes. Otherwise it stays "in flight" for a day, and every retry of it is a 409.
+  // The guard against a double tap still holds while the first attempt is running.
+  response.on('close', () => {
+    if (recorded) return;
+    void repository.release(identity).catch((error: unknown) => {
+      request.log.error({ err: error }, 'Could not release idempotency claim');
+    });
+  });
 
   // Wrapping `res.json` is how a body is captured in Express: by the time `finish` fires the
   // body is a buffer on a socket, and this middleware has to store the value. The assignment
   // is the technique, not an accident.
   // eslint-disable-next-line no-param-reassign
   response.json = (body: unknown): Response => {
+    recorded = true;
     const statusCode = response.statusCode;
     const settled =
       statusCode >= 500
