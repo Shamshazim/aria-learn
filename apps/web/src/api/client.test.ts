@@ -149,6 +149,34 @@ describe('api client', () => {
 
     expect(frames).toEqual([{ value: 'ok' }]);
   });
+
+  /**
+   * X-05: the API refuses a write without an `Idempotency-Key`, and a streamed turn is a write.
+   * The stream used to go without one, so every typed answer was refused with a 400.
+   */
+  it('sends an idempotency key with a streamed turn, and the caller’s own when it has one', async () => {
+    const fetcher = vi.fn<typeof fetch>(() =>
+      Promise.resolve(
+        new Response('data: {"value":"ok"}\n\n', {
+          status: 200,
+          headers: { 'content-type': 'text/event-stream' },
+        }),
+      ),
+    );
+    const client = createApiClient({ baseUrl: '', fetcher });
+
+    for await (const _frame of client.postStream('/api', {}, valueSchema)) {
+      // drained
+    }
+    for await (const _frame of client.postStream('/api', {}, valueSchema, {
+      idempotencyKey: 'retry-of-the-same-tap',
+    })) {
+      // drained
+    }
+
+    expect(headerOf(fetcher, 0, 'idempotency-key')).toMatch(/^[0-9a-f-]{36}$/u);
+    expect(headerOf(fetcher, 1, 'idempotency-key')).toBe('retry-of-the-same-tap');
+  });
 });
 
 /** Reads one header from a recorded `fetch` call, without asserting the init's shape. */

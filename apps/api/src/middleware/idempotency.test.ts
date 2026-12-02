@@ -144,6 +144,38 @@ describe('idempotent requests', () => {
   });
 });
 
+describe('idempotent streamed requests', () => {
+  it('releases the claim when a streamed answer ends, so a retry runs rather than waiting a day', async () => {
+    const repository = createFakeIdempotencyRepository();
+    const handler = vi.fn();
+    const app = express();
+    app.use(json());
+    app.use(requestId(sequentialIds('request')));
+    app.use(requestLogger(createLogger({ level: 'silent' })));
+    app.use((request_, _response, next) => {
+      Object.assign(request_, { studentId: 'child-a' });
+      next();
+    });
+    // The turn's shape: frames written, never `json`.
+    app.post('/thing', idempotent(repository), (_request, response) => {
+      handler();
+      response.setHeader('content-type', 'application/x-ndjson');
+      response.write('{"kind":"MOVE_SEGMENT"}\n');
+      response.end('{"kind":"TURN_MOVES"}\n');
+    });
+    app.use(errorHandler());
+
+    const first = await post(app, KEY, { answer: 7 });
+    // `close` fires after the client has its answer; give the release its turn.
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const retry = await post(app, KEY, { answer: 7 });
+
+    expect(first.status).toBe(200);
+    expect(retry.status).toBe(200);
+    expect(handler).toHaveBeenCalledTimes(2);
+  });
+});
+
 /** Computed the way the middleware does, so the seeded row looks like a real first attempt. */
 function hashOfAnswerSeven(): string {
   return createHash('sha256').update('{"answer":7}').digest('hex');
