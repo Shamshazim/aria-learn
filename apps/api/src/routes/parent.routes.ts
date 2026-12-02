@@ -7,11 +7,7 @@ import { asyncHandler } from '@/middleware/async-handler';
 import { validate } from '@/middleware/validate';
 import { noBodySchema } from '@/schemas/common.schema';
 import { memoryCorrectionRequestSchema } from '@/schemas/parent/memory-correction.schema';
-import {
-  createDeviceSchema,
-  deviceParamsSchema,
-  grantConsentSchema,
-} from '@/schemas/parent-access.schema';
+import { createDeviceSchema, deviceParamsSchema } from '@/schemas/parent-access.schema';
 import {
   childParamsSchema,
   createChildRequestSchema,
@@ -104,12 +100,9 @@ function mountMemory(router: Router, memory: MemoryCorrectionControllers): void 
  */
 function mountAccess(router: Router, controller: ParentAccessControllers): void {
   // Consent first, because creating a child is refused without it.
+  // Read only. Consent is written by the server when a card check clears, never by a request
+  // that merely says it happened: a self-asserted consent is not verifiable consent.
   router.get('/parent/consent', asyncHandler(controller.listConsent));
-  router.post(
-    '/parent/consent',
-    validate(grantConsentSchema, 'body'),
-    asyncHandler(controller.grantConsent),
-  );
 
   router.get('/parent/devices', asyncHandler(controller.listDevices));
   router.post(

@@ -37,6 +37,16 @@ export function createBillingRouter(deps: {
     validate(noBodySchema, 'body'),
     asyncHandler(deps.controllers.portal),
   );
+  // P0-28: consent is verified by card, through Stripe. The route only starts the check; the
+  // consent itself is recorded by the verified webhook, never by this request.
+  router.post(
+    '/parent/consent/card-check',
+    deps.parentAuth,
+    deps.limit('mutation'),
+    deps.replay,
+    validate(noBodySchema, 'body'),
+    asyncHandler(deps.controllers.consentCheck),
+  );
   router.post(
     BILLING_WEBHOOK_PATH,
     raw({ type: 'application/json', limit: '256kb' }),

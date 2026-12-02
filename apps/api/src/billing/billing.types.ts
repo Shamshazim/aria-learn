@@ -40,7 +40,12 @@ export type BillingEvent = Readonly<{
     | 'payment_succeeded'
     | 'payment_failed'
     | 'subscription_deleted'
-    | 'refunded';
+    | 'refunded'
+    /**
+     * Not about a plan at all: the parent's card check for verifiable consent (P0-28) cleared.
+     * The 50¢ is refunded and consent is recorded; no subscription changes.
+     */
+    | 'consent_verified';
   /** Which parent: set on checkout from the reference we gave the provider. */
   parentId: string | null;
   customerId: string | null;
@@ -51,6 +56,9 @@ export type BillingEvent = Readonly<{
   currentPeriodEnd: Date | null;
   /** The parent asked to cancel; access continues to `currentPeriodEnd`. */
   cancelAtPeriodEnd: boolean;
+  /** For `consent_verified`: the payment to refund, and the disclosure the parent was shown. */
+  paymentId?: string;
+  disclosureVersion?: string;
 }>;
 
 export type EntitlementReason =

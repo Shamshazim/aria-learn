@@ -1,4 +1,5 @@
 import { createStripeProvider } from '@/billing/adapters/stripe.adapter';
+import { createConsentCheckService } from '@/billing/consent-check.service';
 import {
   createSubscriptionService,
   type SubscriptionService,
@@ -12,6 +13,8 @@ import type { Clock } from '@/lib/clock';
 import type { IdGenerator } from '@/lib/ids';
 import { requireChildRoom } from '@/middleware/require-child-room';
 import { requireEntitlement } from '@/middleware/require-entitlement';
+import type { CloudDisclosureService } from '@/privacy/disclosure/cloud-disclosure.service';
+import { createConsentRecordRepository } from '@/repositories/consent-record.repository';
 import { createStudentRepository } from '@/repositories/student.repository';
 import { createSubscriptionRepository } from '@/repositories/subscription.repository';
 
@@ -36,18 +39,35 @@ export function createBillingRuntime(deps: {
   clock: Clock;
   ids: IdGenerator;
   fetcher?: typeof globalThis.fetch;
+  /** P0-28: with it, the card check for verifiable consent is wired; without, it answers 503. */
+  disclosures?: CloudDisclosureService;
 }): BillingRuntime {
   const students = createStudentRepository({ db: deps.pool, ids: deps.ids });
+  const repository = createSubscriptionRepository(deps.pool);
+  const provider =
+    deps.config.stripe === undefined
+      ? undefined
+      : createStripeProvider(deps.config.stripe, deps.fetcher);
+  const consentCheck =
+    deps.disclosures === undefined
+      ? undefined
+      : createConsentCheckService({
+          pool: deps.pool,
+          provider,
+          disclosures: deps.disclosures,
+          consents: createConsentRecordRepository(deps.pool),
+          subscriptions: repository,
+          clock: deps.clock,
+          ids: deps.ids,
+        });
   const subscriptions = createSubscriptionService({
     pool: deps.pool,
-    subscriptions: createSubscriptionRepository(deps.pool),
-    provider:
-      deps.config.stripe === undefined
-        ? undefined
-        : createStripeProvider(deps.config.stripe, deps.fetcher),
+    subscriptions: repository,
+    provider,
     config: deps.config,
     clock: deps.clock,
     ids: deps.ids,
+    ...(consentCheck === undefined ? {} : { consentCheck }),
   });
   return {
     subscriptions,
@@ -57,6 +77,9 @@ export function createBillingRuntime(deps: {
       enforced: deps.config.enforced,
       childCount: async (parentId) => (await students.listByParentId(parentId)).length,
     }),
-    controllers: createBillingControllers({ subscriptions }),
+    controllers: createBillingControllers({
+      subscriptions,
+      ...(consentCheck === undefined ? {} : { consentCheck }),
+    }),
   };
 }

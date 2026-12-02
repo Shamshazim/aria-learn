@@ -37,4 +37,24 @@ describe('the account API (X-02)', () => {
     );
     expect(fetcher.mock.calls[0]?.[1]?.body).toBe(JSON.stringify({ plan: 'monthly' }));
   });
+
+  it('counts only consent that has not been withdrawn (P0-28)', async () => {
+    const live = createAccountApi(
+      createApiClient({
+        baseUrl: '',
+        fetcher: respond([{ withdrawnAt: '2026-01-01T00:00:00.000Z' }, { withdrawnAt: null }]),
+        deviceNonce: () => null,
+      }),
+    );
+    const withdrawn = createAccountApi(
+      createApiClient({
+        baseUrl: '',
+        fetcher: respond([{ withdrawnAt: '2026-01-01T00:00:00.000Z' }]),
+        deviceNonce: () => null,
+      }),
+    );
+
+    await expect(live.consented('parent-token')).resolves.toBe(true);
+    await expect(withdrawn.consented('parent-token')).resolves.toBe(false);
+  });
 });
