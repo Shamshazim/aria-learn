@@ -1,4 +1,34 @@
+import { additionColumnError, subtractionError } from '@/curriculum/misconceptions/derived-add-sub';
+import { algebraError } from '@/curriculum/misconceptions/derived-algebra';
+import {
+  decimalComparisonError,
+  decimalOperationError,
+  decimalPlaceError,
+  percentOfError,
+} from '@/curriculum/misconceptions/derived-decimals';
+import {
+  fractionMissingError,
+  fractionOperationError,
+} from '@/curriculum/misconceptions/derived-fractions';
+import { integerError } from '@/curriculum/misconceptions/derived-integers';
+import { measureError } from '@/curriculum/misconceptions/derived-measures';
+import { divisionError, multiplicationError } from '@/curriculum/misconceptions/derived-mul-div';
+import {
+  placeValueError,
+  roundingError,
+  wholeComparisonError,
+} from '@/curriculum/misconceptions/derived-number-sense';
+import { ratioError } from '@/curriculum/misconceptions/derived-ratios';
 import type { ArithmeticRule } from '@/curriculum/misconceptions/signature.types';
+import {
+  isAlgebraProblem,
+  isMeasureProblem,
+  isRationalProblem,
+  isSignedOrRatioProblem,
+  type RationalProblem,
+  type SignedOrRatioProblem,
+  type WholeNumberProblem,
+} from '@/quality/arithmetic/kinds';
 import { compareRationals, parseInteger, parseRational } from '@/quality/arithmetic/normalise';
 import type {
   AdditionProblem,
@@ -20,9 +50,68 @@ export function predictArithmeticError(
   problem: ArithmeticProblem | null,
 ): readonly string[] {
   if (problem === null) return [];
-  if (problem.kind === 'addition') return additionError(rule, problem);
-  if (problem.kind === 'sequence') return sequenceError(rule, problem);
-  return fractionError(rule, problem.kind, problem.left, problem.right);
+  if (isRationalProblem(problem)) return rationalError(rule, problem);
+  if (isSignedOrRatioProblem(problem)) return signedOrRatioError(rule, problem);
+  if (isAlgebraProblem(problem)) return algebraError(rule, problem);
+  if (isMeasureProblem(problem)) return measureError(rule, problem);
+  return wholeError(rule, problem);
+}
+
+function wholeError(rule: ArithmeticRule, problem: WholeNumberProblem): readonly string[] {
+  switch (problem.kind) {
+    case 'addition':
+      return additionError(rule, problem);
+    case 'subtraction':
+      return subtractionError(rule, problem);
+    case 'multiplication':
+      return multiplicationError(rule, problem);
+    case 'division':
+      return divisionError(rule, problem);
+    case 'sequence':
+      return sequenceError(rule, problem);
+    case 'place-value':
+      return placeValueError(rule, problem);
+    case 'whole-comparison':
+      return wholeComparisonError(rule, problem);
+    case 'rounding':
+      return roundingError(rule, problem);
+  }
+}
+
+function signedOrRatioError(
+  rule: ArithmeticRule,
+  problem: SignedOrRatioProblem,
+): readonly string[] {
+  switch (problem.kind) {
+    case 'integer-comparison':
+    case 'absolute-value':
+    case 'integer-operation':
+      return integerError(rule, problem);
+    case 'ratio-missing':
+    case 'unit-rate':
+    case 'proportion':
+      return ratioError(rule, problem);
+  }
+}
+
+function rationalError(rule: ArithmeticRule, problem: RationalProblem): readonly string[] {
+  switch (problem.kind) {
+    case 'fraction-missing':
+      return fractionMissingError(rule, problem);
+    case 'fraction-operation':
+      return fractionOperationError(rule, problem);
+    case 'decimal-place':
+      return decimalPlaceError(rule, problem);
+    case 'decimal-comparison':
+      return decimalComparisonError(rule, problem);
+    case 'decimal-operation':
+      return decimalOperationError(rule, problem);
+    case 'percent-of':
+      return percentOfError(rule, problem);
+    case 'fraction-equality':
+    case 'fraction-comparison':
+      return fractionError(rule, problem.kind, problem.left, problem.right);
+  }
 }
 
 function additionError(rule: ArithmeticRule, problem: AdditionProblem): readonly string[] {
@@ -43,7 +132,7 @@ function additionError(rule: ArithmeticRule, problem: AdditionProblem): readonly
     case 'subtracted-instead':
       return [(left > right ? left - right : right - left).toString()];
     default:
-      return [];
+      return additionColumnError(rule, problem);
   }
 }
 

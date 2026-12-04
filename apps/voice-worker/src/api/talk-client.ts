@@ -47,7 +47,12 @@ export function createTalkClient(input: ClientInput): TalkClient {
   };
 }
 
-function post(input: ClientInput, sessionId: string, path: string, body: unknown): Promise<Response> {
+function post(
+  input: ClientInput,
+  sessionId: string,
+  path: string,
+  body: unknown,
+): Promise<Response> {
   return input.fetcher(url(input, sessionId, path), {
     method: 'POST',
     headers: { authorization: `Bearer ${input.token}`, 'content-type': 'application/json' },

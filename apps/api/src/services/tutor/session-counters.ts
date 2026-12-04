@@ -44,6 +44,18 @@ export function consecutiveStuck(records: Records): number {
   return count;
 }
 
+/**
+ * P3-08-F1: steps of the current item's method answered right. A right step is written with
+ * `correct` null — it is not a right answer on the item — and says so in its evidence.
+ */
+export function procedureStepsRight(records: Records): number {
+  const boundary = currentItemBoundary(records);
+  return records.filter(
+    (record) =>
+      record.seq > boundary && record.actor === 'child' && record.evidence.stepCorrect === true,
+  ).length;
+}
+
 /** Right answers in a row on the current skill; a switch of skill starts the count over. */
 export function correctStreak(records: Records): number {
   let count = 0;
@@ -111,4 +123,31 @@ function isStuckTurn(record: SessionEventRecord): boolean {
   if (record.kind === 'CONFUSED' || record.kind === 'SKIP') return true;
   const intent = record.evidence.intent;
   return typeof intent === 'string' && STUCK_INTENTS.has(intent);
+}
+
+/**
+ * P3-04: wrong answers in a row on one skill. Answers on other skills neither count nor break
+ * the run — a step back to a prerequisite does not wipe out what happened on the skill above.
+ */
+export function wrongOnSkill(records: Records, skillCode: string | null): number {
+  if (skillCode === null) return 0;
+  let count = 0;
+  for (const record of [...records].reverse()) {
+    if (!isUtterance(record) || record.skillCode !== skillCode) continue;
+    if (record.correct === true) break;
+    if (record.correct === false) count += 1;
+  }
+  return count;
+}
+
+/** P3-04: the misconception the last wrong answer on the current item showed, if any. */
+export function previousMisconception(records: Records): string | null {
+  const boundary = currentItemBoundary(records);
+  for (const record of [...records].reverse()) {
+    if (record.seq <= boundary) break;
+    if (!isUtterance(record) || record.correct !== false) continue;
+    const seen = record.evidence.misconception;
+    return typeof seen === 'string' ? seen : null;
+  }
+  return null;
 }

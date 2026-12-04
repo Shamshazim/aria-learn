@@ -18,7 +18,11 @@ export function isTutorMove(output: TutorOutput): output is TutorMove {
 }
 
 export class ContentUnavailableError extends Error {
-  constructor() {
+  /**
+   * `not_now` (X-02): the API answered that this family cannot start a session now. Shown as
+   * the calm "not right now" notice rather than as an outage, and never with a reason.
+   */
+  constructor(readonly reason: 'outage' | 'not_now' = 'outage') {
     super('Verified content is temporarily unavailable');
     this.name = 'ContentUnavailableError';
   }

@@ -2,6 +2,8 @@ import { defineAgent, voice, type JobContext } from '@livekit/agents';
 
 import { createTutorVoiceClient } from '@/api/tutor-client';
 import { readVoiceWorkerConfig, type VoiceWorkerConfig } from '@/config';
+import { workerTracer } from '@/observability/tracing.runtime';
+import { createTurnTracing, type TurnTracing } from '@/observability/turn-tracing';
 import {
   createAgentSession,
   updateEndpointing,
@@ -35,7 +37,7 @@ async function runVoiceAgent(job: JobContext): Promise<void> {
     required(participant.metadata, 'participant metadata'),
   );
   const localParticipant = required(job.room.localParticipant, 'local participant');
-  const { client, session, runtime } = await startSession(config, room, localParticipant);
+  const { client, session, runtime, tracing } = await startSession(config, room, localParticipant);
   let sessionStarted = false;
   const finish = (): void => {
     runtime.silence.stop();
@@ -52,6 +54,7 @@ async function runVoiceAgent(job: JobContext): Promise<void> {
     finish,
     recordMetric: (metric) =>
       client.metric(room.sessionId, { connectionEpoch: room.connectionEpoch, metric }),
+    tracing,
   });
   const startup = await prepareVoiceStartup({
     authorize: runtime.moves.authorize,
@@ -90,12 +93,20 @@ async function startSession(
     client: ReturnType<typeof createTutorVoiceClient>;
     session: AriaAgentSession;
     runtime: VoiceRuntime;
+    tracing: TurnTracing;
   }>
 > {
+  // X-04: this room's turns, as traces; a no-op where no collector is configured.
+  const tracing = createTurnTracing({
+    tracer: workerTracer(),
+    now: () => Date.now(),
+    sessionId: room.sessionId,
+  });
   const client = createTutorVoiceClient({
     baseUrl: config.apiUrl,
     token: config.workerToken,
     fetcher: globalThis.fetch,
+    trace: tracing.current,
   });
   const session = createAgentSession(config, room);
   // P2H-09: fetched once, before the first word, because a clip fetched when the gap opens is
@@ -122,8 +133,9 @@ async function startSession(
     bridge,
     // P2H-08: built once per session, from this child's profile and this vendor's abilities.
     renderer: createSpeechRenderer({ ttsModel: config.ttsModel, hints: room.pronunciation }),
+    tracing,
   });
-  return { client, session, runtime };
+  return { client, session, runtime, tracing };
 }
 
 type VoiceRuntime = Readonly<{ moves: MoveStream; silence: SilenceTimer }>;
@@ -141,6 +153,7 @@ function createRuntime(
     session: AriaAgentSession;
     renderer: SpeechRenderer;
     bridge: BridgeTurn | undefined;
+    tracing: TurnTracing;
   }>,
 ): VoiceRuntime {
   const runtime: { moves: MoveStream | null } = { moves: null };
@@ -156,6 +169,7 @@ function createRuntime(
     client: input.client,
     renderer: input.renderer,
     bridge: input.bridge,
+    tracing: input.tracing,
     publisher: { publish: (move) => publishMove(input, silence, move) },
     nextId: () => crypto.randomUUID(),
     now: () => new Date(),

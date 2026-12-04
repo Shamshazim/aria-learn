@@ -52,6 +52,8 @@ describe('planner approaches and persona instructions', () => {
       'SWITCH:prerequisite-step',
       'SWITCH:next-topic',
       'HINT:single-nudge',
+      // P3-08-F1: after the last step of a written method.
+      'HINT:whole-answer',
     ]);
 
     expect(Object.keys(APPROACH_INSTRUCTIONS).filter((key) => !choosable.has(key))).toEqual([]);

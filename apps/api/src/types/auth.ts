@@ -38,6 +38,16 @@ export type ChildSessionRecord = Readonly<{
   deviceLabel: string | null;
 }>;
 
+/**
+ * X-05: a live session and the SHA-256 of the device nonce it was issued with. Beside the
+ * record, never in it, for the reason the token hash is not in it: a record can be serialised.
+ * `null` means the session is not bound (issued before 033, or by a device with no nonce).
+ */
+export type LiveChildSession = Readonly<{
+  session: ChildSessionRecord;
+  deviceNonceHash: string | null;
+}>;
+
 /** A freshly issued session and the one-time secret that goes into the cookie. */
 export type IssuedChildSession = Readonly<{
   session: ChildSessionRecord;

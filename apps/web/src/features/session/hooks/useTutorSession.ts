@@ -2,6 +2,7 @@ import { useCallback, useReducer, useRef, useState } from 'react';
 
 import type { Grade, TutorMove } from '@aria/shared';
 
+import { useEngagementSignals } from '@/features/session/hooks/useEngagementSignals';
 import { useMediaEvents, useSourceLifecycle } from '@/features/session/hooks/useSessionLifecycle';
 import { useSilenceTimer, type SilenceControls } from '@/features/session/hooks/useSilenceTimer';
 import { ONLINE, reduceConnection } from '@/features/session/model/connection-state';
@@ -55,6 +56,7 @@ export function useTutorSession(input: {
   useSourceLifecycle(input, source, active, send);
   useMediaEvents(send, transport.retry);
   const silence = useSilence(state, send, input.voiceLive === true);
+  useEngagementSignals(send);
 
   const interrupt = useCallback(async (): Promise<void> => {
     const interruptedMoveId = stateRef.current.currentMove?.id;
@@ -240,7 +242,9 @@ async function runSourceOperation(operation: SourceOperation): Promise<void> {
     failed = true;
     if (error instanceof ContentUnavailableError) {
       retryRef.current = { payload: operation.payload, source: operation.source };
-      operation.dispatchers.connection({ kind: 'CONTENT_EXHAUSTED' });
+      operation.dispatchers.connection({
+        kind: error.reason === 'not_now' ? 'NOT_NOW' : 'CONTENT_EXHAUSTED',
+      });
       // The notice says why; the status line must stop saying "thinking".
       if (operation.refs.source.current === operation.source) {
         operation.dispatchers.session({ kind: 'SOURCE_SETTLED' });

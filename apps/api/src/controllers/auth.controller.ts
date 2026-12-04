@@ -4,6 +4,7 @@ import type { ChildSessionResponse } from '@aria/shared';
 import {
   clearChildCookie,
   readChildCookie,
+  readDeviceNonce,
   requireParent,
   setChildCookie,
   type ChildSessionService,
@@ -44,6 +45,7 @@ export function createAuthControllers(deps: {
         childId: body.childId,
         attempt: attemptOf(body),
         deviceLabel: body.deviceLabel ?? null,
+        deviceNonce: readDeviceNonce(request),
       });
       respondWithSession(deps, response, result);
     },
@@ -57,7 +59,8 @@ export function createAuthControllers(deps: {
 
     refresh: async (request: Request, response: Response<ApiResponse<ChildSessionResponse>>) => {
       const cookie = readChildCookie(request);
-      const result = cookie === null ? null : await deps.login.refresh(cookie);
+      const result =
+        cookie === null ? null : await deps.login.refresh(cookie, readDeviceNonce(request));
       if (result === null) {
         // A refresh that cannot be honoured takes the dead cookie with it, so the device
         // lands on the picker rather than retrying with something that will never work.

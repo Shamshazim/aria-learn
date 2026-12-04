@@ -1,3 +1,5 @@
+import type { Tracer } from '@aria/shared';
+
 import type { AiClient, GatedStreamer, SpendService } from '@/ai';
 import type { SecretHasher, ParentTokenVerifier, ProviderDirectory } from '@/auth';
 import type { AppConfig } from '@/config';
@@ -39,6 +41,8 @@ export type Phase1RuntimeDeps = Readonly<{
   directory?: ProviderDirectory;
   /** Process-wide counters; supplied by the composition root (P1-14, P2H-02). */
   metrics: Metrics;
+  /** X-04: spans for each step of a tutor turn. Absent means no tracing. */
+  tracer?: Tracer;
   /** P2H-07: builds the sentence streamer once the child-facing gate exists. */
   gatedStreamer?(gate: QualityGate): GatedStreamer;
   /** P2H-07: carries released sentences to whichever request is holding the child's line. */

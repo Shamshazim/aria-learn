@@ -2,7 +2,7 @@ import { UnauthorizedError } from '@/errors';
 import type { IdleExpiryService } from '@/services/session/idle-expiry.service';
 import type { ChildSessionRecord } from '@/types/auth';
 
-import { readChildCookie } from './child-session.cookie';
+import { readChildCookie, readDeviceNonce } from './child-session.cookie';
 
 import type { ChildSessionService } from './child-session.service';
 import type { NextFunction, Request, RequestHandler, Response } from 'express';
@@ -47,12 +47,17 @@ async function resolve(
   req: Request,
   cookie: string,
 ): Promise<void> {
-  const checked = await deps.sessions.check(cookie);
+  const checked = await deps.sessions.check(cookie, readDeviceNonce(req));
   if (checked.status === 'idle') {
     // The cookie is already revoked by the time we get here; the lesson it was in the middle
     // of is what is left to close.
     await deps.expiry.endFor(checked.session);
     throw new UnauthorizedError('child session expired while idle');
+  }
+  // X-05: the session is already ended. The child lands on the picker and picks their picture
+  // again; no parent is told, because the likeliest cause is a cleared browser, not a thief.
+  if (checked.status === 'other_device') {
+    throw new UnauthorizedError('child session presented without its device nonce');
   }
   if (checked.status === 'unknown') throw new UnauthorizedError('child session is not live');
   req.studentId = checked.session.studentId;

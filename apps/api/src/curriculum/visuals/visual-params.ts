@@ -1,6 +1,20 @@
 import type { VisualKind } from '@aria/shared';
 
+import { decimalParams } from '@/curriculum/visuals/decimal-visuals';
+import { fractionOperationParams } from '@/curriculum/visuals/fraction-visuals';
+import { integerParams } from '@/curriculum/visuals/integer-visuals';
+import { measureParams } from '@/curriculum/visuals/measure-visuals';
+import { ratioParams } from '@/curriculum/visuals/ratio-visuals';
 import type { ArithmeticProblem } from '@/quality/arithmetic';
+import {
+  isAlgebraProblem,
+  isMeasureProblem,
+  isRationalProblem,
+  isSignedOrRatioProblem,
+  type RationalProblem,
+  type SignedOrRatioProblem,
+  type WholeNumberProblem,
+} from '@/quality/arithmetic/kinds';
 import { parseInteger, parseRational } from '@/quality/arithmetic/normalise';
 
 type Params = Readonly<Record<string, unknown>>;
@@ -27,9 +41,73 @@ export function visualParams(kind: VisualKind, problem: ArithmeticProblem | null
 
 function fromProblem(kind: VisualKind, problem: ArithmeticProblem | null): Params | null {
   if (problem === null) return null;
-  if (problem.kind === 'addition') return fromAddition(kind, problem.left, problem.right);
-  if (problem.kind === 'sequence') return fromSequence(kind, problem.values, problem.step);
-  return fromFractions(kind, problem.left, problem.right);
+  if (isRationalProblem(problem)) return fromRational(kind, problem);
+  if (isSignedOrRatioProblem(problem)) return fromSignedOrRatio(kind, problem);
+  // P3-07: expressions and equations have no picture of their own; the defaults stand.
+  if (isAlgebraProblem(problem)) return null;
+  if (isMeasureProblem(problem)) return measureParams(kind, problem);
+  return fromWholeNumbers(kind, problem);
+}
+
+function fromWholeNumbers(kind: VisualKind, problem: WholeNumberProblem): Params | null {
+  switch (problem.kind) {
+    case 'addition':
+    case 'whole-comparison':
+      return fromAddition(kind, problem.left, problem.right);
+    case 'subtraction':
+      return fromSubtraction(kind, problem.left, problem.right);
+    case 'multiplication':
+    case 'division':
+      return fromGroups(kind, problem.kind, problem.left, problem.right);
+    case 'sequence':
+      return fromSequence(kind, problem.values, problem.step);
+    case 'place-value':
+    case 'rounding':
+      return fromWhole(kind, problem.number);
+  }
+}
+
+function fromSignedOrRatio(kind: VisualKind, problem: SignedOrRatioProblem): Params | null {
+  switch (problem.kind) {
+    case 'integer-comparison':
+    case 'absolute-value':
+    case 'integer-operation':
+      return integerParams(kind, problem);
+    case 'ratio-missing':
+    case 'unit-rate':
+    case 'proportion':
+      return ratioParams(kind, problem);
+  }
+}
+
+function fromRational(kind: VisualKind, problem: RationalProblem): Params | null {
+  switch (problem.kind) {
+    case 'fraction-missing':
+    case 'fraction-operation':
+      return fractionOperationParams(kind, problem);
+    case 'decimal-place':
+    case 'decimal-comparison':
+    case 'decimal-operation':
+    case 'percent-of':
+      return decimalParams(kind, problem);
+    case 'fraction-equality':
+    case 'fraction-comparison':
+      return fromFractions(kind, problem.left, problem.right);
+  }
+}
+
+/** P3-07: one whole number, as tens and ones, or on a number line around it. */
+function fromWhole(kind: VisualKind, text: string): Params | null {
+  const value = parseInteger(text);
+  if (value === null || value < 0n) return null;
+  if (kind === 'place-value-blocks') {
+    return { groups: [blocks(value)] };
+  }
+  if (kind === 'number-line') {
+    const from = Number((value / 10n) * 10n);
+    return { from, to: from + 10, step: 1, marks: [Number(value)] };
+  }
+  return null;
 }
 
 function fromAddition(kind: VisualKind, leftText: string, rightText: string): Params | null {
@@ -43,14 +121,66 @@ function fromAddition(kind: VisualKind, leftText: string, rightText: string): Pa
       return { from: 0, to: Number(left + right) + 2, step: 1, marks: [Number(left)] };
     case 'place-value-blocks':
       return {
-        groups: [
-          { tens: Number(left / 10n), ones: Number(left % 10n) },
-          { tens: Number(right / 10n), ones: Number(right % 10n) },
-        ],
+        groups: [blocks(left), blocks(right)],
       };
     default:
       return null;
   }
+}
+
+/** P3-07: the whole you start from, and how much of it goes. Nothing is drawn for the answer. */
+function fromSubtraction(kind: VisualKind, leftText: string, rightText: string): Params | null {
+  const left = parseInteger(leftText);
+  const right = parseInteger(rightText);
+  if (left === null || right === null) return null;
+  switch (kind) {
+    case 'ten-frame':
+      return { total: 10, filled: Number(left), removing: Number(right) };
+    case 'number-line':
+      return { from: 0, to: Number(left) + 2, step: 1, marks: [Number(left)] };
+    case 'place-value-blocks':
+      return { groups: [blocks(left)], removing: Number(right) };
+    default:
+      return null;
+  }
+}
+
+/** Rows past this make an array too small to count on a tablet; the blocks are used instead. */
+const MAX_ARRAY_SIDE = 12n;
+
+/**
+ * P3-07: equal groups. An array of rows and columns while it is small enough to count, else the
+ * number in blocks with how many groups it is made into (or shared between).
+ */
+function fromGroups(
+  kind: VisualKind,
+  operation: 'multiplication' | 'division',
+  leftText: string,
+  rightText: string,
+): Params | null {
+  const left = parseInteger(leftText);
+  const right = parseInteger(rightText);
+  if (left === null || right === null || right <= 0n) return null;
+  const columns = operation === 'multiplication' ? left : left / right;
+  if (kind === 'array') {
+    return columns > MAX_ARRAY_SIDE || right > MAX_ARRAY_SIDE
+      ? null
+      : { rows: Number(right), columns: Number(columns) };
+  }
+  if (kind === 'place-value-blocks') {
+    return operation === 'multiplication'
+      ? { groups: [blocks(left)], times: Number(right) }
+      : { groups: [blocks(left)], sharedBetween: Number(right) };
+  }
+  return null;
+}
+
+/** Tens and ones, and hundreds only once there are any, so two-digit blocks look as before. */
+function blocks(value: bigint): Params {
+  const tensAndOnes = { tens: Number((value / 10n) % 10n), ones: Number(value % 10n) };
+  return value >= 100n
+    ? { hundreds: Number(value / 100n), ...tensAndOnes }
+    : { tens: Number(value / 10n), ones: Number(value % 10n) };
 }
 
 function fromSequence(

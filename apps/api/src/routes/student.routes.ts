@@ -8,6 +8,7 @@ import { arrivalRequestSchema } from '@/schemas/arrival.schema';
 import {
   createSessionRequestSchema,
   endSessionRequestSchema,
+  sessionEngagementRequestSchema,
   sessionTurnRequestSchema,
 } from '@/schemas/session.schema';
 import type { RateLimiter } from '@/types/rate-limit';
@@ -28,18 +29,26 @@ export function createStudentRouter(deps: {
   replay: RequestHandler;
   arrival: ArrivalController;
   sessions: SessionControllers;
+  /**
+   * X-02: whether the family's plan covers starting something now. On the arrival and on a new
+   * session only — a session already under way finishes. Absent means billing is not wired.
+   */
+  entitle?: RequestHandler;
 }): Router {
   const router = Router();
+  const entitle = deps.entitle ?? passThrough;
   router.use('/student', deps.authorize);
   router.post(
     '/student/arrival',
     deps.limit('session'),
+    entitle,
     validate(arrivalRequestSchema, 'body'),
     asyncHandler(deps.arrival),
   );
   router.post(
     '/student/session',
     deps.limit('session'),
+    entitle,
     deps.replay,
     validate(createSessionRequestSchema, 'body'),
     asyncHandler(deps.sessions.create),
@@ -60,5 +69,18 @@ export function createStudentRouter(deps: {
     validate(sessionTurnRequestSchema, 'body'),
     asyncHandler(deps.sessions.turn),
   );
+  // P3-05: a hidden tab or an idle child. Usually answered with nothing; never a model call.
+  router.post(
+    '/student/session/engagement',
+    deps.limit('session'),
+    deps.replay,
+    validate(sessionEngagementRequestSchema, 'body'),
+    asyncHandler(deps.sessions.engagement),
+  );
   return router;
 }
+
+/** Where billing is not wired, starting something needs nothing beyond the child gate. */
+const passThrough: RequestHandler = (_request, _response, next) => {
+  next();
+};

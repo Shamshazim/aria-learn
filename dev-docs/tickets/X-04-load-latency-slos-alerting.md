@@ -131,6 +131,48 @@ Two decisions the ticket did not settle:
   Aria's speech"; the button silences the room locally and instantly, so folding it in would
   dilute the bar with a path that cannot miss it.
 
+**Part 3: tracing, API half delivered (2026-12-02).** It was started early, because everything
+else open needs the owner or a deployment.
+
+- **No OpenTelemetry SDK.** OTLP over HTTP with the JSON encoding is a small documented protocol.
+  `packages/shared/src/tracing/` holds W3C `traceparent` parsing and formatting, a
+  provider-neutral tracer, and an OTLP/JSON exporter: batched, flushed on shutdown, and never
+  failing a request. It runs in Node and the browser alike, so the worker and the web can use
+  the same code.
+- **The API.**
+  - **One server span per request.** It continues the caller's `traceparent`; a malformed one
+    starts a fresh trace. It is named by method, with the *route template* as `http.route`,
+    never the path with its ids.
+  - **A span per step of a tutor turn:** `tutor.load`, `tutor.policy`, `tutor.plan`,
+    `tutor.content`, `tutor.commit`. Each is nested under the request through
+    `AsyncLocalStorage`, so a slow turn names the slow step.
+  - **Privacy:** attributes are ids, routes, kinds and status codes. An error's message is never
+    recorded, because it can carry what a child said.
+- **Config.** The standard names: `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_HEADERS` and
+  `OTEL_SERVICE_NAME`. Unset means tracing is off and costs nothing.
+
+**Tracing, the worker half (2026-12-02).**
+
+- **The span.** A voice turn opens a `voice.turn` span when the child's speech is final. Its
+  milestones are recorded as millisecond offsets on that span: `voice.first_sentence_ms`,
+  `voice.first_audio_ms` and `voice.playback_end_ms`. The span closes when playback ends, or as
+  `superseded` when the child's next turn starts first.
+- **One trace.** The worker's call to the API carries the turn's `traceparent`, so the API's
+  request span and its `tutor.*` steps are children in the same trace. One voice turn is one
+  trace, from speech-final to playback end.
+- **Interruptions.** A `voice.interrupt` span inside the turn runs from the child talking over
+  Aria (`SPEECH_STARTED` while a generation is live, or `STOP`) to Aria going silent: the
+  interrupt-to-silence bar.
+- **The browser** does not start the trace. A voice turn begins in the worker, at speech-final,
+  so that is where its trace starts. The browser's view, the audible welcome and
+  interrupt-to-silence as the child hears them, is already measured by part 2's client timings.
+- **Configuration.** The same `OTEL_*` settings as the API, with `OTEL_SERVICE_NAME` defaulting
+  to `aria-voice-worker`. Unset, it is off.
+
+**Not verified end to end.** Unit tests cover every transition and the header on the API call.
+Seeing one real voice turn as one trace in a collector needs a live voice room (LiveKit and the
+worker), the same gap as X-03's device run.
+
 **Part 2, still not built.** Neither is blocked by the other:
 
 - **Per-turn spans and the OTLP exporter.** The traces the tracing criterion asks for. The
@@ -148,7 +190,9 @@ Two decisions the ticket did not settle:
 - [x] `/metrics` exports every counter and histogram from the `Metrics` port with SLO-aligned
       buckets. **Scraped in staging: not verified** — no staging environment to scrape from.
 - [ ] A full voice turn produces one trace with spans from `speech_final` to `playback_end`
-      across web, API and worker, visible in the X-01 platform. (**Part 2**)
+      across web, API and worker, visible in the X-01 platform. (**Built:** the worker opens the
+      trace at speech-final and closes it at playback end, and the API's request and step spans
+      join it. **Not yet seen** in a collector from a live room.)
 - [x] Every §11 bar exists in `slos.ts`; `slo:rules` generates alert rules; each rule fires
       in a test with synthetic bad data and has a runbook.
 - [x] Client timings arrive for arrival, first audio and interrupt silence, and are

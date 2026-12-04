@@ -5,6 +5,7 @@ import { createApiClient } from '@/api/client';
 import { ApiError } from '@/api/errors';
 
 const valueSchema = z.object({ value: z.string() });
+const NONCE = 'device-nonce-aaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 
 afterEach(() => vi.useRealTimers());
 
@@ -18,12 +19,17 @@ describe('api client', () => {
     );
 
     await expect(
-      createApiClient({ baseUrl: 'https://aria.test', fetcher }).get('/api/v1/test', valueSchema),
+      createApiClient({ baseUrl: 'https://aria.test', fetcher, deviceNonce: () => NONCE }).get(
+        '/api/v1/test',
+        valueSchema,
+      ),
     ).resolves.toEqual({ value: 'ready' });
     const call = fetcher.mock.calls[0];
     if (call === undefined) throw new Error('Fetch was not called');
     expect(call[0]).toBe('https://aria.test/api/v1/test');
     expect(new Headers(call[1]?.headers).get('x-request-id')).not.toBeNull();
+    // X-05: the child session is bound to this device's nonce, so every call carries it.
+    expect(new Headers(call[1]?.headers).get('x-aria-device-nonce')).toBe(NONCE);
   });
 
   it('preserves the safe server code on a non-2xx response', async () => {

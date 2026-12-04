@@ -7,10 +7,17 @@ import { createMoveInbox } from '@aria/voice';
 import type { SessionApi } from '@/features/session/api/session.api';
 import { useLeaveOnEnd, useScreenBridge } from '@/features/voice/hooks/useScreenBridge';
 import { useVoiceActions, type VoiceActions } from '@/features/voice/hooks/useVoiceActions';
+import {
+  blockerFor,
+  browserEnvironment,
+  detectDeviceCapabilities,
+  supportsWebRtc,
+} from '@/features/voice/model/device-capabilities';
 import { bindRoom } from '@/features/voice/model/room-bindings';
 import {
   INITIAL_VOICE_STATE,
   type VoiceState,
+  withBlocker,
   withVoiceDevices,
 } from '@/features/voice/model/voice-state';
 import { createVoiceTimings, type VoiceTimings } from '@/features/voice/model/voice-timings';
@@ -200,6 +207,11 @@ type VoiceConnectionDeps = Readonly<{
 
 function connect(input: VoiceConnectionDeps): (() => void) | undefined {
   if (input.sessionId === null) return undefined;
+  // X-03: a browser with no WebRTC gets the fallback screen, not a room that cannot connect.
+  if (!supportsWebRtc(browserEnvironment())) {
+    input.setState((current) => withBlocker(current, 'no-webrtc'));
+    return undefined;
+  }
   const enabled = input.enabled;
   const connectionEpoch = input.connectionEpoch;
   const acknowledgedSeq = input.acknowledgedSeq;
@@ -232,6 +244,14 @@ async function negotiateAndConnect(
   signal: AbortSignal,
 ): Promise<void> {
   const connectionEpoch = input.connectionEpoch;
+  // X-03: a microphone the browser has already refused (a managed Chromebook, a "never" tapped
+  // last week) is refused for good; asking for a voice room would only end in "taking a break".
+  const blocker = blockerFor(await detectDeviceCapabilities());
+  if (signal.aborted) return;
+  if (blocker !== null) {
+    input.setState((current) => withBlocker(current, blocker));
+    return;
+  }
   let credentials;
   try {
     credentials = await input.api.realtime(input.sessionId ?? '', signal);

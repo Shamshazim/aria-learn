@@ -1,7 +1,7 @@
 import { runQuery } from '@/db/run-query';
 import type { Queryable } from '@/db/types';
-import { toChildSession, type ChildSessionRow } from '@/mappers/child.mapper';
-import type { ChildSessionRecord } from '@/types/auth';
+import { toChildSession, toLiveChildSession, type ChildSessionRow } from '@/mappers/child.mapper';
+import type { ChildSessionRecord, LiveChildSession } from '@/types/auth';
 
 /**
  * Child sessions (P2H-12).
@@ -15,7 +15,7 @@ import type { ChildSessionRecord } from '@/types/auth';
  * of this table is a list of expired-looking rows, not a set of working cookies.
  */
 const COLUMNS = `id, student_id, parent_id, issued_at, last_seen_at, expires_at,
-  revoked_at, device_label`;
+  revoked_at, device_label, device_nonce_hash`;
 
 export type ChildSessionRepository = Readonly<{
   withDb(db: Queryable): ChildSessionRepository;
@@ -30,10 +30,14 @@ export type ChildSessionRepository = Readonly<{
       deviceLabel: string | null;
       /** The device grant this session was opened from, when there was one (P0-28). */
       deviceGrantId?: string | null;
+      /** X-05: the hash of the nonce the issuing device holds, when it holds one. */
+      deviceNonceHash?: string | null;
     }>,
   ): Promise<ChildSessionRecord>;
   /** A live session for this token hash, or null. Revoked and expired rows do not match. */
   findLiveByTokenHash(tokenHash: string, now: Date): Promise<ChildSessionRecord | null>;
+  /** X-05: the same lookup, with the device binding beside the record for the device check. */
+  findLiveWithDevice(tokenHash: string, now: Date): Promise<LiveChildSession | null>;
   /** Idle expiry is server-side, so the last-seen stamp is written here and nowhere else. */
   touch(id: string, at: Date): Promise<void>;
   /** Rotation: the same row, a new secret, and the idle clock reset. */
@@ -53,8 +57,8 @@ export type ChildSessionRepository = Readonly<{
 const SQL = {
   insert: `INSERT INTO child_session
              (id, student_id, parent_id, token_hash, issued_at, last_seen_at,
-              expires_at, device_label, device_grant_id)
-           VALUES ($1, $2, $3, $4, $5, $5, $6, $7, $8)
+              expires_at, device_label, device_grant_id, device_nonce_hash)
+           VALUES ($1, $2, $3, $4, $5, $5, $6, $7, $8, $9)
            RETURNING ${COLUMNS}`,
 
   findLiveByTokenHash: `SELECT ${COLUMNS} FROM child_session
@@ -113,6 +117,17 @@ export function createChildSessionRepository(db: Queryable): ChildSessionReposit
     findLiveByTokenHash: (tokenHash, now) =>
       one('childSession.findLiveByTokenHash', SQL.findLiveByTokenHash, [tokenHash, now]),
 
+    findLiveWithDevice: async (tokenHash, now) => {
+      const { rows } = await runQuery<ChildSessionRow>({
+        db,
+        operation: 'childSession.findLiveWithDevice',
+        sql: SQL.findLiveByTokenHash,
+        params: [tokenHash, now],
+      });
+      const row = rows[0];
+      return row ? toLiveChildSession(row) : null;
+    },
+
     touch: async (id, at) => {
       await execute(db, 'childSession.touch', SQL.touch, [id, at]);
     },
@@ -154,6 +169,7 @@ async function insert(
     input.expiresAt,
     input.deviceLabel,
     input.deviceGrantId ?? null,
+    input.deviceNonceHash ?? null,
   ]);
   if (session === null) throw new Error('childSession.insert returned no row');
   return session;

@@ -7,16 +7,20 @@ import {
 } from '@aria/tutor';
 
 import { createIntentClassifier } from '@/ai/intent/model-intent.classifier';
-import { createInventoryService, type LessonNote } from '@/curriculum';
 import { fixedClock } from '@/lib/clock';
-import { scrubLearnerContext } from '@/privacy';
-import type { ApiModelContext } from '@/services/content/turn-content.service';
 import { createTutorService } from '@/services/tutor/tutor.service';
+import {
+  advance,
+  approachIdOf,
+  goldenCurriculum,
+  productionContext,
+  skillOf,
+  START,
+  stepRecord,
+  type GoldenProgress,
+} from '@/testing/tutoring/production-context';
 import type { TutorImplementation } from '@/testing/tutoring/replay';
 import type { TutoringScenario } from '@/testing/tutoring/scenario';
-
-/** The skill the recorded golden scenarios are written against. */
-const GOLDEN_SKILL = 'ADD.FACT.10';
 
 export function createHarnessTutor(scenario: TutoringScenario): TutorImplementation {
   if (scenario.context.answerOutcomes.length > 0) return createProductionPolicyTutor(scenario);
@@ -62,27 +66,19 @@ function createProductionPolicyTutor(scenario: TutoringScenario): TutorImplement
     scenario.context.answerOutcomes.map((item) => [item.eventId, item.outcome]),
   );
   let committed: CommittedTurn | null = null;
-  let wrong = 0;
-  let lastApproach: string | null = null;
+  let progress: GoldenProgress = START;
   const sessionId = sessionIdSchema.parse('00000000-0000-4000-8000-000000000901');
-  // P2H-10: the golden scenarios run on the real note for the skill they name, so a rubric
-  // round is scoring the grounding the production path actually gets.
-  const lesson = createInventoryService().getLesson(GOLDEN_SKILL);
+  const fixed = { scenario, sessionId, outcomes, ...goldenCurriculum(skillOf(scenario)) };
   const service = createTutorService({
     ports: {
-      loadContext: (event) =>
-        Promise.resolve(
-          productionContext({ scenario, event, sessionId, wrong, lastApproach, outcomes, lesson }),
-        ),
+      loadContext: (event) => Promise.resolve(productionContext({ ...fixed, event, progress })),
       resolveContent: ({ event }) => {
         const scripted = requireStep(steps, event.id).scripted;
         return Promise.resolve({ moves: scripted.moves, privateEvidence: scripted.evidence });
       },
       commit: (turn) => {
         committed = turn;
-        if (turn.decision.graded?.correct === false) wrong += 1;
-        if (turn.decision.graded?.correct === true) wrong = 0;
-        lastApproach = turn.plan.approach;
+        progress = advance(progress, turn, scenario.context.item?.arithmeticProblem ?? null);
         return Promise.resolve();
       },
     },
@@ -106,60 +102,16 @@ function createProductionPolicyTutor(scenario: TutoringScenario): TutorImplement
         moves,
         evidence: {
           ...step.scripted.evidence,
-          ...(committed === null ? {} : { approachId: committed.plan.approach }),
+          ...(committed === null
+            ? {}
+            : {
+                approachId: approachIdOf(committed.plan),
+                plannedMove: committed.plan.kind,
+                ...stepRecord(committed),
+              }),
         },
       };
     },
-  };
-}
-
-function productionContext(
-  input: Readonly<{
-    scenario: TutoringScenario;
-    event: TutoringScenario['steps'][number]['event'];
-    sessionId: string;
-    wrong: number;
-    lastApproach: string | null;
-    outcomes: ReadonlyMap<string, 'correct' | 'wrong'>;
-    lesson: LessonNote | null;
-  }>,
-) {
-  const { scenario, event, sessionId, wrong, lastApproach, outcomes } = input;
-  const answer = event.kind === 'ANSWER' ? (event.text ?? event.choiceId ?? '') : '';
-  const answerKey = outcomes.get(event.id) === 'correct' ? answer : '__recorded-correct-answer__';
-  return {
-    session: {
-      id: sessionId,
-      studentId: 'golden-student',
-      subject: 'golden',
-      grade: scenario.grade,
-      band: bandForGrade(scenario.grade),
-      skillCode: GOLDEN_SKILL,
-      startedAt: new Date('2026-08-24T19:55:00.000Z'),
-      attempts: wrong,
-      consecutiveWrong: wrong,
-      consecutiveSilences: 0,
-      consecutiveStuck: 0,
-      correctStreak: 0,
-      nextTopic: null,
-      repeatedMisconception: null,
-      lastApproach,
-      unmetPrerequisite: null,
-    },
-    modelContext: {
-      scrubbed: scrubLearnerContext({ identifiers: {} }, { pseudonym: 'omit' }),
-      answerKey,
-      latestQuestion: 'Recorded golden question.',
-      estimatedTokens: 0,
-      retrievedFactIds: [],
-      recentContentItemIds: [],
-      recentIntents: [],
-      arithmeticProblem: null,
-      lesson: input.lesson,
-      completionOnly: false,
-      latestAsk: null,
-    } satisfies ApiModelContext,
-    recentKinds: [],
   };
 }
 

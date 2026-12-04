@@ -7,6 +7,17 @@ import { generateItem, parameterSpaceSize } from '@/content/generation/arithmeti
 import type { GeneratedItem } from '@/content/generation/arithmetic';
 import type { ContentKind, ContentLookup, JsonValue } from '@/content/types';
 import type { ArithmeticProblem, ArithmeticSkillCode } from '@/quality/arithmetic';
+import {
+  isAlgebraProblem,
+  isMeasureProblem,
+  isRationalProblem,
+  isSignedOrRatioProblem,
+  type AlgebraProblem,
+  type MeasureProblem,
+  type RationalProblem,
+  type SignedOrRatioProblem,
+  type WholeNumberProblem,
+} from '@/quality/arithmetic/kinds';
 
 const OPTION_IDS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'] as const;
 
@@ -65,19 +76,107 @@ export function toGeneratedContent(item: GeneratedItem, kind: ContentKind): Gene
  * fails the compiler when the union grows, where a round trip would fail a child instead.
  */
 function problemJson(problem: ArithmeticProblem): JsonValue {
-  return problem.kind === 'sequence'
-    ? {
-        skillCode: problem.skillCode,
-        kind: problem.kind,
-        values: [...problem.values],
-        step: problem.step,
-      }
-    : {
-        skillCode: problem.skillCode,
-        kind: problem.kind,
-        left: problem.left,
-        right: problem.right,
+  const base = { skillCode: problem.skillCode, kind: problem.kind };
+  if (isRationalProblem(problem)) return { ...base, ...rationalFields(problem) };
+  if (isSignedOrRatioProblem(problem)) return { ...base, ...signedOrRatioFields(problem) };
+  if (isAlgebraProblem(problem)) return { ...base, ...algebraFields(problem) };
+  if (isMeasureProblem(problem)) return { ...base, ...measureFields(problem) };
+  return { ...base, ...wholeFields(problem) };
+}
+
+type Fields = Readonly<Record<string, string | readonly string[]>>;
+
+function wholeFields(problem: WholeNumberProblem): Fields {
+  switch (problem.kind) {
+    case 'sequence':
+      return { values: [...problem.values], step: problem.step };
+    case 'place-value':
+      return { number: problem.number, place: problem.place };
+    case 'rounding':
+      return { number: problem.number, to: problem.to };
+    case 'addition':
+    case 'subtraction':
+    case 'multiplication':
+    case 'division':
+    case 'whole-comparison':
+      return { left: problem.left, right: problem.right };
+  }
+}
+
+function rationalFields(problem: RationalProblem): Fields {
+  switch (problem.kind) {
+    case 'fraction-missing':
+      return { left: problem.left, denominator: problem.denominator };
+    case 'fraction-operation':
+    case 'decimal-operation':
+      return { operation: problem.operation, left: problem.left, right: problem.right };
+    case 'decimal-place':
+      return { number: problem.number, place: problem.place };
+    case 'percent-of':
+      return { percent: problem.percent, whole: problem.whole };
+    case 'fraction-equality':
+    case 'fraction-comparison':
+    case 'decimal-comparison':
+      return { left: problem.left, right: problem.right };
+  }
+}
+
+function measureFields(problem: MeasureProblem): Fields {
+  switch (problem.kind) {
+    case 'elapsed-time':
+      return { start: problem.start, minutes: problem.minutes };
+    case 'money-change':
+      return { paid: problem.paid, cost: problem.cost };
+    case 'rectangle':
+      return {
+        width: problem.width,
+        height: problem.height,
+        measure: problem.measure,
+        unit: problem.unit,
       };
+    case 'unit-conversion':
+      return { amount: problem.amount, from: problem.from, to: problem.to };
+    case 'statistic':
+      return { values: [...problem.values], measure: problem.measure };
+  }
+}
+
+function algebraFields(problem: AlgebraProblem): Fields {
+  switch (problem.kind) {
+    case 'expression':
+      return { expression: problem.expression };
+    case 'expression-value':
+      return { expression: problem.expression, variable: problem.variable, value: problem.value };
+    case 'equation':
+      return { left: problem.left, right: problem.right, variable: problem.variable };
+  }
+}
+
+function signedOrRatioFields(problem: SignedOrRatioProblem): Fields {
+  switch (problem.kind) {
+    case 'integer-comparison':
+      return { left: problem.left, right: problem.right };
+    case 'integer-operation':
+      return { operation: problem.operation, left: problem.left, right: problem.right };
+    case 'absolute-value':
+      return { number: problem.number };
+    case 'ratio-missing':
+      return { first: problem.first, second: problem.second, scaledFirst: problem.scaledFirst };
+    case 'unit-rate':
+      return {
+        amount: problem.amount,
+        per: problem.per,
+        amountUnit: problem.amountUnit,
+        perUnit: problem.perUnit,
+      };
+    case 'proportion':
+      return {
+        count: problem.count,
+        total: problem.total,
+        asked: problem.asked,
+        thing: problem.thing,
+      };
+  }
 }
 
 /**

@@ -29,6 +29,10 @@ export function createHttpTutorSource(
   return {
     send: async function* (event, signal) {
       if (isClosed() || isAborted(signal) || event.kind === 'ARRIVED') return;
+      if (event.kind === 'ENGAGEMENT_SIGNAL') {
+        yield* await engagementMoves(input.api, sessionId, event, signal);
+        return;
+      }
       if (event.kind !== 'SUBJECT_CHOSEN') {
         yield* streamed(sendTurn(input.api, requireSessionId(sessionId), event, signal), signal, {
           isClosed,
@@ -80,10 +84,15 @@ async function recoverable(
 ): Promise<MoveBatch | null> {
   try {
     return await batch;
-  } catch {
+  } catch (error) {
     if (isAborted(signal)) return null;
-    throw new ContentUnavailableError();
+    throw notNow(error) ? new ContentUnavailableError('not_now') : new ContentUnavailableError();
   }
+}
+
+/** X-02: the family's plan, not the child's turn. A code, never a price, reaches this far. */
+function notNow(error: unknown): boolean {
+  return error instanceof ApiError && error.code === 'PAYMENT_REQUIRED';
 }
 
 type MoveBatch = Readonly<{
@@ -144,8 +153,32 @@ async function* sendTurn(
   if (!closed) throw new ContentUnavailableError();
 }
 
+/**
+ * P3-05: what an engagement signal changed. A signal that does not arrive is not an outage a
+ * child should be told about — the session goes on exactly as it was — so a failure here is
+ * swallowed rather than turned into a "can't reach Aria" notice.
+ */
+async function engagementMoves(
+  api: SessionApi,
+  sessionId: MoveBatch['sessionId'] | null,
+  event: Extract<TutorInputEvent, { kind: 'ENGAGEMENT_SIGNAL' }>,
+  signal?: AbortSignal,
+): Promise<readonly TutorMove[]> {
+  if (sessionId === null) return [];
+  try {
+    const response = await api.engagement(
+      { protocolVersion: PROTOCOL_VERSION, sessionId, event: { ...event, sessionId } },
+      signal,
+    );
+    return response.moves;
+  } catch {
+    return [];
+  }
+}
+
 function sourceError(error: unknown): Error {
   if (error instanceof ContentUnavailableError || error instanceof TurnRejectedError) return error;
+  if (notNow(error)) return new ContentUnavailableError('not_now');
   if (error instanceof ApiError && error.kind === 'http' && isClientRejection(error.status)) {
     return new TurnRejectedError(error.code);
   }

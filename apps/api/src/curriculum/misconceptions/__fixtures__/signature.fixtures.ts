@@ -1,6 +1,16 @@
 import type { MisconceptionInput } from '@/curriculum/misconceptions';
 import type { ArithmeticProblem } from '@/quality/arithmetic';
 
+import { ADD_SUB_SIGNATURE_CASES } from './signature-add-sub.fixtures';
+import { ALGEBRA_SIGNATURE_CASES } from './signature-algebra.fixtures';
+import { DECIMAL_SIGNATURE_CASES } from './signature-decimals.fixtures';
+import { FRACTION_SIGNATURE_CASES } from './signature-fractions.fixtures';
+import { INTEGER_SIGNATURE_CASES } from './signature-integers.fixtures';
+import { MEASURE_SIGNATURE_CASES } from './signature-measures.fixtures';
+import { MUL_DIV_SIGNATURE_CASES } from './signature-mul-div.fixtures';
+import { NUMBER_SENSE_SIGNATURE_CASES } from './signature-number-sense.fixtures';
+import { RATIO_SIGNATURE_CASES } from './signature-ratios.fixtures';
+
 /**
  * One true positive and one true negative for every authored misconception (P2H-10).
  *
@@ -114,6 +124,15 @@ const paragraph = on('WR.PARAGRAPH', 'Write one paragraph about pets.', PARAGRAP
 const piece = on('WR.SHORT_PIECE', 'Write a short piece about a box.', PIECE, null);
 
 export const SIGNATURE_CASES: readonly SignatureCase[] = [
+  ...NUMBER_SENSE_SIGNATURE_CASES,
+  ...ADD_SUB_SIGNATURE_CASES,
+  ...MUL_DIV_SIGNATURE_CASES,
+  ...FRACTION_SIGNATURE_CASES,
+  ...DECIMAL_SIGNATURE_CASES,
+  ...INTEGER_SIGNATURE_CASES,
+  ...RATIO_SIGNATURE_CASES,
+  ...ALGEBRA_SIGNATURE_CASES,
+  ...MEASURE_SIGNATURE_CASES,
   { id: 'misconception-num-cnt-20-restart', positive: count20('17'), negative: count20('20') },
   { id: 'misconception-num-cnt-20-repeats-last', positive: count20('19'), negative: count20('20') },
   { id: 'misconception-num-cnt-20-skips-a-teen', positive: count20('21'), negative: count20('20') },

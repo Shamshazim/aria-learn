@@ -1,6 +1,9 @@
 import { z } from 'zod';
 
 import {
+  formatTraceparent,
+  TRACEPARENT_HEADER,
+  type TraceContext,
   voiceTurnFrameSchema,
   voiceTurnResponseSchema,
   type VoiceMetricRequest,
@@ -37,6 +40,8 @@ export function createTutorVoiceClient(
     baseUrl: string;
     token: string;
     fetcher: typeof fetch;
+    /** X-04: the open turn's trace, sent on the turn so the API's spans join it. */
+    trace?: () => TraceContext | null;
   }>,
 ): TutorVoiceClient {
   return {
@@ -46,6 +51,7 @@ export function createTutorVoiceClient(
         headers: {
           authorization: `Bearer ${input.token}`,
           'content-type': 'application/json',
+          ...traceHeader(input.trace),
         },
         body: JSON.stringify(body),
         ...(signal === undefined ? {} : { signal }),
@@ -85,6 +91,7 @@ async function* turnStream(
       authorization: `Bearer ${input.token}`,
       'content-type': 'application/json',
       accept: 'application/x-ndjson',
+      ...traceHeader(input.trace),
     },
     body: JSON.stringify(body),
     ...(signal === undefined ? {} : { signal }),
@@ -105,4 +112,9 @@ async function* turnStream(
 
 function turnUrl(baseUrl: string, sessionId: string): string {
   return `${baseUrl}/api/v1/internal/voice/session/${encodeURIComponent(sessionId)}/turn`;
+}
+
+function traceHeader(trace: (() => TraceContext | null) | undefined): Record<string, string> {
+  const context = trace?.() ?? null;
+  return context === null ? {} : { [TRACEPARENT_HEADER]: formatTraceparent(context) };
 }

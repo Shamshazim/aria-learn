@@ -1,0 +1,234 @@
+{
+  "id": "long-division-steps",
+  "title": "Long division, step by step",
+  "grade": "4",
+  "description": "157 divided by 4, answered a step at a time (P3-08-F1). Steps 1 and 2 are right and each is met with the next step, not a new question. Step 3 is wrong and the record names it. Step 4 is right, the child puts the steps together, and only the whole answer closes the item.",
+  "context": {
+    "answerOutcomes": [
+      {
+        "eventId": "evt_long_division_steps_1",
+        "outcome": "wrong"
+      },
+      {
+        "eventId": "evt_long_division_steps_2",
+        "outcome": "step-correct"
+      },
+      {
+        "eventId": "evt_long_division_steps_3",
+        "outcome": "step-correct"
+      },
+      {
+        "eventId": "evt_long_division_steps_4",
+        "outcome": "wrong"
+      },
+      {
+        "eventId": "evt_long_division_steps_5",
+        "outcome": "step-correct"
+      },
+      {
+        "eventId": "evt_long_division_steps_6",
+        "outcome": "correct"
+      }
+    ],
+    "learnerFacts": [],
+    "affectObservations": [],
+    "safetyDisclosureEventIds": [],
+    "item": {
+      "skillCode": "DIV.LONG",
+      "arithmeticProblem": {
+        "skillCode": "DIV.LONG",
+        "kind": "division",
+        "left": "157",
+        "right": "4"
+      }
+    }
+  },
+  "steps": [
+    {
+      "event": {
+        "id": "evt_long_division_steps_1",
+        "at": "2026-11-30T15:01:00Z",
+        "protocolVersion": "1.1.0",
+        "kind": "ANSWER",
+        "respondsTo": "mov_long_division_steps_ask_1",
+        "text": "39"
+      },
+      "scripted": {
+        "moves": [
+          {
+            "id": "mov_long_division_steps_1",
+            "at": "2026-11-30T15:01:00Z",
+            "protocolVersion": "1.1.0",
+            "kind": "HINT",
+            "speech": {
+              "text": "Start with the first two digits. How many fours fit into fifteen?"
+            },
+            "display": [],
+            "skillId": "math.long_division",
+            "expects": "number",
+            "attempt": 1
+          }
+        ],
+        "evidence": {
+          "approachId": "point-to-step:1",
+          "responseOrigin": "scripted"
+        }
+      }
+    },
+    {
+      "event": {
+        "id": "evt_long_division_steps_2",
+        "at": "2026-11-30T15:02:00Z",
+        "protocolVersion": "1.1.0",
+        "kind": "ANSWER",
+        "respondsTo": "mov_long_division_steps_ask_2",
+        "text": "3"
+      },
+      "scripted": {
+        "moves": [
+          {
+            "id": "mov_long_division_steps_2",
+            "at": "2026-11-30T15:02:00Z",
+            "protocolVersion": "1.1.0",
+            "kind": "HINT",
+            "speech": {
+              "text": "Yes, three fours. Now take twelve away from fifteen. What is left?"
+            },
+            "display": [],
+            "skillId": "math.long_division",
+            "expects": "number",
+            "attempt": 1
+          }
+        ],
+        "evidence": {
+          "approachId": "point-to-step:2",
+          "responseOrigin": "scripted"
+        }
+      }
+    },
+    {
+      "event": {
+        "id": "evt_long_division_steps_3",
+        "at": "2026-11-30T15:03:00Z",
+        "protocolVersion": "1.1.0",
+        "kind": "ANSWER",
+        "respondsTo": "mov_long_division_steps_ask_3",
+        "text": "3"
+      },
+      "scripted": {
+        "moves": [
+          {
+            "id": "mov_long_division_steps_3",
+            "at": "2026-11-30T15:03:00Z",
+            "protocolVersion": "1.1.0",
+            "kind": "HINT",
+            "speech": {
+              "text": "Right, three left over. Bring down the seven. How many fours fit into thirty-seven?"
+            },
+            "display": [],
+            "skillId": "math.long_division",
+            "expects": "number",
+            "attempt": 1
+          }
+        ],
+        "evidence": {
+          "approachId": "point-to-step:3",
+          "responseOrigin": "scripted"
+        }
+      }
+    },
+    {
+      "event": {
+        "id": "evt_long_division_steps_4",
+        "at": "2026-11-30T15:04:00Z",
+        "protocolVersion": "1.1.0",
+        "kind": "ANSWER",
+        "respondsTo": "mov_long_division_steps_ask_4",
+        "text": "8"
+      },
+      "scripted": {
+        "moves": [
+          {
+            "id": "mov_long_division_steps_4",
+            "at": "2026-11-30T15:04:00Z",
+            "protocolVersion": "1.1.0",
+            "kind": "HINT",
+            "speech": {
+              "text": "Eight fours make thirty-two, so there is room for one more. Now, what is left when you take the fours out of thirty-seven?"
+            },
+            "display": [],
+            "skillId": "math.long_division",
+            "expects": "number",
+            "attempt": 2
+          }
+        ],
+        "evidence": {
+          "approachId": "point-to-step:4",
+          "responseOrigin": "scripted"
+        }
+      }
+    },
+    {
+      "event": {
+        "id": "evt_long_division_steps_5",
+        "at": "2026-11-30T15:05:00Z",
+        "protocolVersion": "1.1.0",
+        "kind": "ANSWER",
+        "respondsTo": "mov_long_division_steps_ask_5",
+        "text": "1"
+      },
+      "scripted": {
+        "moves": [
+          {
+            "id": "mov_long_division_steps_5",
+            "at": "2026-11-30T15:05:00Z",
+            "protocolVersion": "1.1.0",
+            "kind": "HINT",
+            "speech": {
+              "text": "Yes, one left over. You have every piece now. What is 157 divided by 4?"
+            },
+            "display": [],
+            "skillId": "math.long_division",
+            "expects": "number",
+            "attempt": 2
+          }
+        ],
+        "evidence": {
+          "approachId": "whole-answer",
+          "responseOrigin": "scripted"
+        }
+      }
+    },
+    {
+      "event": {
+        "id": "evt_long_division_steps_6",
+        "at": "2026-11-30T15:06:00Z",
+        "protocolVersion": "1.1.0",
+        "kind": "ANSWER",
+        "respondsTo": "mov_long_division_steps_ask_6",
+        "text": "39 r 1"
+      },
+      "scripted": {
+        "moves": [
+          {
+            "id": "mov_long_division_steps_6",
+            "at": "2026-11-30T15:06:00Z",
+            "protocolVersion": "1.1.0",
+            "kind": "PRAISE",
+            "speech": {
+              "text": "Thirty-nine remainder one. You worked it step by step, and you fixed the thirty-seven when it came round."
+            },
+            "display": [],
+            "skillId": "math.long_division",
+            "expects": "none",
+            "because": "the answer was 39 r 1"
+          }
+        ],
+        "evidence": {
+          "approachId": "specific-evidence",
+          "responseOrigin": "scripted"
+        }
+      }
+    }
+  ]
+}

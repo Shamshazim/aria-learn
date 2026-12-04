@@ -23,6 +23,16 @@ export const DECISIVE_REASONS = [
   'skip_too_easy',
   'stuck_move_on',
   'mastered_topic',
+  // P3-05: a check-in is reviewed fixed text, an adaptation is the policy's own response to a
+  // confident inference, and a reply to a check-in was the child's decision.
+  'engagement_check_in',
+  'engagement_adapt',
+  'engagement_reply',
+  'engagement_noted',
+  // P3-06: the child corrected their own memory; the acknowledgement is fixed text.
+  'self_correction',
+  // P3-08-F1: a right step of a written method; the next step is the only thing to do.
+  'procedure_step_right',
 ] as const;
 
 export type DecisiveReason = (typeof DECISIVE_REASONS)[number];

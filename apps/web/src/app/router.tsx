@@ -5,6 +5,7 @@ import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { LoadingState } from '@/components/LoadingState';
 import { RequireChildSession, RequireParent } from '@/features/auth';
 
+const BillingPage = lazy(() => import('@/pages/BillingPage'));
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
 const ParentPage = lazy(() => import('@/pages/ParentPage'));
 const SessionPage = lazy(() => import('@/pages/SessionPage'));
@@ -40,6 +41,14 @@ export const router = createBrowserRouter([
     element: route(
       <RequireParent>
         <ParentPage />
+      </RequireParent>,
+    ),
+  },
+  {
+    path: '/parent/billing',
+    element: route(
+      <RequireParent>
+        <BillingPage />
       </RequireParent>,
     ),
   },

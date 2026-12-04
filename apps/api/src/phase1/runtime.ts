@@ -1,5 +1,5 @@
 import { tutorMoveSchema, type TutorInputEvent, type VisualContent } from '@aria/shared';
-import type { LoadedTurnContext, PlannedTurn } from '@aria/tutor';
+import type { LoadedTurnContext, PlannedTurn, SkillGraph } from '@aria/tutor';
 
 import { createModelGrader } from '@/ai/grader/model-grader';
 import { createIntentClassifier } from '@/ai/intent/model-intent.classifier';
@@ -16,29 +16,33 @@ import { createTurnContentObserver } from '@/observability/content-metrics';
 import { createIntentFallbackObserver } from '@/observability/intent-metrics';
 import { createTurnObserver } from '@/observability/turn-metrics';
 import type { ArithmeticProblem } from '@/quality/arithmetic';
+import { createVoiceConsentRepository } from '@/repositories/voice-consent.repository';
 import type { RouterDeps } from '@/routes';
 import { createWebhookEscalationPort } from '@/safety/crisis/escalation.runtime';
 import { classesFor } from '@/services/arrival/classes.service';
+import { briefIsSafe } from '@/services/brief/safety';
 import {
   createTurnContentService,
   type ApiModelContext,
   type TurnContentService,
 } from '@/services/content/turn-content.service';
 import type { StreamingDeps } from '@/services/content/turn-content.types';
-import { createMemoryRetrievalService } from '@/services/memory/retrieve.service';
 import { createMoveFactory } from '@/services/moves/move-factory';
+import { schedulerGraph } from '@/services/scheduler/scheduler-graph';
 import { buildRecap } from '@/services/session/recap';
 import { createAnswerResync } from '@/services/tutor/answer-target';
 import { createTurnCommitService } from '@/services/tutor/commit.service';
-import { createTutorContextLoader } from '@/services/tutor/context.loader';
 import { createCrisisTurnService } from '@/services/tutor/crisis-turn.service';
 import { createPlannerObserver } from '@/services/tutor/planner-evidence';
 import { createTutorService } from '@/services/tutor/tutor.service';
+import { createVocalCueConsent } from '@/services/tutor/vocal-cue-consent';
 
 import { buildContentServices, type ContentServices } from './content.runtime';
 import { buildPhase1Controllers } from './controllers.runtime';
+import { buildMemoryRuntime, type MemoryRuntime } from './memory.runtime';
 import { buildRepositories } from './repositories.runtime';
 import { buildTalkPorts, type TalkPorts } from './talk.runtime';
+import { buildTutorContext } from './tutor-context.runtime';
 
 import type { Phase1Repositories, Phase1RuntimeDeps } from './runtime.types';
 
@@ -57,15 +61,23 @@ export async function createPhase1Runtime(deps: Phase1RuntimeDeps): Promise<
 > {
   const repositories = buildRepositories(deps);
   const inventory = createInventoryService();
+  // P3-04: built once; a prerequisite cycle stops the server here rather than in a lesson.
+  const graph = schedulerGraph(inventory.listSkills());
   await seedInventory(repositories, inventory);
   const content = buildContentServices(deps, repositories, inventory);
-  const tutor = buildTutor(deps, repositories, inventory, content);
+  const memory = buildMemoryRuntime(deps, repositories, {
+    skillName: (code) => inventory.getSkill(code)?.name ?? null,
+    safe: (text) => briefIsSafe(content.gate, text),
+  });
+  const tutor = buildTutor(deps, repositories, { inventory, graph, memory }, content);
   const crisis = buildCrisis(deps, repositories, content);
   const controllers = buildPhase1Controllers({
     deps,
     repositories,
     tutor,
     crisis,
+    graph,
+    memory,
     gate: content.gate,
     skillName: (code) => inventory.getSkill(code)?.name ?? null,
     classes: (student) => classesFor(inventory, student),
@@ -89,27 +101,11 @@ async function seedInventory(
 function buildTutor(
   deps: Phase1RuntimeDeps,
   repositories: Phase1Repositories,
-  inventory: InventoryService,
+  curriculum: Readonly<{ inventory: InventoryService; graph: SkillGraph; memory: MemoryRuntime }>,
   content: ContentServices,
 ) {
-  const memory = createMemoryRetrievalService({
-    memory: repositories.memory,
-    clock: deps.clock,
-    maxTokens: 300,
-    recordSize: () => {
-      /* persisted with the move evidence */
-    },
-  });
-  const context = createTutorContextLoader({
-    sessions: repositories.sessions,
-    events: repositories.events,
-    skills: repositories.skills,
-    students: repositories.students,
-    retrieve: memory.retrieve,
-    misconceptionIds: (skillCode) => inventory.listMisconceptions(skillCode).map((item) => item.id),
-    lesson: (skillCode) => inventory.getLesson(skillCode),
-    nextTopic: (skillCode) => inventory.nextTopic(skillCode),
-  });
+  const { inventory } = curriculum;
+  const context = buildTutorContext(deps, repositories, curriculum);
   const turnContent = buildTurnContent(deps, repositories, inventory, content);
   const commit = createTurnCommitService({
     pool: deps.pool,
@@ -117,7 +113,9 @@ function buildTutor(
     skills: repositories.skills,
     sessions: repositories.sessions,
     clock: deps.clock,
+    graph: curriculum.graph,
     outbox: repositories.outbox,
+    corrections: curriculum.memory.childCorrections,
   });
   return createTutorService({
     ports: {
@@ -134,7 +132,9 @@ function buildTutor(
     },
     latestMoveId: (sessionId) => latestMoveId(repositories, sessionId),
     resyncAnswer: createAnswerResync(repositories.events, deps.logger),
+    ...(deps.tracer === undefined ? {} : { tracer: deps.tracer }),
     logger: deps.logger,
+    vocalCuesAllowed: createVocalCueConsent(createVoiceConsentRepository(deps.pool)),
     intent: createIntentClassifier({
       ai: deps.ai,
       onFallback: createIntentFallbackObserver({ metrics: deps.metrics }),

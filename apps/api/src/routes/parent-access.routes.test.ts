@@ -12,6 +12,7 @@ import { createLogger } from '@/lib/logger';
 import {
   buildIdentity,
   NOW,
+  PARENT_ID,
   PARENT_TOKEN,
   SAM_ID,
   type IdentityFixture,
@@ -55,7 +56,11 @@ const authed = (app: Express) => ({
     request(app).delete(path).set('authorization', `Bearer ${PARENT_TOKEN}`),
 });
 
-const CONSENT = { method: 'credit_card', sourceReference: 'card-1', disclosureVersion: 'v1' };
+const CONSENT = {
+  method: 'credit_card',
+  sourceReference: 'card-1',
+  disclosureVersion: 'v1',
+} as const;
 
 /** The shapes these routes promise, parsed rather than reached into (see `parseEnvelope`). */
 const issuedDeviceSchema = z.object({ id: z.uuid(), label: z.string(), secret: z.string() });
@@ -67,8 +72,9 @@ const consentSchema = z.object({
 const childSchema = z.object({ id: z.uuid() });
 const endedSchema = z.object({ ended: z.number() });
 
-async function consented(app: Express): Promise<void> {
-  await authed(app).post('/api/v1/parent/consent').send(CONSENT);
+/** Recorded the way the server records it after a card check clears (no route grants it). */
+async function consented(fixture: IdentityFixture): Promise<void> {
+  await fixture.consent.grant({ parentId: PARENT_ID, ...CONSENT });
 }
 
 /** A device trusted for Sam, and the secret it holds. Returned once, here and never again. */
@@ -93,8 +99,9 @@ describe('verifiable parental consent', () => {
   });
 
   it('lets the same request through once consent is recorded', async () => {
-    const app = buildApp(buildIdentity());
-    await consented(app);
+    const fixture = buildIdentity();
+    const app = buildApp(fixture);
+    await consented(fixture);
 
     const response = await authed(app)
       .post('/api/v1/parent/children')
@@ -104,8 +111,9 @@ describe('verifiable parental consent', () => {
   });
 
   it('keeps withdrawn consent in the history, because that is the audit answer', async () => {
-    const app = buildApp(buildIdentity());
-    await consented(app);
+    const fixture = buildIdentity();
+    const app = buildApp(fixture);
+    await consented(fixture);
 
     const response = await authed(app).get('/api/v1/parent/consent');
 
@@ -115,12 +123,16 @@ describe('verifiable parental consent', () => {
     ]);
   });
 
-  it('refuses a method that is not one the FTC approves', async () => {
-    const response = await authed(buildApp(buildIdentity()))
-      .post('/api/v1/parent/consent')
-      .send({ ...CONSENT, method: 'pinky_promise' });
+  it('cannot be granted by the parent’s own request, only by a verified check', async () => {
+    const app = buildApp(buildIdentity());
 
-    expect(response.status).toBe(400);
+    const response = await authed(app).post('/api/v1/parent/consent').send(CONSENT);
+
+    expect(response.status).toBe(404);
+    const child = await authed(app)
+      .post('/api/v1/parent/children')
+      .send({ displayName: 'Ada', grade: 'K' });
+    expect(child.status).toBe(403);
   });
 });
 
@@ -178,8 +190,9 @@ describe('a device a parent trusts', () => {
    * a tablet that can reach the one child it was given, not everybody's account.
    */
   it('shows the picker only the children the grant names', async () => {
-    const app = buildApp(buildIdentity());
-    await consented(app);
+    const fixture = buildIdentity();
+    const app = buildApp(fixture);
+    await consented(fixture);
     const sibling = await authed(app)
       .post('/api/v1/parent/children')
       .send({ displayName: 'Ada', grade: 'K' });
@@ -249,8 +262,9 @@ describe('a device a parent trusts', () => {
 
 describe('erasure', () => {
   it('deletes a child and answers with no content', async () => {
-    const app = buildApp(buildIdentity());
-    await consented(app);
+    const fixture = buildIdentity();
+    const app = buildApp(fixture);
+    await consented(fixture);
 
     const response = await authed(app).delete(`/api/v1/parent/children/${SAM_ID}`);
 

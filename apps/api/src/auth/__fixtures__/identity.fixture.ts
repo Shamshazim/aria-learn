@@ -18,10 +18,15 @@ export function fakeChildSessions(): ChildSessionRepository & Readonly<{ rows: M
     insert: (input) => Promise.resolve(insert(rows, input)),
 
     findLiveByTokenHash: (tokenHash, now) => {
-      const row = [...rows.values()].find(
-        (each) => each.tokenHash === tokenHash && live(each, now),
-      );
+      const row = liveRow(rows, tokenHash, now);
       return Promise.resolve(row === undefined ? null : record(row));
+    },
+
+    findLiveWithDevice: (tokenHash, now) => {
+      const row = liveRow(rows, tokenHash, now);
+      return Promise.resolve(
+        row === undefined ? null : { session: record(row), deviceNonceHash: row.deviceNonceHash },
+      );
     },
 
     touch: (id, at) => {
@@ -85,6 +90,7 @@ function insert(
     revokedAt: null,
     deviceLabel: input.deviceLabel,
     deviceGrantId: input.deviceGrantId ?? null,
+    deviceNonceHash: input.deviceNonceHash ?? null,
   };
   if ([...rows.values()].some((each) => each.tokenHash === row.tokenHash)) {
     throw new Error('child_session_token_hash_key');
@@ -99,10 +105,21 @@ type Row = ChildSessionRecord & {
   revokedAt: Date | null;
   /** Stored but not part of the record, exactly as the column is (P0-28). */
   deviceGrantId: string | null;
+  /** X-05: likewise beside the record, never in it. */
+  deviceNonceHash: string | null;
 };
 
+function liveRow(rows: Map<string, Row>, tokenHash: string, now: Date): Row | undefined {
+  return [...rows.values()].find((each) => each.tokenHash === tokenHash && live(each, now));
+}
+
 function record(row: Row): ChildSessionRecord {
-  const { tokenHash: _tokenHash, deviceGrantId: _deviceGrantId, ...rest } = row;
+  const {
+    tokenHash: _tokenHash,
+    deviceGrantId: _deviceGrantId,
+    deviceNonceHash: _deviceNonceHash,
+    ...rest
+  } = row;
   return { ...rest };
 }
 

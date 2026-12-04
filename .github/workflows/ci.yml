@@ -63,11 +63,42 @@ jobs:
       - name: Typecheck, lint and test
         run: npm run check
 
-      - name: Install browser for visual baseline
-        run: npx playwright install --with-deps chromium
+  # ── Browser suite ──────────────────────────────────────────
+  # X-03-F1: the whole Playwright suite, visual baseline included, in the image the `linux`
+  # snapshots are recorded in, so the pictures compare like with like. Its own job, so a red
+  # formatting step can no longer stop it running — that is how the baseline went stale for
+  # three months without anyone seeing it fail.
+  e2e:
+    name: browser suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      # Must match the locked @playwright/test version; bump the two together.
+      image: mcr.microsoft.com/playwright:v1.62.1-noble
+      options: --ipc=host
 
-      - name: Verify visual and accessibility baseline
-        run: npm run e2e:baseline -w @aria/web
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node from .nvmrc
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Browser suite (devices, accessibility, visual baseline)
+        run: npm run e2e -w @aria/web
+
+      - name: Keep the failure pictures
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: .cache/playwright
+          retention-days: 7
 
   # ── Images ─────────────────────────────────────────────────
   # Built on every pull request that could change one, and on main. Building is the check:

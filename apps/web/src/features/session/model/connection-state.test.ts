@@ -18,4 +18,11 @@ describe('connection state', () => {
 
     expect(reduceConnection(offline, { kind: 'PROVIDER_FAILED' })).toBe(offline);
   });
+
+  it('shows "not now" for a family that cannot start a session, until it is restored (X-02)', () => {
+    const notNow = reduceConnection(ONLINE, { kind: 'NOT_NOW' });
+
+    expect(notNow.status).toBe('not_now');
+    expect(reduceConnection(notNow, { kind: 'CONNECTION_RESTORED' })).toBe(ONLINE);
+  });
 });

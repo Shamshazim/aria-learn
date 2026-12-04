@@ -1,15 +1,13 @@
 import { Router } from 'express';
 
+import type { MemoryCorrectionControllers } from '@/controllers/parent/memory-correction.controller';
 import type { ParentAccessControllers } from '@/controllers/parent-access.controller';
 import type { ParentControllers } from '@/controllers/parent.controller';
 import { asyncHandler } from '@/middleware/async-handler';
 import { validate } from '@/middleware/validate';
 import { noBodySchema } from '@/schemas/common.schema';
-import {
-  createDeviceSchema,
-  deviceParamsSchema,
-  grantConsentSchema,
-} from '@/schemas/parent-access.schema';
+import { memoryCorrectionRequestSchema } from '@/schemas/parent/memory-correction.schema';
+import { createDeviceSchema, deviceParamsSchema } from '@/schemas/parent-access.schema';
 import {
   childParamsSchema,
   createChildRequestSchema,
@@ -36,6 +34,13 @@ export function createParentRouter(
     controller: ParentControllers;
     /** P0-28: consent, devices, erasure and sign-out. Absent where they are not configured. */
     access?: ParentAccessControllers;
+    /** P3-06: correcting what Aria remembers about a child. */
+    memory?: MemoryCorrectionControllers;
+    /**
+     * X-02: run before a child row is written — the cloud disclosure, then the plan's child
+     * limit. Absent where neither is wired.
+     */
+    beforeAddChild?: readonly RequestHandler[];
   }>,
 ): Router {
   const router = Router();
@@ -51,6 +56,7 @@ export function createParentRouter(
   router.get('/parent/children', asyncHandler(deps.controller.listChildren));
   router.post(
     '/parent/children',
+    ...(deps.beforeAddChild ?? []),
     validate(createChildRequestSchema, 'body'),
     asyncHandler(deps.controller.addChild),
   );
@@ -73,8 +79,19 @@ export function createParentRouter(
     validate(parentVoiceConsentSchema, 'body'),
     asyncHandler(deps.controller.grantVoiceConsent),
   );
+  if (deps.memory !== undefined) mountMemory(router, deps.memory);
   if (deps.access !== undefined) mountAccess(router, deps.access);
   return router;
+}
+
+/** P3-06: correcting what Aria remembers about a child. */
+function mountMemory(router: Router, memory: MemoryCorrectionControllers): void {
+  router.post(
+    '/parent/children/:id/learner-memory/correct',
+    validate(childParamsSchema, 'params'),
+    validate(memoryCorrectionRequestSchema, 'body'),
+    asyncHandler(memory.correct),
+  );
 }
 
 /**
@@ -83,12 +100,9 @@ export function createParentRouter(
  */
 function mountAccess(router: Router, controller: ParentAccessControllers): void {
   // Consent first, because creating a child is refused without it.
+  // Read only. Consent is written by the server when a card check clears, never by a request
+  // that merely says it happened: a self-asserted consent is not verifiable consent.
   router.get('/parent/consent', asyncHandler(controller.listConsent));
-  router.post(
-    '/parent/consent',
-    validate(grantConsentSchema, 'body'),
-    asyncHandler(controller.grantConsent),
-  );
 
   router.get('/parent/devices', asyncHandler(controller.listDevices));
   router.post(

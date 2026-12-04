@@ -1,6 +1,17 @@
 import type { Band } from '@aria/shared';
 
+import {
+  algebraPrompt,
+  decimalPrompt,
+  integerPrompt,
+  isDecimal,
+  isInteger,
+  isRatio,
+  measurePrompt,
+  ratioPrompt,
+} from '@/content/generation/arithmetic/phrasing-upper';
 import type { ArithmeticProblem } from '@/quality/arithmetic';
+import { isAlgebraProblem, isMeasureProblem } from '@/quality/arithmetic/kinds';
 
 /** Number words up to ten; below that a digit on the page is harder than the word out loud. */
 const WORDS: readonly string[] = [
@@ -25,17 +36,115 @@ const WORDS: readonly string[] = [
  * story for the older bands, and `word-problem.ts` is what proves the story kept the numbers.
  */
 export function phraseItem(problem: ArithmeticProblem, band: Band): string {
+  if (problem.kind === 'sequence') return sequencePrompt(problem.values, band);
+  if (isOperation(problem)) return operationPrompt(problem, band);
+  if (isFraction(problem)) return fractionPrompt(problem, band);
+  if (isDecimal(problem)) return decimalPrompt(problem, band);
+  if (isInteger(problem)) return integerPrompt(problem, band);
+  if (isRatio(problem)) return ratioPrompt(problem, band);
+  if (isAlgebraProblem(problem)) return algebraPrompt(problem, band);
+  if (isMeasureProblem(problem)) return measurePrompt(problem);
+  // Only the number-sense kinds are left; a new kind that is none of these fails to compile.
+  return numberSensePrompt(problem, band);
+}
+
+type OperationProblem = Extract<
+  ArithmeticProblem,
+  { kind: 'addition' | 'subtraction' | 'multiplication' | 'division' }
+>;
+type FractionProblem = Extract<
+  ArithmeticProblem,
+  { kind: 'fraction-equality' | 'fraction-comparison' | 'fraction-missing' | 'fraction-operation' }
+>;
+
+const OPERATION_KINDS: ReadonlySet<string> = new Set([
+  'addition',
+  'subtraction',
+  'multiplication',
+  'division',
+]);
+
+function isOperation(problem: ArithmeticProblem): problem is OperationProblem {
+  return OPERATION_KINDS.has(problem.kind);
+}
+
+function isFraction(problem: ArithmeticProblem): problem is FractionProblem {
+  return problem.kind.startsWith('fraction-');
+}
+
+/** P3-07: place value, comparing and rounding whole numbers. */
+function numberSensePrompt(
+  problem: Extract<ArithmeticProblem, { kind: 'place-value' | 'whole-comparison' | 'rounding' }>,
+  band: Band,
+): string {
   switch (problem.kind) {
-    case 'sequence':
-      return sequencePrompt(problem.values, band);
+    case 'place-value':
+      return band === 'early'
+        ? `Look at ${problem.number}. Which digit is in the ${problem.place} place?`
+        : `In ${problem.number}, which digit is in the ${problem.place} place?`;
+    case 'whole-comparison':
+      return band === 'early'
+        ? `Is ${problem.left} more than, less than, or the same as ${problem.right}?`
+        : `Compare ${problem.left} and ${problem.right}. Use <, > or =.`;
+    case 'rounding':
+      return `Round ${problem.number} to the nearest ten.`;
+  }
+}
+
+/** Fractions: equal, compared, equivalent, and the operations in words below the senior band. */
+function fractionPrompt(
+  problem: Extract<
+    ArithmeticProblem,
+    {
+      kind: 'fraction-equality' | 'fraction-comparison' | 'fraction-missing' | 'fraction-operation';
+    }
+  >,
+  band: Band,
+): string {
+  if (problem.kind === 'fraction-equality')
+    return `Are ${problem.left} and ${problem.right} equal?`;
+  if (problem.kind === 'fraction-comparison') {
+    return band === 'early'
+      ? `Which is more, ${problem.left} or ${problem.right}?`
+      : `Compare ${problem.left} and ${problem.right}.`;
+  }
+  if (problem.kind === 'fraction-missing') {
+    return band === 'senior'
+      ? `${problem.left} = ?/${problem.denominator}`
+      : `${problem.left} = ?/${problem.denominator}. What is the missing number?`;
+  }
+  const { left, right } = problem;
+  if (band === 'senior') return `${left} ${FRACTION_SIGNS[problem.operation]} ${right} = ?`;
+  return `What is ${left} ${FRACTION_WORDS[problem.operation]} ${right}?`;
+}
+
+const FRACTION_SIGNS = { add: '+', subtract: '-', multiply: '×', divide: '÷' } as const;
+const FRACTION_WORDS = {
+  add: 'add',
+  subtract: 'take away',
+  multiply: 'times',
+  divide: 'divided by',
+} as const;
+
+/** The four operations, each in the words its band is taught. */
+function operationPrompt(
+  problem: Extract<
+    ArithmeticProblem,
+    { kind: 'addition' | 'subtraction' | 'multiplication' | 'division' }
+  >,
+  band: Band,
+): string {
+  switch (problem.kind) {
     case 'addition':
       return additionPrompt(problem.left, problem.right, band);
-    case 'fraction-equality':
-      return `Are ${problem.left} and ${problem.right} equal?`;
-    case 'fraction-comparison':
-      return band === 'early'
-        ? `Which is more, ${problem.left} or ${problem.right}?`
-        : `Compare ${problem.left} and ${problem.right}.`;
+    case 'subtraction':
+      return subtractionPrompt(problem.left, problem.right, band);
+    case 'multiplication':
+      return band === 'senior'
+        ? `${problem.left} × ${problem.right} = ?`
+        : `What is ${problem.left} times ${problem.right}?`;
+    case 'division':
+      return divisionPrompt(problem.skillCode, problem.left, problem.right, band);
   }
 }
 
@@ -53,6 +162,23 @@ function additionPrompt(left: string, right: string, band: Band): string {
   return first === null || second === null
     ? `What is ${left} add ${right}?`
     : `What is ${first} add ${second}?`;
+}
+
+/** P3-07: "take away" is the words the early bands are taught; older children read the sign. */
+function subtractionPrompt(left: string, right: string, band: Band): string {
+  if (band === 'senior') return `${left} - ${right} = ?`;
+  const first = band === 'early' ? word(left) : null;
+  const second = band === 'early' ? word(right) : null;
+  return first === null || second === null
+    ? `What is ${left} take away ${right}?`
+    : `What is ${first} take away ${second}?`;
+}
+
+/** P3-07: long division says how to write what is left over (the word "remainder" reads above middle). */
+function divisionPrompt(skillCode: string, left: string, right: string, band: Band): string {
+  const asked =
+    band === 'senior' ? `${left} ÷ ${right} = ?` : `What is ${left} divided by ${right}?`;
+  return skillCode === 'DIV.LONG' ? `${asked} Write what is left over after an r.` : asked;
 }
 
 /** `null` above ten: spelling out forty-eight makes the sentence harder, not easier. */

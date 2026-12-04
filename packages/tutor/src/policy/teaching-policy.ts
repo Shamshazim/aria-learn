@@ -1,10 +1,23 @@
 import type { TutorInputEvent } from '@aria/shared';
 
+import { utteranceStatement } from '../engagement/event-signals';
+import { selfCorrection } from '../intent/self-correction';
+import {
+  forbiddenAfterStuck,
+  neverStuckTwice,
+  STUCK_TWICE_EVENT,
+  STUCK_TWICE_REASON,
+} from '../scheduler/invariant';
+
 import { allowedSet } from './allowed-set';
 import { answerOutcome } from './answer-policy';
+import { checkInReplyOutcome } from './check-in-reply';
 import { isDecisive } from './decisive';
+import { statementOutcome, withEngagement } from './engagement-policy';
 import { intentOutcome } from './intent-policy';
-import { outcome, plan, type PolicyOutcome } from './outcome';
+import { nextApproach, outcome, plan, type PolicyOutcome } from './outcome';
+import { stepsRemaining } from './procedure-policy';
+import { selfCorrectionOutcome } from './self-correction-policy';
 import { silenceRung } from './silence-ladder';
 import { skipOutcome, stuckOutcome } from './stuck-policy';
 
@@ -12,6 +25,12 @@ import type { Intent } from '../intent/intent.types';
 import type { LoadedTurnContext, MovePlan, PolicyDecision } from '../types';
 
 type ChildUtterance = Extract<TutorInputEvent, { kind: 'ANSWER' | 'SPEECH_FINAL' }>;
+
+/**
+ * P3-06: what may carry a self-correction. A stop, personal information or an unclear
+ * utterance is handled as itself first — "I don't want maths anymore, stop" is a stop.
+ */
+const CORRECTABLE: ReadonlySet<Intent> = new Set(['ANSWER', 'CHAT', 'QUESTION']);
 
 export type AnswerGrader = (
   event: ChildUtterance,
@@ -27,35 +46,102 @@ export function createTeachingPolicy<TModelContext>(input: {
   sessionLimitMs(band: LoadedTurnContext<TModelContext>['session']['band']): number;
   now(): Date;
 }): (context: LoadedTurnContext<TModelContext>, event: TutorInputEvent) => PolicyDecision {
-  return (context, event) => toDecision(context, event, decide(input, context, event));
+  return (context, event) => toDecision(context, event, engaged(input, context, event));
+}
+
+/**
+ * P3-05: the turn's own decision, then the child's reply to an open check-in, then the
+ * engagement state's say. Anything terminal — the time limit, a stop — stands as it is.
+ */
+function engaged<TModelContext>(
+  input: Parameters<typeof createTeachingPolicy<TModelContext>>[0],
+  context: LoadedTurnContext<TModelContext>,
+  event: TutorInputEvent,
+): PolicyOutcome {
+  const base = decide(input, context, event);
+  if (base.terminal) return base;
+  return checkInReplyOutcome(context, event) ?? withEngagement(context, event, base, input.now());
 }
 
 /**
  * The allowed set is derived here, once, from what the branch decided and what the session
  * state permits (P2H-06). `decisive` is the planner's off switch: when the reason for the plan
  * is safety, a limit, a ladder rung or a repeated misconception, there is nothing to weigh.
+ *
+ * The stuck-twice invariant (P3-04) runs last, over every branch, and takes its forbidden
+ * moves out of the planner's set as well as out of the plan: a rule only the default plan obeys
+ * is a rule the planner can break.
  */
 function toDecision<TModelContext>(
   context: LoadedTurnContext<TModelContext>,
   event: TutorInputEvent,
-  result: PolicyOutcome,
+  decided: PolicyOutcome,
 ): PolicyDecision {
+  const forbidden = decided.terminal ? [] : forbiddenAfterStuck(stuckInput(context, decided));
+  const result = decided.terminal ? decided : enforceStuckTwice(context, decided);
   const decisive = result.terminal || isDecisive(result.reasons);
+  const allowed = allowedSet({
+    event,
+    session: context.session,
+    defaultPlan: result.plan,
+    graded: result.graded,
+    decisive,
+    base: result.base,
+  }).filter((kind) => kind === result.plan.kind || !forbidden.includes(kind));
   return {
-    allowedMoves: allowedSet({
-      event,
-      session: context.session,
-      defaultPlan: result.plan,
-      graded: result.graded,
-      decisive,
-      base: result.base,
-    }),
+    allowedMoves: allowed,
     defaultPlan: result.plan,
     graded: result.graded,
     terminal: result.terminal,
     decisive,
     reasons: result.reasons,
   };
+}
+
+function stuckInput<TModelContext>(
+  context: LoadedTurnContext<TModelContext>,
+  decided: PolicyOutcome,
+): Parameters<typeof forbiddenAfterStuck>[0] {
+  const before = context.session.wrongOnSkill ?? context.session.consecutiveWrong;
+  const correct = decided.graded?.correct;
+  // P3-08-F1: a right step neither clears the run of wrong answers nor adds to it.
+  const step = decided.graded?.step !== undefined && correct === true;
+  return {
+    wrongOnSkill: step ? before : correct === true ? 0 : before + (correct === false ? 1 : 0),
+    stuckOnItem: context.session.consecutiveStuck,
+    newProcedureStep:
+      (decided.plan.approach === 'point-to-step' && stepsRemaining(context.session)) ||
+      decided.plan.approach === 'whole-answer',
+  };
+}
+
+/**
+ * Rewrites a plan the invariant forbids: back a step when there is a weak prerequisite, and
+ * otherwise the idea explained another way. Either is a change; asking again is not.
+ */
+function enforceStuckTwice<TModelContext>(
+  context: LoadedTurnContext<TModelContext>,
+  decided: PolicyOutcome,
+): PolicyOutcome {
+  const forced = neverStuckTwice({ ...stuckInput(context, decided), kind: decided.plan.kind });
+  if (forced === null) return decided;
+  const prerequisite = context.session.unmetPrerequisite;
+  const rewritten =
+    prerequisite === null
+      ? plan(forced.kind, nextApproach(context), forced.reason, context)
+      : { ...plan('SWITCH', 'prerequisite-step', forced.reason, context), skillCode: prerequisite };
+  return outcome(
+    {
+      ...rewritten,
+      evidence: {
+        ...decided.plan.evidence,
+        invariant: STUCK_TWICE_EVENT,
+        rewrote: decided.plan.kind,
+      },
+    },
+    [...decided.reasons, STUCK_TWICE_REASON],
+    { graded: decided.graded },
+  );
 }
 
 function decide<TModelContext>(
@@ -101,8 +187,12 @@ function utteranceOutcome<TModelContext>(
       ['low_confidence_speech'],
     );
   }
-  const detour = intentOutcome(input.classifyIntent?.(event) ?? 'ANSWER', context);
+  const intent = input.classifyIntent?.(event) ?? 'ANSWER';
+  const correction = CORRECTABLE.has(intent) ? selfCorrection(event.text ?? '') : null;
+  if (correction !== null) return selfCorrectionOutcome(context, correction);
+  const detour = intentOutcome(intent, context);
   if (detour !== null) return detour;
+  if (utteranceStatement(event) !== null) return statementOutcome(context);
   const graded = input.gradeAnswer(event, context.session.skillCode);
   if (graded === null) {
     return outcome(

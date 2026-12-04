@@ -16,7 +16,9 @@ async function collect(input: AsyncIterable<string>): Promise<string[]> {
 
 describe('the sentence tap on what Aria says', () => {
   it('reports each sentence once it has ended, across chunk boundaries', async () => {
-    const heard = await collect(chunks('Nice work, ', 'Sam! You lined', ' the tens up. Now', ' try 374.'));
+    const heard = await collect(
+      chunks('Nice work, ', 'Sam! You lined', ' the tens up. Now', ' try 374.'),
+    );
     expect(heard).toEqual(['Nice work, Sam!', 'You lined the tens up.', 'Now try 374.']);
   });
 

@@ -17,7 +17,13 @@ export { createChildCredentialService, MAX_ATTEMPTS } from './pin.service';
 export type { ChildCredentialService, ChildLoginAttempt } from './pin.service';
 export { argon2Hasher } from './secret-hasher';
 export type { SecretHasher } from './secret-hasher';
-export { clearChildCookie, readChildCookie, setChildCookie } from './child-session.cookie';
+export {
+  clearChildCookie,
+  DEVICE_NONCE_HEADER,
+  readChildCookie,
+  readDeviceNonce,
+  setChildCookie,
+} from './child-session.cookie';
 
 /* P0-28: a parent's session as a revocable row, and a device trusted without one. */
 export { createParentSessionService } from './parent-session.service';

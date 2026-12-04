@@ -40,7 +40,12 @@ const RULES: readonly Readonly<{ test: RegExp; face: SubjectFace }>[] = [
   },
   {
     test: /writ|composition|spelling|grammar/u,
-    face: { emoji: '✏️', tint: '#fbe9f2', edge: '#d9509a', note: 'Put your own words on the page.' },
+    face: {
+      emoji: '✏️',
+      tint: '#fbe9f2',
+      edge: '#d9509a',
+      note: 'Put your own words on the page.',
+    },
   },
   {
     test: /read|phonic|literacy|english|language arts/u,
@@ -52,7 +57,12 @@ const RULES: readonly Readonly<{ test: RegExp; face: SubjectFace }>[] = [
   },
   {
     test: /histor|social|geograph/u,
-    face: { emoji: '🌍', tint: '#faf0dc', edge: '#c79218', note: 'People, places and what happened.' },
+    face: {
+      emoji: '🌍',
+      tint: '#faf0dc',
+      edge: '#c79218',
+      note: 'People, places and what happened.',
+    },
   },
   {
     test: /art|music|draw/u,

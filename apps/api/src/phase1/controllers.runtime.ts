@@ -1,10 +1,16 @@
 import {
   PROTOCOL_VERSION,
+  engagementResponseSchema,
   sessionIdSchema,
   turnResponseSchema,
+  type EngagementRequest,
+  type EngagementResponse,
   type TurnRequest,
   type TurnResponse,
+  type TutorInputEvent,
+  type TutorMove,
 } from '@aria/shared';
+import type { SkillGraph } from '@aria/tutor';
 
 import { createArrivalController } from '@/controllers/arrival.controller';
 import { createSessionControllers } from '@/controllers/session.controller';
@@ -17,8 +23,6 @@ import type { RouterDeps } from '@/routes';
 import { createArrivalService } from '@/services/arrival/arrival.service';
 import type { ClassOption } from '@/services/arrival/classes.service';
 import { createArrivalContextLoader } from '@/services/arrival/context.loader';
-import { createConsolidationService } from '@/services/memory/consolidate.service';
-import { createModelFactProposer } from '@/services/memory/propose/from-model';
 import { createMoveFactory } from '@/services/moves/move-factory';
 import { createEndService } from '@/services/session/end.service';
 import { createResumeService } from '@/services/session/resume.service';
@@ -31,6 +35,7 @@ import type { Student } from '@/types/student';
 
 import { createIdentityRuntime, type IdentityRuntime } from './identity.runtime';
 
+import type { MemoryRuntime } from './memory.runtime';
 import type { Phase1Repositories, Phase1RuntimeDeps } from './runtime.types';
 
 type ControllerRuntime = Readonly<{
@@ -38,6 +43,10 @@ type ControllerRuntime = Readonly<{
   repositories: Phase1Repositories;
   tutor: ReturnType<typeof createTutorService>;
   crisis: ReturnType<typeof createCrisisTurnService>;
+  /** P3-04: the skill graph the session plan and the arrival recommendation rank from. */
+  graph: SkillGraph;
+  /** P3-03, P3-06: the learner brief and the memory corrections. */
+  memory: MemoryRuntime;
   gate: QualityGate;
   /** P2H-11: the display name of a skill, for the summary written when a session ends. */
   skillName(skillCode: string): string | null;
@@ -60,12 +69,18 @@ export function buildPhase1Controllers(runtime: ControllerRuntime): Readonly<{
     deps: runtime.deps,
     repositories: runtime.repositories,
     end: lifecycle.end,
+    memory: runtime.memory,
   });
   const arrival = buildArrival(runtime, runtime.gate);
   const serialize = createSessionTurnQueue();
   const turn = (studentId: string, request: TurnRequest, signal?: AbortSignal) =>
     serialize(request.sessionId ?? request.event.sessionId ?? 'missing', () =>
       turnResponse({ ...runtime, end: lifecycle.end }, studentId, request, signal),
+    );
+  // Through the same queue as turns: a check-in must not race the answer it interrupts.
+  const engagement = (studentId: string, request: EngagementRequest) =>
+    serialize(request.sessionId, () =>
+      engagementResponse({ ...runtime, end: lifecycle.end }, studentId, request),
     );
   return {
     student: {
@@ -75,6 +90,7 @@ export function buildPhase1Controllers(runtime: ControllerRuntime): Readonly<{
         sessions: lifecycle.sessions,
         end: lifecycle.end,
         turn,
+        engagement,
         logger: runtime.deps.logger,
         ...(runtime.deps.segments === undefined ? {} : { segments: runtime.deps.segments }),
       }),
@@ -124,24 +140,13 @@ function createSessionTurnQueue() {
 
 function buildLifecycle(runtime: ControllerRuntime) {
   const { deps, repositories } = runtime;
-  const consolidation = createConsolidationService({
-    events: repositories.events,
-    memory: repositories.memory,
-    pool: deps.pool,
-    clock: deps.clock,
-    repetitionsForDurableFact: deps.config.memoryRepetitionsForDurableFact,
-    countPriorSignal: (studentId, kind) => repositories.memory.countObservations(studentId, kind),
-    modelProposer: createModelFactProposer(deps.ai),
-    loadIdentifiers: async (studentId) => {
-      const student = await repositories.students.requireById(studentId);
-      return { fullName: student.displayName };
-    },
-  });
+  const consolidation = runtime.memory.consolidation;
   const resume = createResumeService(repositories.events);
   const sessions = createSessionService({
     students: repositories.students,
     sessions: repositories.sessions,
     skills: repositories.skills,
+    graph: runtime.graph,
     arrivals: repositories.arrivals,
     clock: deps.clock,
     ids: deps.ids,
@@ -179,6 +184,7 @@ function buildArrival(
     sessions: repositories.sessions,
     events: repositories.events,
     skills: repositories.skills,
+    graph: runtime.graph,
     memory: repositories.memory,
     clock: deps.clock,
   });
@@ -210,25 +216,11 @@ async function turnResponse(
   ) {
     throw new ValidationError('turn session ids must match');
   }
-  const session = await runtime.repositories.sessions.findById(sessionId);
-  if (session?.studentId !== studentId)
-    throw new ForbiddenError('student session ownership mismatch');
-  if (session.endedAt !== null) throw new ValidationError('session has already ended');
-  const event = { ...request.event, sessionId };
-  const moves = await turnMoves(runtime, studentId, event, signal);
-  const terminal = moves.find((move) => move.kind === 'END' || move.kind === 'BREAK');
-  if (terminal !== undefined) {
-    await runtime.end({
-      sessionId,
-      studentId,
-      reason:
-        request.event.kind === 'LEAVE'
-          ? 'child_left'
-          : terminal.kind === 'BREAK'
-            ? 'break'
-            : 'complete',
-    });
-  }
+  const moves = await sessionEventMoves(
+    runtime,
+    { studentId, sessionId, event: request.event },
+    signal,
+  );
   return turnResponseSchema.parse({
     protocolVersion: PROTOCOL_VERSION,
     sessionId: sessionIdSchema.parse(sessionId),
@@ -236,4 +228,55 @@ async function turnResponse(
     at: runtime.deps.clock.now().toISOString(),
     moves,
   });
+}
+
+/**
+ * P3-05: an engagement signal goes the same way as a turn — ownership, the session still
+ * open, a break or an end acted on — but its answer may carry no moves at all.
+ */
+async function engagementResponse(
+  runtime: TurnRuntime,
+  studentId: string,
+  request: EngagementRequest,
+): Promise<EngagementResponse> {
+  if (request.event.sessionId !== undefined && request.event.sessionId !== request.sessionId) {
+    throw new ValidationError('engagement session ids must match');
+  }
+  const moves = await sessionEventMoves(runtime, {
+    studentId,
+    sessionId: request.sessionId,
+    event: request.event,
+  });
+  return engagementResponseSchema.parse({
+    protocolVersion: PROTOCOL_VERSION,
+    sessionId: request.sessionId,
+    inResponseTo: request.event.id,
+    at: runtime.deps.clock.now().toISOString(),
+    moves,
+  });
+}
+
+/** One event through the tutor for a session this child owns and has not finished. */
+async function sessionEventMoves(
+  runtime: TurnRuntime,
+  target: Readonly<{ studentId: string; sessionId: string; event: TutorInputEvent }>,
+  signal?: AbortSignal,
+): Promise<readonly TutorMove[]> {
+  const { studentId, sessionId, event: incoming } = target;
+  const session = await runtime.repositories.sessions.findById(sessionId);
+  if (session?.studentId !== studentId)
+    throw new ForbiddenError('student session ownership mismatch');
+  if (session.endedAt !== null) throw new ValidationError('session has already ended');
+  const event = { ...incoming, sessionId: sessionIdSchema.parse(sessionId) };
+  const moves = await turnMoves(runtime, studentId, event, signal);
+  const terminal = moves.find((move) => move.kind === 'END' || move.kind === 'BREAK');
+  if (terminal !== undefined) {
+    await runtime.end({
+      sessionId,
+      studentId,
+      reason:
+        incoming.kind === 'LEAVE' ? 'child_left' : terminal.kind === 'BREAK' ? 'break' : 'complete',
+    });
+  }
+  return moves;
 }

@@ -9,6 +9,88 @@
 | **Parallel-safe with** | P3-*, P4-* |
 | **Size** | M |
 
+## Status
+
+**Part 1 (backend) done, 2026-12-01,** on `feat/X-02-billing-backend`, pending review. It is
+stacked on X-05's device nonce (#53). Part 2 is the web: `DisclosureStep`, `PlanStep` and
+`BillingPage`.
+
+- **Decided first:** `dev-docs/decisions/pricing.md`.
+  - $12.99 a month or $99 a year, per family.
+  - A 14-day trial with no card.
+  - 3 children per family.
+  - Stripe as the provider.
+  - A 7-day grace period after a failed payment.
+  - One paying parent per family.
+- **Migration `034`** (027 was taken): `subscription`, one row per parent, and
+  `subscription_event` with a unique `provider_event_id`. Both cascade from `parent`, and
+  nothing cascades the other way. The event payload is the *normalised* event, never Stripe's
+  raw body, which carries the parent's email and address.
+- **`billing/`:**
+  - Provider-neutral types, and the `PaymentProvider` port.
+  - `adapters/stripe.adapter.ts` uses Stripe's HTTPS API with `fetch`; no SDK.
+  - `stripe-events.ts` holds the documented HMAC-SHA256 signature check (five-minute tolerance,
+    several `v1` signatures accepted) and a field-by-field event reader. It knows both Stripe
+    API shapes for period ends and invoice subscriptions.
+  - A pure `subscription-machine`, a pure `entitlement`, and `subscription.service`, which
+    creates the trial at first use and applies each webhook as verify → store → lock → apply
+    in one transaction.
+- **Entitlement** is checked on `POST /student/arrival` and `POST /student/session` only, so
+  "trial ends mid-session: the current session finishes; the next arrival is unentitled". An
+  unentitled request gets **402 `PAYMENT_REQUIRED`**, whose body names no price. It sits behind
+  `BILLING_ENFORCED`, off by default, which needs every Stripe setting before the API boots.
+- **Routes:**
+  - `GET /parent/billing` (the plan, for the billing page);
+  - `POST /parent/billing/checkout` and `/portal` (a provider outage gives a 503 and writes
+    nothing);
+  - `POST /billing/webhook`, which reads the raw body. `app.ts` leaves that one path to
+    `express.raw`, so the signature is checked over the exact bytes Stripe sent.
+- **Child limit:** adding a fourth child gets **409 `CHILD_LIMIT_REACHED`**. Existing children
+  keep their access.
+- **Lint rule:** `apps/web/src/features/session/**` and `packages/tutor/src/**` cannot import
+  billing (`BILLING_IMPORT_PATTERN`). A test proves it fires on both sides.
+
+**Part 2 (web and disclosure) done, 2026-12-02,** on `feat/X-02-billing-web`, stacked on
+part 1 (#54):
+
+- **The cloud disclosure is built from this deployment's real configuration**
+  (`privacy/disclosure/cloud-disclosure.ts`):
+  - the AI vendors the routing actually uses, named once each;
+  - the voice processors, when voice is on;
+  - Supabase and Stripe, each marked as seeing only the grown-up's details;
+  - every P0-23 category of learning detail.
+
+  Its version is a fingerprint of all of that, so a new vendor or a reworded sentence is a new
+  version and parents are asked again. Nobody has to remember to bump it.
+- **Migration `035`** stores the accepted version on the parent row. Accepting any version
+  other than the current one is a 409.
+- **Adding a child** is refused with **403 `DISCLOSURE_REQUIRED`** until the current version is
+  accepted, before the plan's child limit is checked.
+- **Web, `features/account`:**
+  - `DisclosureStep`: the vendors split by whose data they see, the per-category detail, and a
+    checkbox that has to be ticked before Continue works.
+  - `PlanStep`: $12.99 a month, $99 a year, the family facts.
+  - `PlanSummary`: one sentence for every entitlement state, and Stripe's portal for paying
+    families.
+  - The `/parent/billing` page.
+  - The parent page shows the disclosure in place of the add-child form until it is accepted.
+- **The child's 402.** A class pick refused for the family's plan shows "Aria isn't available
+  right now. A grown-up can help." That is a new `not_now` connection status. It gives no
+  price and no reason, does not blame the internet, and does not retry. The create path used
+  to turn every error into an outage; it now maps `PAYMENT_REQUIRED` first.
+
+**Still not done:**
+
+- ~~Emailing the parent once on a failed payment.~~ **Done (2026-12-02),** through Gmail: see
+  `apps/api/src/notifications/`. The email goes out on the transition into `past_due` only,
+  after the commit; a second failure, a replay or a late event sends nothing. It says the date
+  lessons run until, links to the billing page, and says nothing is deleted. A failed send is
+  logged and never undoes the payment state. With Gmail unconfigured, it logs that nothing was
+  sent.
+- **Operational steps before charging anyone:** Stripe Tax or tax registration (see
+  `pricing.md`), creating the two prices, and pointing a webhook endpoint at
+  `/api/v1/billing/webhook` with the eight event types `stripe-events.ts` reads.
+
 ## Why
 
 `master-plan.md` §7: "a parent buys this for their own child first"; §13 Phase 6 exit: "a
@@ -99,21 +181,40 @@ Rules:
 - Two parents on one family: out of scope; one paying parent per family, recorded in
   `pricing.md`.
 
+## Review findings (2026-12-02)
+
+A second pass over the billing PRs found three problems:
+
+- **Fixed: a partial refund ended the family's access.** Stripe sends `charge.refunded` for any
+  refund, partial ones included. Only a charge refunded in full (`refunded: true`) now counts.
+- **Fixed: a consent webhook retried after 24 hours failed forever.** Stripe forgets an
+  idempotency key after 24 hours but retries a webhook for 3 days. The second refund was
+  answered `charge_already_refunded`, which the webhook turned into a 500, and Stripe kept
+  retrying. That answer now counts as refunded.
+- **Open, needs a decision: a chargeback never reaches the family.** A Stripe Dispute carries
+  no customer, subscription or metadata, only its charge and payment intent. So
+  `charge.dispute.created` is stored as unmatched and changes nothing. Acting on it means
+  looking the charge up in Stripe (`GET /v1/charges/:id`, for its customer) before the event
+  is applied. That is a network call inside webhook handling, so it should be decided rather
+  than slipped in. Until then, a disputed family keeps their access, which is the safer way
+  for this to fail.
+
 ## Acceptance criteria
 
-- [ ] `pricing.md` records price, trial, child limit, provider, and the no-card decision.
-- [ ] Migration `027` applies; cascades from `parent`; `provider_event_id` unique.
-- [ ] The state machine is unit tested for every transition including replay and
+- [x] `pricing.md` records price, trial, child limit, provider, and the no-card decision.
+- [x] Migration `027` applies; cascades from `parent`; `provider_event_id` unique. (As `034`.)
+- [x] The state machine is unit tested for every transition including replay and
       out-of-order events.
-- [ ] Webhook signature verification rejects a tampered payload.
-- [ ] An unentitled parent's child gets a 402 on `/student/*` and the P0-25 screen; the
-      child never sees a price or a paywall.
-- [ ] Grace period keeps sessions running for `past_due`; expiry ends them at the next
+- [x] Webhook signature verification rejects a tampered payload.
+- [x] An unentitled parent's child gets a 402 on `/student/*` and the P0-25 screen; the
+      child never sees a price or a paywall. (A 402 on arrival and new session; the calm
+      `not_now` notice, proven in a browser.)
+- [x] Grace period keeps sessions running for `past_due`; expiry ends them at the next
       arrival, not mid-session.
-- [ ] The disclosure step lists the actual configured vendors and must be accepted before
+- [x] The disclosure step lists the actual configured vendors and must be accepted before
       any child row exists; the accepted version is stored.
-- [ ] Cancelling does not delete anything; a test proves rows remain.
-- [ ] No code path in `apps/web/src/features/session` or `packages/tutor` imports anything
+- [x] Cancelling does not delete anything; a test proves rows remain.
+- [x] No code path in `apps/web/src/features/session` or `packages/tutor` imports anything
       from `billing/` (lint rule).
 
 ## Verification

@@ -26,6 +26,12 @@ export type ApiModelContext = Readonly<{
   lesson: LessonNote | null;
   completionOnly: boolean;
   latestAsk: Extract<TutorMove, { kind: 'ASK' }> | null;
+  /**
+   * P3-08-F1: the step of the written method the latest asking pointed at, and that step's
+   * answer, so an answer can be graded against the step as well as the whole item. Absent when
+   * the asking was not a step hint.
+   */
+  procedureStep?: ProcedureStepTarget | null;
 }>;
 
 export type TurnContentDeps = Readonly<{
@@ -85,3 +91,6 @@ export type StreamingDeps = Readonly<{
 
 /** P2H-07: the identity a streamed move is given before its first sentence leaves. */
 export type MoveIdentity = Readonly<{ id: string; generationId: string }>;
+
+/** P3-08-F1: one step of a written method, as an answer target. */
+export type ProcedureStepTarget = Readonly<{ index: number; answer: string }>;
