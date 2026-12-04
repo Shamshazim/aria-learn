@@ -123,10 +123,12 @@ function askPrompt(ask: AskRecord): string {
   return ask.text ?? ask.ask.id;
 }
 
-function memoryLines(value: Readonly<{
-  learnerMemory?: readonly Readonly<{ category: string; text: string }>[];
-  recentEvidence?: readonly string[];
-}>): string[] {
+function memoryLines(
+  value: Readonly<{
+    learnerMemory?: readonly Readonly<{ category: string; text: string }>[];
+    recentEvidence?: readonly string[];
+  }>,
+): string[] {
   return [
     ...(value.learnerMemory ?? []).map((fact) => fact.text),
     ...(value.recentEvidence ?? []),

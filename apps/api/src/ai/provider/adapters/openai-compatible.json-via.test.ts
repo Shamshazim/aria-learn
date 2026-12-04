@@ -34,7 +34,9 @@ describe('asking for JSON by prompt', () => {
         return Promise.resolve(
           new Response(
             JSON.stringify({
-              choices: [{ message: { content: 'Sure: {"verdict":"correct"} done' }, finish_reason: 'stop' }],
+              choices: [
+                { message: { content: 'Sure: {"verdict":"correct"} done' }, finish_reason: 'stop' },
+              ],
               usage: { prompt_tokens: 10, completion_tokens: 5 },
             }),
             { status: 200, headers: { 'content-type': 'application/json' } },
