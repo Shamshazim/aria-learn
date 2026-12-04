@@ -193,6 +193,8 @@ async function openStream(input: {
         accept: 'text/event-stream',
         'content-type': 'application/json',
         'x-request-id': crypto.randomUUID(),
+        // X-05: the server refuses a write without one, the streamed turn included.
+        ...idempotencyHeader('POST', input.options ?? {}),
         ...input.options?.headers,
       },
       body: JSON.stringify(input.body),
