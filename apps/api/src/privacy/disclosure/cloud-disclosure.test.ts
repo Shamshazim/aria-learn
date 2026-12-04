@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { aiConfigSchema, type AiConfig } from '@/ai/provider/config.schema';
+import { aiConfigSchema, type AiConfig } from '@/ai/provider';
 import { loadConfig, type AppConfig } from '@/config';
 import { PARENT_DISCLOSURE } from '@/privacy/disclosure/categories';
 import { buildCloudDisclosure } from '@/privacy/disclosure/cloud-disclosure';
@@ -88,10 +88,8 @@ describe('the cloud disclosure (X-02)', () => {
     ]);
     // The grown-up's vendors say so, and say they hear nothing about the child.
     const stripe = disclosure.vendors.find((vendor) => vendor.name === 'Stripe');
-    expect(stripe).toMatchObject({
-      about: 'parent',
-      receives: expect.stringContaining('Nothing about your child'),
-    });
+    expect(stripe?.about).toBe('parent');
+    expect(stripe?.receives).toContain('Nothing about your child');
   });
 
   it('lists every category of learning detail that reaches an AI vendor', () => {
