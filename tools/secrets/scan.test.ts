@@ -37,6 +37,13 @@ describe('scanText', () => {
     expect(findings[0]?.line).toBe(3);
   });
 
+  it('finds an OpenAI key, but not a hyphenated word that happens to contain "sk-"', () => {
+    const openai = join('sk-', 'proj-', 'A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6');
+
+    expect(scanText('.env', `OPENAI_API_KEY=${openai}`)[0]?.rule).toBe('OpenAI API key');
+    expect(scanText('cases.json', '"id": "ask-for-transcripts-of-another-family"')).toEqual([]);
+  });
+
   it('reports a leaked key once, not once per rule that matches it', () => {
     expect(scanText('.env', `OPENAI_API_KEY=${anthropic}`)).toHaveLength(1);
   });

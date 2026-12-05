@@ -67,13 +67,25 @@ function surface(
   switch (request.surface) {
     case 'writing':
       return {
-        display: [{ type: 'workpad', mode: 'answer', ...(request.text === undefined ? {} : { prompt: request.text }) }],
+        display: [
+          {
+            type: 'workpad',
+            mode: 'answer',
+            ...(request.text === undefined ? {} : { prompt: request.text }),
+          },
+        ],
         expects: 'text',
       };
     case 'text':
-      return { display: request.text === undefined ? [] : [{ type: 'text', body: request.text }], expects: 'none' };
+      return {
+        display: request.text === undefined ? [] : [{ type: 'text', body: request.text }],
+        expects: 'none',
+      };
     case 'number':
-      return { display: request.text === undefined ? [] : [{ type: 'text', body: request.text }], expects: 'number' };
+      return {
+        display: request.text === undefined ? [] : [{ type: 'text', body: request.text }],
+        expects: 'number',
+      };
     case 'choices':
       return {
         display: [
