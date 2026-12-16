@@ -1,0 +1,455 @@
+{
+  "subject": "History-Social Science",
+  "grades": [
+    {
+      "name": "Grade 6",
+      "level": 6,
+      "units": [
+        {
+          "name": "Early Humans",
+          "lessons": [
+            {
+              "name": "Prehistory",
+              "topics": [
+                {
+                  "name": "From Hunter-Gatherers to Farmers",
+                  "objectives": [
+                    "Describe how early humans hunted and gathered",
+                    "Explain how farming changed the way people lived"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Mesopotamia, Egypt, and Kush",
+          "lessons": [
+            {
+              "name": "Early Civilizations",
+              "topics": [
+                {
+                  "name": "Mesopotamia",
+                  "objectives": [
+                    "Explain how rivers supported early civilization in Mesopotamia",
+                    "Describe the invention of writing and early laws"
+                  ]
+                },
+                {
+                  "name": "Ancient Egypt",
+                  "objectives": [
+                    "Describe the role of the Nile in Egyptian life",
+                    "Explain Egyptian government, religion, and achievements"
+                  ]
+                },
+                {
+                  "name": "Kush",
+                  "objectives": [
+                    "Describe the kingdom of Kush",
+                    "Explain its relationship with Egypt"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Ancient Israel",
+          "lessons": [
+            {
+              "name": "The Hebrews",
+              "topics": [
+                {
+                  "name": "Ancient Israel and Judaism",
+                  "objectives": [
+                    "Describe the history of the ancient Hebrews",
+                    "Explain the beliefs of Judaism and their influence"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Ancient Greece",
+          "lessons": [
+            {
+              "name": "Greek Civilization",
+              "topics": [
+                {
+                  "name": "Greek Democracy",
+                  "objectives": [
+                    "Compare democracy in Athens with other forms of government",
+                    "Explain how citizens took part in government"
+                  ]
+                },
+                {
+                  "name": "Greek Culture and Legacy",
+                  "objectives": [
+                    "Describe Greek achievements in art, science, and philosophy",
+                    "Explain their influence on later civilizations"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Ancient India and China",
+          "lessons": [
+            {
+              "name": "Early Asian Civilizations",
+              "topics": [
+                {
+                  "name": "Ancient India",
+                  "objectives": [
+                    "Describe the geography and early civilizations of India",
+                    "Explain the origins of Hinduism and Buddhism"
+                  ]
+                },
+                {
+                  "name": "Ancient China",
+                  "objectives": [
+                    "Describe the geography and early dynasties of China",
+                    "Explain the ideas of Confucius and the building of the Great Wall"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Ancient Rome",
+          "lessons": [
+            {
+              "name": "Republic and Empire",
+              "topics": [
+                {
+                  "name": "The Roman Republic",
+                  "objectives": [
+                    "Describe the structure of the Roman Republic",
+                    "Explain its influence on later governments"
+                  ]
+                },
+                {
+                  "name": "The Roman Empire",
+                  "objectives": [
+                    "Describe the growth of the Roman Empire",
+                    "Explain Roman achievements in law, engineering, and language"
+                  ]
+                },
+                {
+                  "name": "The Rise of Christianity",
+                  "objectives": [
+                    "Describe the origins of Christianity",
+                    "Explain how it spread through the Roman Empire"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grade 7",
+      "level": 7,
+      "units": [
+        {
+          "name": "The Fall of Rome",
+          "lessons": [
+            {
+              "name": "Rome Divided",
+              "topics": [
+                {
+                  "name": "The Fall of Rome and the Byzantine Empire",
+                  "objectives": [
+                    "Explain the causes of the fall of the Western Roman Empire",
+                    "Describe the Byzantine Empire and its achievements"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "The Islamic World",
+          "lessons": [
+            {
+              "name": "Islam",
+              "topics": [
+                {
+                  "name": "The Rise of Islam",
+                  "objectives": [
+                    "Describe the origins of Islam on the Arabian Peninsula",
+                    "Explain the main beliefs and practices of Islam"
+                  ]
+                },
+                {
+                  "name": "Islamic Civilization",
+                  "objectives": [
+                    "Describe the spread of Islamic civilization",
+                    "Explain its achievements in science, mathematics, and the arts"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Medieval Africa and Asia",
+          "lessons": [
+            {
+              "name": "Kingdoms and Dynasties",
+              "topics": [
+                {
+                  "name": "West African Kingdoms",
+                  "objectives": [
+                    "Describe the kingdoms of Ghana, Mali, and Songhai",
+                    "Explain the role of the gold and salt trade"
+                  ]
+                },
+                {
+                  "name": "Medieval China",
+                  "objectives": [
+                    "Describe the Tang and Song dynasties",
+                    "Explain Chinese inventions and their spread"
+                  ]
+                },
+                {
+                  "name": "Medieval Japan",
+                  "objectives": [
+                    "Describe the geography and culture of medieval Japan",
+                    "Explain the role of the samurai and shoguns"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Medieval Europe",
+          "lessons": [
+            {
+              "name": "Feudal Society",
+              "topics": [
+                {
+                  "name": "Feudalism and the Church",
+                  "objectives": [
+                    "Describe the structure of feudal society",
+                    "Explain the role of the Church in medieval Europe"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "The Americas",
+          "lessons": [
+            {
+              "name": "American Civilizations",
+              "topics": [
+                {
+                  "name": "The Maya, Aztec, and Inca",
+                  "objectives": [
+                    "Describe the Maya, Aztec, and Inca civilizations",
+                    "Compare their governments, cities, and achievements"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Renaissance, Reformation, and Revolution",
+          "lessons": [
+            {
+              "name": "Europe Transformed",
+              "topics": [
+                {
+                  "name": "The Renaissance",
+                  "objectives": [
+                    "Describe the revival of learning and art in the Renaissance",
+                    "Name key Renaissance figures and their work"
+                  ]
+                },
+                {
+                  "name": "The Reformation",
+                  "objectives": [
+                    "Explain the causes of the Reformation",
+                    "Describe its effects on religion and politics in Europe"
+                  ]
+                },
+                {
+                  "name": "The Scientific Revolution",
+                  "objectives": [
+                    "Describe how the scientific method changed ideas about the world",
+                    "Name key scientists and discoveries"
+                  ]
+                },
+                {
+                  "name": "The Age of Exploration and the Enlightenment",
+                  "objectives": [
+                    "Explain the causes and effects of European exploration",
+                    "Describe Enlightenment ideas about government and rights"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grade 8",
+      "level": 8,
+      "units": [
+        {
+          "name": "The Founding of the Nation",
+          "lessons": [
+            {
+              "name": "The Constitution",
+              "topics": [
+                {
+                  "name": "Ideas Behind the Constitution",
+                  "objectives": [
+                    "Explain the ideas that influenced the Constitution",
+                    "Describe the weaknesses of the Articles of Confederation"
+                  ]
+                },
+                {
+                  "name": "Creating the Constitution",
+                  "objectives": [
+                    "Describe the debates and compromises at the Constitutional Convention",
+                    "Explain the principles of the Constitution"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "The New Republic",
+          "lessons": [
+            {
+              "name": "Early Presidents",
+              "topics": [
+                {
+                  "name": "Early Presidents and Political Parties",
+                  "objectives": [
+                    "Describe the challenges facing the early presidents",
+                    "Explain how political parties formed"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "A Growing Nation",
+          "lessons": [
+            {
+              "name": "Regions and Reform",
+              "topics": [
+                {
+                  "name": "The Industrial Revolution in the North",
+                  "objectives": [
+                    "Describe the growth of factories and cities in the North",
+                    "Explain the effects on workers and immigrants"
+                  ]
+                },
+                {
+                  "name": "The South and Slavery",
+                  "objectives": [
+                    "Describe the economy of the South",
+                    "Explain the growth of slavery and resistance to it"
+                  ]
+                },
+                {
+                  "name": "Westward Expansion and Manifest Destiny",
+                  "objectives": [
+                    "Explain the idea of Manifest Destiny",
+                    "Describe its effects on American Indians and Mexico"
+                  ]
+                },
+                {
+                  "name": "Reform Movements",
+                  "objectives": [
+                    "Describe the abolition, women's rights, and education movements",
+                    "Name key reformers and their goals"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "The Civil War",
+          "lessons": [
+            {
+              "name": "A Nation Divided",
+              "topics": [
+                {
+                  "name": "Causes of the Civil War",
+                  "objectives": [
+                    "Explain how slavery and states' rights divided the nation",
+                    "Describe events that led to secession"
+                  ]
+                },
+                {
+                  "name": "The Civil War",
+                  "objectives": [
+                    "Describe key battles and leaders of the Civil War",
+                    "Explain the significance of the Emancipation Proclamation"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Reconstruction",
+          "lessons": [
+            {
+              "name": "Rebuilding the Nation",
+              "topics": [
+                {
+                  "name": "Reconstruction",
+                  "objectives": [
+                    "Describe the goals and results of Reconstruction",
+                    "Explain the Thirteenth, Fourteenth, and Fifteenth Amendments"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Industrial America",
+          "lessons": [
+            {
+              "name": "A Changing Nation",
+              "topics": [
+                {
+                  "name": "Industrialization and Immigration",
+                  "objectives": [
+                    "Describe the rise of big business and industry",
+                    "Explain the experiences of new immigrants"
+                  ]
+                },
+                {
+                  "name": "Labor and Reform",
+                  "objectives": [
+                    "Describe the labor movement and working conditions",
+                    "Explain how reformers sought to improve society"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

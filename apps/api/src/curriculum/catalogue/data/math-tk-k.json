@@ -1,0 +1,312 @@
+{
+  "subject": "Mathematics",
+  "grades": [
+    {
+      "name": "Transitional Kindergarten",
+      "level": "TK",
+      "units": [
+        {
+          "name": "Counting and Cardinality",
+          "lessons": [
+            {
+              "name": "Counting Objects",
+              "topics": [
+                {
+                  "name": "Counting to 10",
+                  "objectives": [
+                    "Say the counting numbers in order from 1 to 10",
+                    "Count along with a rhyme or song"
+                  ]
+                },
+                {
+                  "name": "Counting Objects One by One",
+                  "objectives": [
+                    "Touch and count each object exactly once",
+                    "Count up to 10 objects in a line"
+                  ]
+                },
+                {
+                  "name": "How Many in a Group",
+                  "objectives": [
+                    "Tell that the last number counted names how many",
+                    "Show a group of up to 5 objects when asked"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Numbers and Numerals",
+              "topics": [
+                {
+                  "name": "Recognizing Numerals 0 to 10",
+                  "objectives": [
+                    "Name the numerals 0 to 10",
+                    "Match a numeral to a group of objects"
+                  ]
+                },
+                {
+                  "name": "Comparing Groups",
+                  "objectives": [
+                    "Tell which group has more, fewer, or the same",
+                    "Compare two groups by matching objects one to one"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Early Operations",
+          "lessons": [
+            {
+              "name": "Joining and Taking Away",
+              "topics": [
+                {
+                  "name": "Putting Groups Together",
+                  "objectives": [
+                    "Join two small groups and count how many in all",
+                    "Act out adding with fingers or objects"
+                  ]
+                },
+                {
+                  "name": "Taking Some Away",
+                  "objectives": [
+                    "Take objects away from a group and count how many are left",
+                    "Act out taking away in a story"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Measurement and Data",
+          "lessons": [
+            {
+              "name": "Comparing and Sorting",
+              "topics": [
+                {
+                  "name": "Big and Small, Long and Short",
+                  "objectives": [
+                    "Compare two objects by size or length",
+                    "Use words like bigger, smaller, longer, and shorter"
+                  ]
+                },
+                {
+                  "name": "Sorting by One Attribute",
+                  "objectives": [
+                    "Sort objects by color, shape, or size",
+                    "Explain the rule used to sort"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Geometry and Patterns",
+          "lessons": [
+            {
+              "name": "Shapes Around Us",
+              "topics": [
+                {
+                  "name": "Naming Circles, Squares, and Triangles",
+                  "objectives": [
+                    "Name circles, squares, and triangles",
+                    "Find shapes in the classroom"
+                  ]
+                },
+                {
+                  "name": "Position Words",
+                  "objectives": [
+                    "Use words like above, below, beside, and between",
+                    "Place an object where a direction says"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Patterns",
+              "topics": [
+                {
+                  "name": "Simple Repeating Patterns",
+                  "objectives": ["Copy a simple AB pattern", "Tell what comes next in a pattern"]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kindergarten",
+      "level": "K",
+      "units": [
+        {
+          "name": "Counting and Cardinality",
+          "lessons": [
+            {
+              "name": "Counting to 100",
+              "topics": [
+                {
+                  "name": "Counting to 100 by Ones and Tens",
+                  "objectives": ["Count to 100 by ones", "Count to 100 by tens"]
+                },
+                {
+                  "name": "Counting On from Any Number",
+                  "objectives": [
+                    "Count forward from a given number instead of starting at 1",
+                    "Say the number that comes next"
+                  ]
+                },
+                {
+                  "name": "Writing Numbers 0 to 20",
+                  "objectives": [
+                    "Write numerals from 0 to 20",
+                    "Write a numeral to show how many objects"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Counting to Tell How Many",
+              "topics": [
+                {
+                  "name": "Counting Objects to 20",
+                  "objectives": [
+                    "Count up to 20 objects in a line, array, or circle",
+                    "Count out a requested number of objects"
+                  ]
+                },
+                {
+                  "name": "Comparing Groups and Numbers to 10",
+                  "objectives": [
+                    "Tell whether one group has more, fewer, or the same as another",
+                    "Compare two numerals between 1 and 10"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Operations and Algebraic Thinking",
+          "lessons": [
+            {
+              "name": "Addition and Subtraction Within 10",
+              "topics": [
+                {
+                  "name": "Addition as Putting Together",
+                  "objectives": [
+                    "Add by joining two groups of objects",
+                    "Show addition with drawings and fingers"
+                  ]
+                },
+                {
+                  "name": "Subtraction as Taking Apart",
+                  "objectives": [
+                    "Subtract by taking apart or taking from a group",
+                    "Show subtraction with drawings and objects"
+                  ]
+                },
+                {
+                  "name": "Word Problems Within 10",
+                  "objectives": [
+                    "Solve addition and subtraction word problems within 10",
+                    "Act out a word problem with objects"
+                  ]
+                },
+                {
+                  "name": "Making 10",
+                  "objectives": [
+                    "Find the number that makes 10 when added to a number from 1 to 9",
+                    "Show a way to make 10 with a drawing"
+                  ]
+                },
+                {
+                  "name": "Fluency Within 5",
+                  "objectives": [
+                    "Add within 5 quickly and accurately",
+                    "Subtract within 5 quickly and accurately"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Number and Operations in Base Ten",
+          "lessons": [
+            {
+              "name": "Teen Numbers",
+              "topics": [
+                {
+                  "name": "Ten Ones and Some More",
+                  "objectives": [
+                    "Show numbers from 11 to 19 as ten ones and some more ones",
+                    "Record a teen number with a drawing or equation"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Measurement and Data",
+          "lessons": [
+            {
+              "name": "Describe and Compare",
+              "topics": [
+                {
+                  "name": "Comparing Length and Weight",
+                  "objectives": [
+                    "Describe an object by its length or weight",
+                    "Compare two objects to see which has more or less"
+                  ]
+                },
+                {
+                  "name": "Classifying and Counting Objects",
+                  "objectives": [
+                    "Sort objects into categories",
+                    "Count how many objects are in each category"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Geometry",
+          "lessons": [
+            {
+              "name": "Shapes",
+              "topics": [
+                {
+                  "name": "Naming 2D and 3D Shapes",
+                  "objectives": [
+                    "Name squares, circles, triangles, rectangles, and hexagons",
+                    "Name cubes, cones, cylinders, and spheres"
+                  ]
+                },
+                {
+                  "name": "Describing the Position of Objects",
+                  "objectives": [
+                    "Use above, below, beside, in front of, behind, and next to",
+                    "Describe where an object is in the room"
+                  ]
+                },
+                {
+                  "name": "Building and Drawing Shapes",
+                  "objectives": [
+                    "Build shapes from sticks or clay",
+                    "Combine simple shapes to make a larger shape"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

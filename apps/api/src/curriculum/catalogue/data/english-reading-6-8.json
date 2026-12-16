@@ -1,0 +1,356 @@
+{
+  "subject": "English Reading",
+  "grades": [
+    {
+      "name": "Grade 6",
+      "level": 6,
+      "units": [
+        {
+          "name": "Reading Literature",
+          "lessons": [
+            {
+              "name": "Analyzing Literature",
+              "topics": [
+                {
+                  "name": "Citing Textual Evidence",
+                  "objectives": [
+                    "Cite evidence for what a text says directly",
+                    "Cite evidence for inferences drawn from a text"
+                  ]
+                },
+                {
+                  "name": "Theme and Objective Summary",
+                  "objectives": [
+                    "Find a theme and how particular details convey it",
+                    "Write a summary without personal opinions"
+                  ]
+                },
+                {
+                  "name": "How Characters Respond and Change",
+                  "objectives": [
+                    "Describe how a plot unfolds in a series of episodes",
+                    "Describe how characters respond or change as the plot moves on"
+                  ]
+                },
+                {
+                  "name": "Figurative and Connotative Meaning",
+                  "objectives": [
+                    "Tell the figurative and connotative meanings of words",
+                    "Analyze how word choice affects meaning and tone"
+                  ]
+                },
+                {
+                  "name": "How a Part Fits the Structure",
+                  "objectives": [
+                    "Analyze how a sentence, chapter, or scene fits the overall structure",
+                    "Explain how a part develops the theme, setting, or plot"
+                  ]
+                },
+                {
+                  "name": "Developing a Narrator's Point of View",
+                  "objectives": [
+                    "Explain how an author develops a narrator's or speaker's point of view",
+                    "Find the clues that show what the narrator thinks"
+                  ]
+                },
+                {
+                  "name": "Comparing Texts in Different Genres",
+                  "objectives": [
+                    "Compare texts in different forms or genres",
+                    "Compare how they approach similar themes and topics"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Reading Informational Text",
+          "lessons": [
+            {
+              "name": "Analyzing Informational Text",
+              "topics": [
+                {
+                  "name": "Central Idea and Summary",
+                  "objectives": [
+                    "Find the central idea and how particular details convey it",
+                    "Write a summary without personal opinions"
+                  ]
+                },
+                {
+                  "name": "How a Key Idea Is Introduced and Developed",
+                  "objectives": [
+                    "Analyze how a key individual, event, or idea is introduced",
+                    "Explain how it is illustrated and elaborated"
+                  ]
+                },
+                {
+                  "name": "The Structure of an Informational Text",
+                  "objectives": [
+                    "Analyze how a sentence, paragraph, chapter, or section fits the structure",
+                    "Explain how a part develops the ideas"
+                  ]
+                },
+                {
+                  "name": "The Author's Point of View or Purpose",
+                  "objectives": [
+                    "Find an author's point of view or purpose",
+                    "Explain how it is conveyed in the text"
+                  ]
+                },
+                {
+                  "name": "Tracing an Argument and Its Claims",
+                  "objectives": [
+                    "Trace and evaluate the argument and specific claims in a text",
+                    "Tell supported claims from unsupported ones"
+                  ]
+                },
+                {
+                  "name": "Comparing One Author with Another",
+                  "objectives": [
+                    "Compare one author's presentation of events with another's",
+                    "Compare a memoir with a biography of the same person"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grade 7",
+      "level": 7,
+      "units": [
+        {
+          "name": "Reading Literature",
+          "lessons": [
+            {
+              "name": "Analyzing Literature",
+              "topics": [
+                {
+                  "name": "Citing Several Pieces of Evidence",
+                  "objectives": [
+                    "Cite several pieces of evidence for what a text says",
+                    "Cite several pieces of evidence for inferences"
+                  ]
+                },
+                {
+                  "name": "Theme Development",
+                  "objectives": [
+                    "Find a theme and analyze its development over the course of the text",
+                    "Write an objective summary"
+                  ]
+                },
+                {
+                  "name": "How Story Elements Interact",
+                  "objectives": [
+                    "Analyze how setting shapes the characters or plot",
+                    "Analyze how particular elements of a story interact"
+                  ]
+                },
+                {
+                  "name": "Sound and Rhyme in Poems",
+                  "objectives": [
+                    "Analyze the impact of rhymes and repeated sounds",
+                    "Explain how sound adds to the meaning of a verse"
+                  ]
+                },
+                {
+                  "name": "The Structure of Drama and Poetry",
+                  "objectives": [
+                    "Analyze how a drama's or poem's form contributes to its meaning",
+                    "Explain how a soliloquy or sonnet works"
+                  ]
+                },
+                {
+                  "name": "Contrasting Characters' Points of View",
+                  "objectives": [
+                    "Analyze how an author develops different characters' points of view",
+                    "Contrast the points of view of different characters or narrators"
+                  ]
+                },
+                {
+                  "name": "Historical Fiction and History",
+                  "objectives": [
+                    "Compare a fictional portrayal of a time with a historical account",
+                    "Explain how authors of fiction use or alter history"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Reading Informational Text",
+          "lessons": [
+            {
+              "name": "Analyzing Informational Text",
+              "topics": [
+                {
+                  "name": "Two or More Central Ideas",
+                  "objectives": [
+                    "Find two or more central ideas in a text",
+                    "Analyze their development and write an objective summary"
+                  ]
+                },
+                {
+                  "name": "Interactions Between People, Events, and Ideas",
+                  "objectives": [
+                    "Analyze how individuals, events, and ideas influence each other",
+                    "Explain how ideas shape events"
+                  ]
+                },
+                {
+                  "name": "How Sections Contribute to the Whole",
+                  "objectives": [
+                    "Analyze the structure an author uses to organize a text",
+                    "Explain how major sections contribute to the whole"
+                  ]
+                },
+                {
+                  "name": "The Author's Position and Others'",
+                  "objectives": [
+                    "Find an author's point of view or purpose",
+                    "Analyze how the author sets their position apart from others"
+                  ]
+                },
+                {
+                  "name": "Evaluating Arguments and Evidence",
+                  "objectives": [
+                    "Trace and evaluate the argument and claims in a text",
+                    "Judge whether the reasoning is sound and the evidence relevant"
+                  ]
+                },
+                {
+                  "name": "Comparing Authors on the Same Topic",
+                  "objectives": [
+                    "Analyze how two authors writing on the same topic shape their presentations",
+                    "Compare their emphasis on different evidence"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grade 8",
+      "level": 8,
+      "units": [
+        {
+          "name": "Reading Literature",
+          "lessons": [
+            {
+              "name": "Analyzing Literature",
+              "topics": [
+                {
+                  "name": "The Strongest Textual Evidence",
+                  "objectives": [
+                    "Cite the evidence that most strongly supports an analysis",
+                    "Tell strong evidence from weak evidence"
+                  ]
+                },
+                {
+                  "name": "Theme, Characters, Setting, and Plot",
+                  "objectives": [
+                    "Find a theme and analyze its relationship to the characters, setting, and plot",
+                    "Write an objective summary"
+                  ]
+                },
+                {
+                  "name": "Dialogue and Incidents That Reveal Character",
+                  "objectives": [
+                    "Analyze how lines of dialogue or incidents move the action",
+                    "Explain how they reveal aspects of a character or provoke a decision"
+                  ]
+                },
+                {
+                  "name": "Analogies and Allusions",
+                  "objectives": [
+                    "Analyze the impact of analogies and allusions to other texts",
+                    "Tell how specific word choices affect meaning and tone"
+                  ]
+                },
+                {
+                  "name": "Comparing the Structure of Two Texts",
+                  "objectives": [
+                    "Compare and contrast the structure of two or more texts",
+                    "Analyze how each structure contributes to meaning and style"
+                  ]
+                },
+                {
+                  "name": "Dramatic Irony and Point of View",
+                  "objectives": [
+                    "Analyze how differences in characters' and readers' points of view create effects",
+                    "Explain how dramatic irony creates suspense or humor"
+                  ]
+                },
+                {
+                  "name": "Modern Works Drawing on Old Stories",
+                  "objectives": [
+                    "Analyze how a modern work draws on myths, traditional stories, or religious works",
+                    "Describe how the material is rendered new"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Reading Informational Text",
+          "lessons": [
+            {
+              "name": "Analyzing Informational Text",
+              "topics": [
+                {
+                  "name": "Central Idea Development",
+                  "objectives": [
+                    "Find a central idea and analyze its development",
+                    "Explain how supporting ideas relate to it"
+                  ]
+                },
+                {
+                  "name": "Connections and Distinctions Between Ideas",
+                  "objectives": [
+                    "Analyze how a text makes connections among individuals, ideas, or events",
+                    "Explain how it draws comparisons, analogies, or categories"
+                  ]
+                },
+                {
+                  "name": "Paragraph Structure and Key Sentences",
+                  "objectives": [
+                    "Analyze the structure of a specific paragraph",
+                    "Explain the role of particular sentences in developing a key concept"
+                  ]
+                },
+                {
+                  "name": "Responding to Conflicting Viewpoints",
+                  "objectives": [
+                    "Find an author's point of view or purpose",
+                    "Analyze how the author acknowledges and responds to conflicting evidence"
+                  ]
+                },
+                {
+                  "name": "Evaluating Sound Reasoning and Relevant Evidence",
+                  "objectives": [
+                    "Evaluate whether the reasoning in an argument is sound",
+                    "Recognize when irrelevant evidence is introduced"
+                  ]
+                },
+                {
+                  "name": "Two Texts That Disagree",
+                  "objectives": [
+                    "Analyze two texts that give conflicting information on the same topic",
+                    "Find where the texts disagree on matters of fact or interpretation"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

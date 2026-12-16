@@ -1,0 +1,392 @@
+{
+  "subject": "Science",
+  "grades": [
+    {
+      "name": "Grade 6",
+      "level": 6,
+      "units": [
+        {
+          "name": "Weather and Climate",
+          "lessons": [
+            {
+              "name": "Earth's Systems",
+              "topics": [
+                {
+                  "name": "Air Masses and Weather",
+                  "objectives": [
+                    "Explain how moving air masses cause changes in weather",
+                    "Interpret data on weather conditions"
+                  ]
+                },
+                {
+                  "name": "Ocean and Atmosphere Circulation",
+                  "objectives": [
+                    "Model how the sun's heating and Earth's rotation drive ocean and air currents",
+                    "Explain how circulation shapes regional climates"
+                  ]
+                },
+                {
+                  "name": "Uneven Heating and Climate",
+                  "objectives": [
+                    "Explain how unequal heating of Earth causes patterns of climate",
+                    "Compare climates at different latitudes"
+                  ]
+                },
+                {
+                  "name": "The Water Cycle",
+                  "objectives": [
+                    "Model how sunlight and gravity drive the water cycle",
+                    "Trace water through evaporation, condensation, and precipitation"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Thermal Energy",
+          "lessons": [
+            {
+              "name": "Energy Transfer",
+              "topics": [
+                {
+                  "name": "Temperature and Particle Motion",
+                  "objectives": [
+                    "Relate temperature to the average motion of particles",
+                    "Explain what happens when energy is added to a substance"
+                  ]
+                },
+                {
+                  "name": "Designing to Reduce Heat Transfer",
+                  "objectives": [
+                    "Design a device that minimizes or maximizes heat transfer",
+                    "Test and improve the design"
+                  ]
+                },
+                {
+                  "name": "Mass, Material, and Energy Transfer",
+                  "objectives": [
+                    "Investigate how mass and type of matter affect energy transfer",
+                    "Explain how much energy is needed to change temperature"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Cells and Body Systems",
+          "lessons": [
+            {
+              "name": "Cells",
+              "topics": [
+                {
+                  "name": "Living Things Are Made of Cells",
+                  "objectives": [
+                    "Show evidence that living things are made of cells",
+                    "Tell single-celled from multicellular organisms"
+                  ]
+                },
+                {
+                  "name": "Cell Parts and Their Functions",
+                  "objectives": [
+                    "Describe the nucleus, cell membrane, cell wall, chloroplasts, and mitochondria",
+                    "Explain how cell parts help the cell function"
+                  ]
+                },
+                {
+                  "name": "Body Systems Work Together",
+                  "objectives": [
+                    "Explain how the body is a system of interacting subsystems made of cells",
+                    "Describe how two body systems work together"
+                  ]
+                },
+                {
+                  "name": "Senses and the Brain",
+                  "objectives": [
+                    "Explain how sensory receptors send messages to the brain",
+                    "Tell how the brain responds with actions or memories"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Human Impacts",
+          "lessons": [
+            {
+              "name": "Climate Change",
+              "topics": [
+                {
+                  "name": "Rising Global Temperatures",
+                  "objectives": [
+                    "Explain the factors that have caused global temperatures to rise",
+                    "Use evidence about human activity and climate"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grade 7",
+      "level": 7,
+      "units": [
+        {
+          "name": "Matter and Its Interactions",
+          "lessons": [
+            {
+              "name": "Atoms and Molecules",
+              "topics": [
+                {
+                  "name": "Atoms and Molecules",
+                  "objectives": [
+                    "Model the atomic structure of simple molecules",
+                    "Tell elements from compounds"
+                  ]
+                },
+                {
+                  "name": "Chemical Reactions Make New Substances",
+                  "objectives": [
+                    "Use properties to tell whether a chemical reaction has occurred",
+                    "Analyze data before and after substances interact"
+                  ]
+                },
+                {
+                  "name": "Conservation of Mass in Reactions",
+                  "objectives": [
+                    "Show that atoms are rearranged, not created or lost, in a reaction",
+                    "Balance a simple model of a reaction"
+                  ]
+                },
+                {
+                  "name": "Synthetic Materials",
+                  "objectives": [
+                    "Describe how synthetic materials come from natural resources",
+                    "Explain how they affect society"
+                  ]
+                },
+                {
+                  "name": "Devices That Release or Absorb Energy",
+                  "objectives": [
+                    "Design a device that uses a chemical process to release or absorb heat",
+                    "Test and improve the device"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Ecosystems",
+          "lessons": [
+            {
+              "name": "Matter and Energy in Living Systems",
+              "topics": [
+                {
+                  "name": "Photosynthesis",
+                  "objectives": [
+                    "Explain how photosynthesis cycles matter and moves energy into organisms",
+                    "Name the inputs and outputs of photosynthesis"
+                  ]
+                },
+                {
+                  "name": "Cellular Respiration",
+                  "objectives": [
+                    "Explain how food is rearranged to release energy",
+                    "Compare cellular respiration with photosynthesis"
+                  ]
+                },
+                {
+                  "name": "Resources and Populations",
+                  "objectives": [
+                    "Analyze how the availability of resources affects populations",
+                    "Predict what happens when resources change"
+                  ]
+                },
+                {
+                  "name": "Interactions Between Organisms",
+                  "objectives": [
+                    "Predict patterns of competition, predation, and mutualism",
+                    "Give examples from different ecosystems"
+                  ]
+                },
+                {
+                  "name": "Cycling Matter and Flowing Energy",
+                  "objectives": [
+                    "Model how matter cycles and energy flows among living and nonliving parts of an ecosystem",
+                    "Trace atoms through a food web"
+                  ]
+                },
+                {
+                  "name": "Biodiversity and Ecosystem Services",
+                  "objectives": [
+                    "Evaluate solutions for keeping biodiversity and ecosystem services",
+                    "Explain why biodiversity matters"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Earth's History",
+          "lessons": [
+            {
+              "name": "Rocks and Time",
+              "topics": [
+                {
+                  "name": "The Rock Cycle",
+                  "objectives": [
+                    "Model how Earth's materials cycle through rock types",
+                    "Explain the energy that drives the rock cycle"
+                  ]
+                },
+                {
+                  "name": "The Geologic Time Scale",
+                  "objectives": [
+                    "Use rock layers to tell the order of events in Earth's history",
+                    "Explain how scientists organize Earth's 4.6-billion-year history"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grade 8",
+      "level": 8,
+      "units": [
+        {
+          "name": "Forces and Motion",
+          "lessons": [
+            {
+              "name": "Motion and Energy",
+              "topics": [
+                {
+                  "name": "Newton's Third Law",
+                  "objectives": [
+                    "Apply Newton's third law to two colliding objects",
+                    "Design a solution to a problem involving a collision"
+                  ]
+                },
+                {
+                  "name": "Mass, Force, and Motion",
+                  "objectives": [
+                    "Investigate how an object's motion depends on the forces on it and its mass",
+                    "Plan an investigation with balanced and unbalanced forces"
+                  ]
+                },
+                {
+                  "name": "Gravitational Forces",
+                  "objectives": [
+                    "Explain that gravitational forces are attractive and depend on mass",
+                    "Construct an argument using evidence"
+                  ]
+                },
+                {
+                  "name": "Kinetic and Potential Energy",
+                  "objectives": [
+                    "Relate kinetic energy to mass and speed",
+                    "Model how potential energy changes with distance"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Waves and Electromagnetic Radiation",
+          "lessons": [
+            {
+              "name": "Waves",
+              "topics": [
+                {
+                  "name": "Wave Properties",
+                  "objectives": [
+                    "Model a wave using amplitude, wavelength, and frequency",
+                    "Relate a wave's amplitude to its energy"
+                  ]
+                },
+                {
+                  "name": "Light Reflected, Absorbed, and Transmitted",
+                  "objectives": [
+                    "Model how light waves are reflected, absorbed, or transmitted by materials",
+                    "Describe how light travels through different materials"
+                  ]
+                },
+                {
+                  "name": "Digital and Analog Signals",
+                  "objectives": [
+                    "Explain why digital signals are more reliable than analog signals",
+                    "Give examples of digital communication"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Natural Selection",
+          "lessons": [
+            {
+              "name": "Evolution",
+              "topics": [
+                {
+                  "name": "Patterns in the Fossil Record",
+                  "objectives": [
+                    "Analyze patterns of change in life forms in the fossil record",
+                    "Explain what the fossil record shows about extinction and change"
+                  ]
+                },
+                {
+                  "name": "Anatomical Similarities",
+                  "objectives": [
+                    "Compare anatomical similarities and differences among organisms",
+                    "Infer evolutionary relationships"
+                  ]
+                },
+                {
+                  "name": "Natural Selection and Survival",
+                  "objectives": [
+                    "Explain how genetic variation can help individuals survive and reproduce",
+                    "Explain how traits become more common in a population over time"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Space Systems",
+          "lessons": [
+            {
+              "name": "The Solar System",
+              "topics": [
+                {
+                  "name": "Earth, Sun, and Moon Patterns",
+                  "objectives": [
+                    "Model the Earth-sun-moon system to explain lunar phases and eclipses",
+                    "Explain how Earth's tilt causes seasons"
+                  ]
+                },
+                {
+                  "name": "Gravity in the Solar System",
+                  "objectives": [
+                    "Model the role of gravity in the motions within galaxies and the solar system",
+                    "Analyze data on the scale of solar system objects"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

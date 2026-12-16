@@ -1,0 +1,420 @@
+{
+  "subject": "Science",
+  "grades": [
+    {
+      "name": "Grade 3",
+      "level": 3,
+      "units": [
+        {
+          "name": "Forces and Interactions",
+          "lessons": [
+            {
+              "name": "Forces",
+              "topics": [
+                {
+                  "name": "Balanced and Unbalanced Forces",
+                  "objectives": [
+                    "Tell how balanced and unbalanced forces affect motion",
+                    "Investigate pushes and pulls on an object"
+                  ]
+                },
+                {
+                  "name": "Patterns of Motion",
+                  "objectives": [
+                    "Observe and measure an object's motion",
+                    "Use a pattern to predict future motion"
+                  ]
+                },
+                {
+                  "name": "Magnetic and Electric Forces",
+                  "objectives": [
+                    "Investigate how magnets attract and repel",
+                    "Tell that magnets can act without touching"
+                  ]
+                },
+                {
+                  "name": "Solving a Problem with Magnets",
+                  "objectives": [
+                    "Define a simple problem that magnets can solve",
+                    "Design and test a solution using magnets"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Life Cycles and Traits",
+          "lessons": [
+            {
+              "name": "Life Cycles",
+              "topics": [
+                {
+                  "name": "Life Cycles of Plants and Animals",
+                  "objectives": [
+                    "Compare the life cycles of different organisms",
+                    "Name birth, growth, reproduction, and death"
+                  ]
+                },
+                {
+                  "name": "Inherited Traits",
+                  "objectives": [
+                    "Tell that offspring inherit traits from their parents",
+                    "Find traits that vary among members of a group"
+                  ]
+                },
+                {
+                  "name": "Traits Influenced by the Environment",
+                  "objectives": [
+                    "Explain how the environment can affect traits",
+                    "Give examples such as a plant growing toward light"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Adaptation and Survival",
+              "topics": [
+                {
+                  "name": "Fossils and Past Environments",
+                  "objectives": [
+                    "Use fossils to tell about organisms and environments long ago",
+                    "Compare past environments with today"
+                  ]
+                },
+                {
+                  "name": "Variation Helps Survival",
+                  "objectives": [
+                    "Explain how differences in traits can help an organism survive",
+                    "Give examples such as camouflage"
+                  ]
+                },
+                {
+                  "name": "Habitats and Survival",
+                  "objectives": [
+                    "Tell that some organisms survive well in a habitat and others do not",
+                    "Explain what happens when a habitat changes"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Weather and Climate",
+          "lessons": [
+            {
+              "name": "Weather",
+              "topics": [
+                {
+                  "name": "Weather Data and Seasons",
+                  "objectives": [
+                    "Show weather data in tables and graphs",
+                    "Describe typical weather in each season"
+                  ]
+                },
+                {
+                  "name": "Climates Around the World",
+                  "objectives": [
+                    "Describe climates in different regions of the world",
+                    "Compare two climates"
+                  ]
+                },
+                {
+                  "name": "Reducing Weather Hazards",
+                  "objectives": [
+                    "Name hazards caused by weather",
+                    "Evaluate designs that reduce harm from weather"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grade 4",
+      "level": 4,
+      "units": [
+        {
+          "name": "Living Things",
+          "lessons": [
+            {
+              "name": "Animals",
+              "topics": [
+                {
+                  "name": "Animal Groups",
+                  "objectives": [
+                    "Sort animals into mammals, birds, fish, reptiles, and amphibians",
+                    "Describe one feature of each group"
+                  ]
+                },
+                {
+                  "name": "Habitats",
+                  "objectives": ["Explain what a habitat is", "Match animals to their habitats"]
+                }
+              ]
+            },
+            {
+              "name": "Structure and Function",
+              "topics": [
+                {
+                  "name": "Structures of Plants",
+                  "objectives": [
+                    "Describe the internal and external structures of plants",
+                    "Explain how structures support growth, survival, and reproduction"
+                  ]
+                },
+                {
+                  "name": "Structures of Animals",
+                  "objectives": [
+                    "Describe the internal and external structures of animals",
+                    "Explain how structures support survival, behavior, and reproduction"
+                  ]
+                },
+                {
+                  "name": "Animal Senses and Responses",
+                  "objectives": [
+                    "Explain how animals take in information through their senses",
+                    "Describe how the brain processes information and guides actions"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Energy",
+          "lessons": [
+            {
+              "name": "Energy",
+              "topics": [
+                {
+                  "name": "Speed and Energy",
+                  "objectives": [
+                    "Use evidence to explain how an object's speed relates to its energy",
+                    "Compare the energy of fast and slow objects"
+                  ]
+                },
+                {
+                  "name": "How Energy Moves",
+                  "objectives": [
+                    "Tell that energy moves by sound, light, heat, and electric currents",
+                    "Observe energy moving from place to place"
+                  ]
+                },
+                {
+                  "name": "Energy in Collisions",
+                  "objectives": [
+                    "Predict how energy changes when objects collide",
+                    "Ask questions about what happens in a collision"
+                  ]
+                },
+                {
+                  "name": "Energy from Natural Resources",
+                  "objectives": [
+                    "Describe how energy and fuels come from natural resources",
+                    "Tell how using resources affects the environment"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Waves",
+          "lessons": [
+            {
+              "name": "Waves and Light",
+              "topics": [
+                {
+                  "name": "Wave Patterns",
+                  "objectives": [
+                    "Describe waves by their amplitude and wavelength",
+                    "Tell that waves can make objects move"
+                  ]
+                },
+                {
+                  "name": "Light Reflecting So We See",
+                  "objectives": [
+                    "Explain that light reflecting off objects and entering the eye lets us see",
+                    "Draw a model of light traveling from an object to the eye"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Earth's Systems",
+          "lessons": [
+            {
+              "name": "Shaping the Land",
+              "topics": [
+                {
+                  "name": "Rock Layers and Fossils Show Change",
+                  "objectives": [
+                    "Use rock layers and fossils to explain how a landscape changed",
+                    "Tell that lower layers are usually older"
+                  ]
+                },
+                {
+                  "name": "Weathering and Erosion",
+                  "objectives": [
+                    "Explain how water, ice, wind, and plants weather and erode land",
+                    "Measure how fast water moves sediment"
+                  ]
+                },
+                {
+                  "name": "Reducing Natural Hazards",
+                  "objectives": [
+                    "Describe hazards such as earthquakes, floods, and volcanoes",
+                    "Compare solutions that reduce their impact on people"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grade 5",
+      "level": 5,
+      "units": [
+        {
+          "name": "Structure and Properties of Matter",
+          "lessons": [
+            {
+              "name": "Matter",
+              "topics": [
+                {
+                  "name": "Particles Too Small to See",
+                  "objectives": [
+                    "Model matter as made of particles too small to be seen",
+                    "Explain evidence such as dissolving sugar or inflating a balloon"
+                  ]
+                },
+                {
+                  "name": "Conservation of Weight",
+                  "objectives": [
+                    "Show that total weight stays the same when matter changes",
+                    "Weigh substances before and after mixing, heating, or cooling"
+                  ]
+                },
+                {
+                  "name": "Identifying Materials by Their Properties",
+                  "objectives": [
+                    "Measure properties such as color, hardness, and conductivity",
+                    "Identify materials using their properties"
+                  ]
+                },
+                {
+                  "name": "Mixing Substances to Make New Ones",
+                  "objectives": [
+                    "Investigate whether mixing two substances makes a new substance",
+                    "Tell a mixture from a chemical change"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Matter and Energy in Ecosystems",
+          "lessons": [
+            {
+              "name": "Ecosystems",
+              "topics": [
+                {
+                  "name": "Plants Get What They Need from Air and Water",
+                  "objectives": [
+                    "Explain that plants get the materials for growth mainly from air and water",
+                    "Support the idea with evidence from experiments"
+                  ]
+                },
+                {
+                  "name": "Energy in Food Comes from the Sun",
+                  "objectives": [
+                    "Explain that the energy in animals' food was once energy from the sun",
+                    "Trace energy from the sun through a plant to an animal"
+                  ]
+                },
+                {
+                  "name": "Food Webs and Decomposers",
+                  "objectives": [
+                    "Model how matter moves among plants, animals, decomposers, and the environment",
+                    "Explain the role of decomposers"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Earth's Systems",
+          "lessons": [
+            {
+              "name": "Earth's Spheres",
+              "topics": [
+                {
+                  "name": "Geosphere, Biosphere, Hydrosphere, and Atmosphere",
+                  "objectives": [
+                    "Describe Earth's four major systems",
+                    "Give examples of how they interact"
+                  ]
+                },
+                {
+                  "name": "Earth's Water",
+                  "objectives": [
+                    "Graph the amounts of salt water and fresh water on Earth",
+                    "Tell where fresh water is found"
+                  ]
+                },
+                {
+                  "name": "Protecting Earth's Resources",
+                  "objectives": [
+                    "Find ways communities protect Earth's resources and environment",
+                    "Share an idea using science"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Space Systems",
+          "lessons": [
+            {
+              "name": "Stars and the Solar System",
+              "topics": [
+                {
+                  "name": "Gravity Pulls Objects Down",
+                  "objectives": [
+                    "Show that Earth's gravity pulls objects toward the planet's center",
+                    "Explain why dropped objects fall"
+                  ]
+                },
+                {
+                  "name": "The Sun and Other Stars",
+                  "objectives": [
+                    "Explain that the sun looks brighter than other stars because it is closer",
+                    "Compare stars by their distance from Earth"
+                  ]
+                },
+                {
+                  "name": "Shadows and the Night Sky",
+                  "objectives": [
+                    "Show daily changes in shadows and day and night",
+                    "Describe how the stars we see change with the seasons"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

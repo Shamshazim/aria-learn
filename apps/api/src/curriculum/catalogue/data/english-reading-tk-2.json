@@ -1,0 +1,527 @@
+{
+  "subject": "English Reading",
+  "grades": [
+    {
+      "name": "Transitional Kindergarten",
+      "level": "TK",
+      "units": [
+        {
+          "name": "Concepts of Print",
+          "lessons": [
+            {
+              "name": "Books and Print",
+              "topics": [
+                {
+                  "name": "Holding a Book and Turning Pages",
+                  "objectives": [
+                    "Hold a book the right way up",
+                    "Turn pages one at a time from front to back"
+                  ]
+                },
+                {
+                  "name": "Print Carries Meaning",
+                  "objectives": [
+                    "Tell that the words on a page tell the story",
+                    "Point to words while an adult reads"
+                  ]
+                },
+                {
+                  "name": "Recognizing My Name in Print",
+                  "objectives": ["Find my name among other names", "Name some letters in my name"]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Phonological Awareness",
+          "lessons": [
+            {
+              "name": "Hearing Sounds",
+              "topics": [
+                {
+                  "name": "Rhyming Words",
+                  "objectives": [
+                    "Tell whether two words rhyme",
+                    "Join in with rhymes in songs and poems"
+                  ]
+                },
+                {
+                  "name": "Clapping Syllables",
+                  "objectives": ["Clap the parts in a spoken word", "Count the claps in my name"]
+                },
+                {
+                  "name": "Same Beginning Sound",
+                  "objectives": [
+                    "Tell whether two words start with the same sound",
+                    "Name a word that starts like my name"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Alphabet Knowledge",
+          "lessons": [
+            {
+              "name": "Letters",
+              "topics": [
+                {
+                  "name": "Recognizing Letters",
+                  "objectives": [
+                    "Name ten or more letters of the alphabet",
+                    "Point to a letter when it is named"
+                  ]
+                },
+                {
+                  "name": "Letters Make Sounds",
+                  "objectives": [
+                    "Match some letters to their sounds",
+                    "Say the sound for the first letter of my name"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Listening to Stories",
+          "lessons": [
+            {
+              "name": "Story Talk",
+              "topics": [
+                {
+                  "name": "Retelling a Familiar Story",
+                  "objectives": [
+                    "Retell a favorite story with pictures as help",
+                    "Name the characters in a story"
+                  ]
+                },
+                {
+                  "name": "Answering Questions About a Story",
+                  "objectives": [
+                    "Answer who, what, and where questions about a story",
+                    "Tell what I liked about a story"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kindergarten",
+      "level": "K",
+      "units": [
+        {
+          "name": "Foundational Skills",
+          "lessons": [
+            {
+              "name": "Print Concepts",
+              "topics": [
+                {
+                  "name": "Reading Left to Right, Top to Bottom",
+                  "objectives": [
+                    "Follow words from left to right and top to bottom",
+                    "Return to the start of the next line"
+                  ]
+                },
+                {
+                  "name": "Words Are Separated by Spaces",
+                  "objectives": [
+                    "Tell that spoken words are written with spaces between them",
+                    "Count the words in a short printed sentence"
+                  ]
+                },
+                {
+                  "name": "Naming All Letters",
+                  "objectives": [
+                    "Name all uppercase and lowercase letters",
+                    "Match uppercase letters to lowercase letters"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Phonological Awareness",
+              "topics": [
+                {
+                  "name": "Producing Rhymes",
+                  "objectives": [
+                    "Recognize rhyming words",
+                    "Say a word that rhymes with a given word"
+                  ]
+                },
+                {
+                  "name": "Blending and Segmenting Syllables",
+                  "objectives": [
+                    "Blend syllables into a spoken word",
+                    "Break a spoken word into syllables"
+                  ]
+                },
+                {
+                  "name": "Isolating Sounds in CVC Words",
+                  "objectives": [
+                    "Say the first, middle, and last sounds in a three-sound word",
+                    "Change one sound to make a new word"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Phonics and Word Recognition",
+              "topics": [
+                {
+                  "name": "Letter-Sound Correspondence",
+                  "objectives": [
+                    "Say the most common sound for each consonant",
+                    "Say the short sound for each of the five vowels"
+                  ]
+                },
+                {
+                  "name": "Reading CVC Words",
+                  "objectives": [
+                    "Blend sounds to read consonant-vowel-consonant words",
+                    "Read simple words in sentences"
+                  ]
+                },
+                {
+                  "name": "Reading Common Sight Words",
+                  "objectives": [
+                    "Read common high-frequency words by sight",
+                    "Find sight words in a book"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Literature",
+          "lessons": [
+            {
+              "name": "Stories",
+              "topics": [
+                {
+                  "name": "Characters, Setting, and Major Events",
+                  "objectives": [
+                    "Name the characters and setting in a story",
+                    "Tell the major events in a story"
+                  ]
+                },
+                {
+                  "name": "Retelling Stories with Key Details",
+                  "objectives": [
+                    "Retell a familiar story with key details",
+                    "Ask and answer questions about a story"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Informational Text",
+          "lessons": [
+            {
+              "name": "Learning from Text",
+              "topics": [
+                {
+                  "name": "Main Topic and Key Details",
+                  "objectives": [
+                    "Name the main topic of a text",
+                    "Retell key details from the text"
+                  ]
+                },
+                {
+                  "name": "Asking and Answering Questions",
+                  "objectives": [
+                    "Ask questions about a text with help",
+                    "Answer questions using the words and pictures"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grade 1",
+      "level": 1,
+      "units": [
+        {
+          "name": "Foundational Skills",
+          "lessons": [
+            {
+              "name": "Phonics",
+              "topics": [
+                {
+                  "name": "Consonant Digraphs",
+                  "objectives": [
+                    "Read words with sh, ch, th, wh, and ck",
+                    "Write the sound each digraph makes"
+                  ]
+                },
+                {
+                  "name": "Long Vowels with Final E",
+                  "objectives": [
+                    "Read words with a silent e at the end",
+                    "Tell how the final e changes the vowel sound"
+                  ]
+                },
+                {
+                  "name": "Vowel Teams",
+                  "objectives": [
+                    "Read words with common vowel teams such as ee, ea, ai, and oa",
+                    "Use vowel teams to sound out new words"
+                  ]
+                },
+                {
+                  "name": "Two-Syllable Words",
+                  "objectives": [
+                    "Break two-syllable words into parts",
+                    "Read two-syllable words in sentences"
+                  ]
+                },
+                {
+                  "name": "Inflectional Endings",
+                  "objectives": [
+                    "Read words with -s, -ed, and -ing",
+                    "Tell how an ending changes a word's meaning"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Fluency",
+              "topics": [
+                {
+                  "name": "Reading Grade-Level Text Aloud",
+                  "objectives": [
+                    "Read grade-level text with accuracy",
+                    "Read with expression and at a steady pace"
+                  ]
+                },
+                {
+                  "name": "Using Context to Self-Correct",
+                  "objectives": ["Notice when a word does not make sense", "Reread to fix a word"]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Literature",
+          "lessons": [
+            {
+              "name": "Stories and Poems",
+              "topics": [
+                {
+                  "name": "Retelling with the Central Message",
+                  "objectives": [
+                    "Retell a story with key details",
+                    "Tell the lesson or message of a story"
+                  ]
+                },
+                {
+                  "name": "Describing Characters, Settings, and Events",
+                  "objectives": [
+                    "Describe characters using key details",
+                    "Describe the setting and major events"
+                  ]
+                },
+                {
+                  "name": "Words That Suggest Feelings",
+                  "objectives": [
+                    "Find words in stories and poems that show feelings",
+                    "Tell how a character feels and why"
+                  ]
+                },
+                {
+                  "name": "Who Is Telling the Story",
+                  "objectives": [
+                    "Tell who is telling the story at different points",
+                    "Use clues in the text to identify the narrator"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Informational Text",
+          "lessons": [
+            {
+              "name": "Reading to Learn",
+              "topics": [
+                {
+                  "name": "Main Topic and Key Details",
+                  "objectives": [
+                    "Name the main topic of a text",
+                    "Retell key details that support it"
+                  ]
+                },
+                {
+                  "name": "Text Features",
+                  "objectives": [
+                    "Use headings, tables of contents, and glossaries",
+                    "Find facts using text features"
+                  ]
+                },
+                {
+                  "name": "Pictures and Words Together",
+                  "objectives": [
+                    "Use pictures and details to describe key ideas",
+                    "Tell what a picture adds to the words"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grade 2",
+      "level": 2,
+      "units": [
+        {
+          "name": "Foundational Skills",
+          "lessons": [
+            {
+              "name": "Phonics",
+              "topics": [
+                {
+                  "name": "Long and Short Vowels in One-Syllable Words",
+                  "objectives": [
+                    "Tell long from short vowels in regular words",
+                    "Read one-syllable words with long and short vowels"
+                  ]
+                },
+                {
+                  "name": "Common Vowel Teams",
+                  "objectives": [
+                    "Read words with more vowel teams such as oo, ou, and ow",
+                    "Spell words with common vowel teams"
+                  ]
+                },
+                {
+                  "name": "Two-Syllable Words with Long Vowels",
+                  "objectives": [
+                    "Read two-syllable words with long vowels",
+                    "Break longer words into syllables to read them"
+                  ]
+                },
+                {
+                  "name": "Prefixes and Suffixes",
+                  "objectives": [
+                    "Read words with common prefixes and suffixes",
+                    "Tell how a prefix or suffix changes meaning"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Fluency",
+              "topics": [
+                {
+                  "name": "Reading with Accuracy and Expression",
+                  "objectives": [
+                    "Read grade-level text with purpose and understanding",
+                    "Read aloud with accuracy, good pace, and expression"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Literature",
+          "lessons": [
+            {
+              "name": "Stories",
+              "topics": [
+                {
+                  "name": "Who, What, Where, When, Why, and How",
+                  "objectives": [
+                    "Ask and answer questions about key details in a story",
+                    "Use the text to answer questions"
+                  ]
+                },
+                {
+                  "name": "Fables and Folktales: The Central Message",
+                  "objectives": [
+                    "Retell fables and folktales from many cultures",
+                    "Tell the central message or lesson"
+                  ]
+                },
+                {
+                  "name": "How Characters Respond to Challenges",
+                  "objectives": [
+                    "Describe how characters react to major events",
+                    "Tell how a character changes"
+                  ]
+                },
+                {
+                  "name": "Story Structure: Beginning, Middle, and End",
+                  "objectives": [
+                    "Describe the beginning of a story",
+                    "Tell how the ending finishes the action"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Informational Text",
+          "lessons": [
+            {
+              "name": "Reading to Learn",
+              "topics": [
+                {
+                  "name": "Main Topic of a Multiparagraph Text",
+                  "objectives": [
+                    "Name the main topic of a text with several paragraphs",
+                    "Tell the focus of each paragraph"
+                  ]
+                },
+                {
+                  "name": "Connecting Events, Ideas, or Steps",
+                  "objectives": [
+                    "Describe how historical events, scientific ideas, or steps connect",
+                    "Put the steps of a process in order"
+                  ]
+                },
+                {
+                  "name": "Text Features to Locate Facts",
+                  "objectives": [
+                    "Use captions, bold print, and indexes to find facts",
+                    "Locate key information quickly"
+                  ]
+                },
+                {
+                  "name": "The Author's Purpose",
+                  "objectives": [
+                    "Tell what the author wants to answer, explain, or describe",
+                    "Find the main purpose of a text"
+                  ]
+                },
+                {
+                  "name": "Comparing Two Texts on the Same Topic",
+                  "objectives": [
+                    "Compare the most important points in two texts",
+                    "Tell how two texts on one topic are different"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

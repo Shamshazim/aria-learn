@@ -1,0 +1,425 @@
+{
+  "subject": "History-Social Science",
+  "grades": [
+    {
+      "name": "Grade 3",
+      "level": 3,
+      "units": [
+        {
+          "name": "The Geography of Our Region",
+          "lessons": [
+            {
+              "name": "Land and Water",
+              "topics": [
+                {
+                  "name": "Physical Features of Our Region",
+                  "objectives": [
+                    "Identify mountains, rivers, valleys, and coastlines in our region",
+                    "Use maps to locate local landforms"
+                  ]
+                },
+                {
+                  "name": "How People Change the Land",
+                  "objectives": [
+                    "Describe how people have changed the land over time",
+                    "Give examples such as farms, roads, and dams"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "American Indians of the Region",
+          "lessons": [
+            {
+              "name": "First Peoples",
+              "topics": [
+                {
+                  "name": "American Indian Nations of Our Region",
+                  "objectives": [
+                    "Name the American Indian nations of our region",
+                    "Describe their homes, food, and clothing"
+                  ]
+                },
+                {
+                  "name": "How Local Tribes Used the Land",
+                  "objectives": [
+                    "Explain how tribes used local resources",
+                    "Describe how they adapted to the environment"
+                  ]
+                },
+                {
+                  "name": "Oral Traditions and Customs",
+                  "objectives": [
+                    "Describe the oral histories and customs of local tribes",
+                    "Explain why stories are passed down"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Local History",
+          "lessons": [
+            {
+              "name": "Changes Over Time",
+              "topics": [
+                {
+                  "name": "Explorers, Settlers, and Newcomers",
+                  "objectives": [
+                    "Trace how explorers, settlers, and immigrants came to our region",
+                    "Tell how each group changed the area"
+                  ]
+                },
+                {
+                  "name": "How Our Community Changed",
+                  "objectives": [
+                    "Compare our community long ago with today",
+                    "Use primary sources to learn about local history"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Citizenship and Government",
+          "lessons": [
+            {
+              "name": "Government",
+              "topics": [
+                {
+                  "name": "Why We Have Rules and Laws",
+                  "objectives": [
+                    "Explain why rules and laws are needed",
+                    "Tell what makes a good citizen"
+                  ]
+                },
+                {
+                  "name": "The Three Branches of Government",
+                  "objectives": [
+                    "Name the three branches of government",
+                    "Tell what each branch does"
+                  ]
+                },
+                {
+                  "name": "Local Government",
+                  "objectives": [
+                    "Describe the structure of city and county government",
+                    "Tell how local leaders are chosen"
+                  ]
+                },
+                {
+                  "name": "Leaders Who Made a Difference",
+                  "objectives": [
+                    "Learn about people who worked for justice and fairness",
+                    "Tell how one leader improved people's lives"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "The Local Economy",
+          "lessons": [
+            {
+              "name": "Economy",
+              "topics": [
+                {
+                  "name": "Local Businesses and Jobs",
+                  "objectives": [
+                    "Describe the businesses and jobs in our region",
+                    "Explain how people earn and spend money"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grade 4",
+      "level": 4,
+      "units": [
+        {
+          "name": "California's Geography",
+          "lessons": [
+            {
+              "name": "Regions",
+              "topics": [
+                {
+                  "name": "California's Regions",
+                  "objectives": [
+                    "Describe the coast, mountains, valleys, and deserts of California",
+                    "Explain how geography affects where people live"
+                  ]
+                },
+                {
+                  "name": "Maps of California",
+                  "objectives": [
+                    "Locate cities, rivers, and landforms on a map of California",
+                    "Use latitude and longitude to find places"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "California Indians",
+          "lessons": [
+            {
+              "name": "First Peoples",
+              "topics": [
+                {
+                  "name": "Life of California Indians",
+                  "objectives": [
+                    "Describe how California Indians used local resources",
+                    "Compare the ways of life of different nations"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Spanish and Mexican California",
+          "lessons": [
+            {
+              "name": "Explorers, Missions, and Ranchos",
+              "topics": [
+                {
+                  "name": "Spanish Explorers",
+                  "objectives": [
+                    "Name explorers who sailed to California",
+                    "Explain why Spain explored the Pacific coast"
+                  ]
+                },
+                {
+                  "name": "The Missions",
+                  "objectives": [
+                    "Describe how the missions were built and run",
+                    "Explain the missions' effects on California Indians"
+                  ]
+                },
+                {
+                  "name": "Mexican Rule and Ranchos",
+                  "objectives": [
+                    "Describe California under Mexican rule",
+                    "Explain life on the ranchos"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "The Gold Rush and Statehood",
+          "lessons": [
+            {
+              "name": "Becoming a State",
+              "topics": [
+                {
+                  "name": "The Gold Rush",
+                  "objectives": [
+                    "Explain how the discovery of gold changed California",
+                    "Describe the journeys of people who came to find gold"
+                  ]
+                },
+                {
+                  "name": "Statehood",
+                  "objectives": [
+                    "Explain how California became the 31st state",
+                    "Describe the state's first constitution"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Growth and Change",
+          "lessons": [
+            {
+              "name": "Modern California",
+              "topics": [
+                {
+                  "name": "The Transcontinental Railroad",
+                  "objectives": [
+                    "Explain how the railroad connected California to the rest of the country",
+                    "Describe the workers who built it"
+                  ]
+                },
+                {
+                  "name": "Immigration and Agriculture",
+                  "objectives": [
+                    "Describe how immigrants shaped California",
+                    "Explain the growth of farming in California"
+                  ]
+                },
+                {
+                  "name": "Water and Growth in the Twentieth Century",
+                  "objectives": [
+                    "Explain how water projects allowed cities and farms to grow",
+                    "Describe the effects on people and the environment"
+                  ]
+                },
+                {
+                  "name": "California's Government",
+                  "objectives": [
+                    "Name the three branches of California's government",
+                    "Compare state and local government"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grade 5",
+      "level": 5,
+      "units": [
+        {
+          "name": "Early Peoples and Exploration",
+          "lessons": [
+            {
+              "name": "Before 1500",
+              "topics": [
+                {
+                  "name": "Major American Indian Nations",
+                  "objectives": [
+                    "Describe the major American Indian nations and how they lived",
+                    "Compare their ways of life in different regions"
+                  ]
+                },
+                {
+                  "name": "European Explorers",
+                  "objectives": [
+                    "Name explorers and the routes they took",
+                    "Explain why Europeans explored the Americas"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Colonial America",
+          "lessons": [
+            {
+              "name": "The Colonies",
+              "topics": [
+                {
+                  "name": "Colonists and American Indians",
+                  "objectives": [
+                    "Describe cooperation and conflict among colonists and American Indians",
+                    "Explain how trade and land led to conflict"
+                  ]
+                },
+                {
+                  "name": "Life in the Colonies",
+                  "objectives": [
+                    "Compare the New England, Middle, and Southern colonies",
+                    "Describe daily life and work in the colonies"
+                  ]
+                },
+                {
+                  "name": "Slavery in Colonial America",
+                  "objectives": [
+                    "Explain how slavery began and grew in the colonies",
+                    "Describe the lives of enslaved people"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "The American Revolution",
+          "lessons": [
+            {
+              "name": "Revolution",
+              "topics": [
+                {
+                  "name": "Causes of the Revolution",
+                  "objectives": [
+                    "Explain how taxes and laws led to conflict with Britain",
+                    "Describe events such as the Boston Tea Party"
+                  ]
+                },
+                {
+                  "name": "The Declaration of Independence",
+                  "objectives": [
+                    "Explain the main ideas of the Declaration of Independence",
+                    "Tell why it matters today"
+                  ]
+                },
+                {
+                  "name": "Key People and Events of the War",
+                  "objectives": [
+                    "Name key leaders and battles of the war",
+                    "Explain how the colonies won independence"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "A New Nation",
+          "lessons": [
+            {
+              "name": "Government",
+              "topics": [
+                {
+                  "name": "The Constitution and the Bill of Rights",
+                  "objectives": [
+                    "Explain why the Constitution was written",
+                    "Name rights protected by the Bill of Rights"
+                  ]
+                },
+                {
+                  "name": "Three Branches and Checks and Balances",
+                  "objectives": [
+                    "Describe the three branches of government",
+                    "Explain how checks and balances limit power"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Westward Expansion",
+          "lessons": [
+            {
+              "name": "Growth",
+              "topics": [
+                {
+                  "name": "Settlers Move West",
+                  "objectives": [
+                    "Describe the routes and reasons for moving west",
+                    "Explain the effects on American Indians"
+                  ]
+                },
+                {
+                  "name": "States and Capitals",
+                  "objectives": [
+                    "Name the 50 states and their capitals",
+                    "Locate the states on a map"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
