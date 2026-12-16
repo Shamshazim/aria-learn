@@ -14,7 +14,7 @@ import {
   type TurnResponse,
 } from '@aria/shared';
 
-import { createAiClient, type SpendService } from '@/ai';
+import { createAiClient, createGatedStreamer, type SpendService } from '@/ai';
 import type { LlmProvider, LlmRequest, LlmResponse } from '@/ai/provider';
 import { createApp } from '@/app';
 import { loadConfig } from '@/config';
@@ -22,8 +22,12 @@ import type { IdGenerator } from '@/lib/ids';
 import { createLogger } from '@/lib/logger';
 import { createMetrics } from '@/observability/metrics';
 import { createPhase1Runtime } from '@/phase1/runtime';
+import type { QualityGate } from '@/quality';
+import { createIdempotencyRepository } from '@/repositories/idempotency.repository';
 import { createParentRepository } from '@/repositories/parent.repository';
+import { createPostgresRateLimitStore } from '@/repositories/rate-limit.repository';
 import { createStudentRepository } from '@/repositories/student.repository';
+import { createSegmentBus } from '@/services/content/segment-bus';
 import { parseEnvelope } from '@/testing/envelope';
 
 import { databaseUrl } from './db.harness';
@@ -37,6 +41,7 @@ export async function createPhase1Fixture(
   database: TestDatabase,
   grade: Grade,
   ids: IdGenerator,
+  options: Readonly<{ browser?: boolean }> = {},
 ): Promise<Phase1Fixture> {
   const clock = mutableClock(START);
   const parents = createParentRepository({ db: database.pool, ids });
@@ -63,9 +68,11 @@ export async function createPhase1Fixture(
   const logger = createLogger({ level: 'silent' });
   const background = trackedBackgroundTasks();
   const metrics = createMetrics();
+  const provider = recordedProvider();
+  const browser = options.browser === true;
   const phase1 = await createPhase1Runtime({
     pool: database.pool,
-    ai: createAiClient({ provider: recordedProvider(), accounting: spend, now: () => 0 }),
+    ai: createAiClient({ provider, accounting: spend, now: () => 0 }),
     spend,
     config,
     ids,
@@ -73,13 +80,41 @@ export async function createPhase1Fixture(
     logger,
     metrics,
     scheduleBackground: background.schedule,
+    ...(browser ? browserStreaming(provider, spend) : {}),
   });
   return {
-    app: createApp({ config, logger, clock, ids, student: phase1.student }),
+    app: createApp({
+      config,
+      logger,
+      clock,
+      ids,
+      student: phase1.student,
+      ...(browser ? browserReplay(database) : {}),
+    }),
     studentId: student.id,
     ids,
     clock,
     waitForBackground: background.wait,
+  };
+}
+
+/**
+ * P2H-07: what lets a turn stream, built as `server.compose.ts` builds it. The browser wiring is
+ * off unless a test asks for it, so the Phase 1 tests keep their plain JSON turns.
+ */
+function browserStreaming(provider: LlmProvider, spend: SpendService) {
+  return {
+    gatedStreamer: (gate: QualityGate) =>
+      createGatedStreamer({ provider, gate, now: () => 0, callNow: () => 0, accounting: spend }),
+    segments: createSegmentBus(),
+  };
+}
+
+/** X-05: a write needs an idempotency key, and a turn has a rate limit, as in production. */
+function browserReplay(database: TestDatabase) {
+  return {
+    idempotency: createIdempotencyRepository(database.pool),
+    rateLimitStore: createPostgresRateLimitStore(database.pool),
   };
 }
 
@@ -211,10 +246,19 @@ function recordedProvider(): LlmProvider {
   return {
     complete,
     stream: async function* (input) {
+      if (input.accounting?.promptName === 'respond-stream') {
+        // Aria's own words arrive in pieces that do not line up with sentences, as a model's do.
+        for (const text of STREAMED_WORDS) yield { kind: 'text', text } as const;
+        yield { kind: 'complete', response: { ...recorded(STREAMED_WORDS.join('')) } } as const;
+        return;
+      }
       yield { kind: 'complete', response: await complete(input) } as const;
     },
   };
 }
+
+/** What the recorded model says when a turn is streamed; two sentences, split mid-word. */
+export const STREAMED_WORDS = ['Look at the fo', 'ur. Count three', ' more.'] as const;
 
 function responseFor(request: LlmRequest): LlmResponse {
   const name = request.accounting?.promptName;
@@ -232,8 +276,12 @@ function responseFor(request: LlmRequest): LlmResponse {
           : name === 'hint'
             ? { hint: 'Look and count again.' }
             : { verdict: 'safe' };
+  return recorded(JSON.stringify(data));
+}
+
+function recorded(text: string): LlmResponse {
   return {
-    text: JSON.stringify(data),
+    text,
     endpointName: 'recorded',
     model: 'recorded',
     tokensIn: 0,
