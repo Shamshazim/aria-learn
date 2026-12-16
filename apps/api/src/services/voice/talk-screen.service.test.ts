@@ -32,7 +32,12 @@ function service() {
     events: {
       append: vi.fn((input: NewSessionEvent) => {
         appended.push(input);
-        return Promise.resolve({ ...input, id: 'e', seq: appended.length, at: NOW } as SessionEventRecord);
+        return Promise.resolve({
+          ...input,
+          id: 'e',
+          seq: appended.length,
+          at: NOW,
+        } as SessionEventRecord);
       }),
     },
     outbox: {
@@ -60,7 +65,11 @@ describe('the screen of a session where Aria talks', () => {
     expect(move.kind).toBe('SHOW');
     expect(move.expects).toBe('text');
     expect(move.display).toEqual([
-      { type: 'workpad', mode: 'answer', prompt: 'Write two sentences about your favourite animal.' },
+      {
+        type: 'workpad',
+        mode: 'answer',
+        prompt: 'Write two sentences about your favourite animal.',
+      },
     ]);
     expect(move.serverSeq).toBe(7);
     expect(move.speech).toBeNull();

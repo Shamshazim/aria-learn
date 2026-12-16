@@ -224,4 +224,3 @@ function consentBody() {
     verificationReference: 'verified-parent-consent-1',
   };
 }
-

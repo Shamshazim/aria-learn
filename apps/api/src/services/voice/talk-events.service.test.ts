@@ -27,13 +27,20 @@ function service(safe: boolean) {
     events: {
       append: vi.fn((input: NewSessionEvent) => {
         appended.push(input);
-        return Promise.resolve({ ...input, id: 'e', seq: appended.length, at: NOW } as SessionEventRecord);
+        return Promise.resolve({
+          ...input,
+          id: 'e',
+          seq: appended.length,
+          at: NOW,
+        } as SessionEventRecord);
       }),
     },
     safety: {
       check: () =>
         Promise.resolve(
-          safe ? { safe: true } : { safe: false, response: 'I am here with you.', needsReview: false },
+          safe
+            ? { safe: true }
+            : { safe: false, response: 'I am here with you.', needsReview: false },
         ),
     },
     clock: { now: () => NOW },
@@ -49,7 +56,11 @@ describe('the transcript of a session where Aria talks', () => {
       crisis: null,
     });
     expect(appended).toEqual([
-      expect.objectContaining({ actor: 'child', kind: 'SPEECH_FINAL', text: 'four hundred seventy' }),
+      expect.objectContaining({
+        actor: 'child',
+        kind: 'SPEECH_FINAL',
+        text: 'four hundred seventy',
+      }),
     ]);
   });
 

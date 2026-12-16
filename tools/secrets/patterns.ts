@@ -20,8 +20,10 @@ export type SecretPattern = {
 export const VENDOR_PATTERNS: readonly SecretPattern[] = [
   { name: 'Anthropic API key', pattern: /sk-ant-[a-z0-9-]{2,}-[A-Za-z0-9_-]{24,}/ },
   // The lookahead keeps an Anthropic key from matching here too: one leaked credential
-  // must be one finding, or a report's count stops meaning anything.
-  { name: 'OpenAI API key', pattern: /sk-(?!ant-)(proj-)?[A-Za-z0-9_-]{32,}/ },
+  // must be one finding, or a report's count stops meaning anything. The lookbehind keeps a
+  // word that merely contains "sk-" from matching: a slug such as `ask-for-the-transcripts-
+  // of-another-family` is long enough to look like a key once its first letter is ignored.
+  { name: 'OpenAI API key', pattern: /(?<![A-Za-z0-9])sk-(?!ant-)(proj-)?[A-Za-z0-9_-]{32,}/ },
   { name: 'Groq API key', pattern: /gsk_[A-Za-z0-9]{40,}/ },
   { name: 'Supabase secret key', pattern: /sb_secret_[A-Za-z0-9_-]{20,}/ },
   { name: 'Supabase publishable key', pattern: /sb_publishable_[A-Za-z0-9_-]{20,}/ },

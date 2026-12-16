@@ -40,7 +40,9 @@ export function createVoiceTalkControllers(deps: {
     brief: async (request: Request, response: Response<ApiResponse<VoiceBrief>>) => {
       const { id } = realtimeParamsSchema.parse(request.validated?.params);
       const { connectionEpoch } = workerBriefQuerySchema.parse(request.validated?.query);
-      response.status(200).json({ data: voiceBriefSchema.parse(await deps.brief(id, connectionEpoch)) });
+      response
+        .status(200)
+        .json({ data: voiceBriefSchema.parse(await deps.brief(id, connectionEpoch)) });
     },
     heard: async (request: Request, response: Response<ApiResponse<VoiceHeardResponse>>) => {
       const { id } = realtimeParamsSchema.parse(request.validated?.params);

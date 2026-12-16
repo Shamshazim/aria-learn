@@ -208,6 +208,10 @@ async function generatePrompted(
 
 function sameItem(left: string, right: string): boolean {
   const normalise = (text: string): string =>
-    text.toLowerCase().replaceAll(/[^a-z0-9]+/gu, ' ').trim().slice(0, AVOID_PROMPT_CHARS);
+    text
+      .toLowerCase()
+      .replaceAll(/[^a-z0-9]+/gu, ' ')
+      .trim()
+      .slice(0, AVOID_PROMPT_CHARS);
   return normalise(left) === normalise(right);
 }

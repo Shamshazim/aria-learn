@@ -44,7 +44,12 @@ function talkControllers() {
           objectives: ['Round to the nearest ten'],
         },
         note: null,
-        openQuestion: { id: `${sessionId}-ask`, prompt: 'Round 468.', answerKey: '470', options: [] },
+        openQuestion: {
+          id: `${sessionId}-ask`,
+          prompt: 'Round 468.',
+          answerKey: '470',
+          options: [],
+        },
         memory: [],
         minutesLeft: 12,
       }),
@@ -52,7 +57,9 @@ function talkControllers() {
       heard: (_sessionId, _epoch, text) =>
         Promise.resolve({ crisis: text.includes('hurt myself') ? { say: 'I am here.' } : null }),
       spoken: (_sessionId, _epoch, text) =>
-        Promise.resolve({ verdict: text.includes('weapon') ? ('unsafe' as const) : ('ok' as const) }),
+        Promise.resolve({
+          verdict: text.includes('weapon') ? ('unsafe' as const) : ('ok' as const),
+        }),
     },
     screen: (sessionId, body) =>
       Promise.resolve(
@@ -62,7 +69,10 @@ function talkControllers() {
           protocolVersion: PROTOCOL_VERSION,
           kind: 'SHOW',
           speech: null,
-          display: body.surface === 'writing' ? [{ type: 'workpad', mode: 'answer', prompt: body.text }] : [],
+          display:
+            body.surface === 'writing'
+              ? [{ type: 'workpad', mode: 'answer', prompt: body.text }]
+              : [],
           expects: body.surface === 'writing' ? 'text' : 'none',
           serverSeq: 3,
         }),
