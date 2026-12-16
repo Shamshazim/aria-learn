@@ -94,27 +94,51 @@ suite('A streamed turn, as the browser sends it', () => {
     expect(retry.status).toBe(200);
   });
 
-  // KNOWN BUG, kept failing on purpose. A stream has no body for the idempotency layer to
-  // replay, so the claim is released and the same request, sent again, runs the turn again:
-  // one tap of "I'm confused" climbs the ladder twice, and one answer would be graded twice.
-  // The browser makes a new event per attempt, so this is a proxy or network duplicate, not a
-  // retry button. When it is fixed this test fails — drop `.fails` then.
-  it.fails('applies a streamed turn once, however many times it arrives', async () => {
+  it('applies a turn once however often it arrives, and answers the copy with the same moves', async () => {
     const fixture = await createPhase1Fixture(database, '4', sequentialUuids(), { browser: true });
     const sessionId = (await startSession(fixture)).session.sessionId;
     const key = randomUUID();
     const body = confusedTurn(fixture, sessionId);
-    await streamTurn(fixture, sessionId, key, body).expect(200);
-    await streamTurn(fixture, sessionId, key, body);
+    const first = await streamTurn(fixture, sessionId, key, body).expect(200);
 
-    const confusions = await database.pool.query<{ count: number }>(
-      `SELECT COUNT(*)::int AS count FROM session_event
-       WHERE session_id = $1 AND actor = 'child' AND kind = 'CONFUSED'`,
-      [sessionId],
+    const copy = await streamTurn(fixture, sessionId, key, body).expect(200);
+
+    expect(closingMoves(copy)).toEqual(closingMoves(first));
+    expect(closingMoves(first).map((move) => move.kind)).toContain('HINT');
+    expect(await confusions(database, sessionId)).toBe(1);
+  });
+
+  it('still runs a new tap that reuses an old id, as a reloaded page can', async () => {
+    const fixture = await createPhase1Fixture(database, '4', sequentialUuids(), { browser: true });
+    const sessionId = (await startSession(fixture)).session.sessionId;
+    const body = confusedTurn(fixture, sessionId);
+    await streamTurn(fixture, sessionId, randomUUID(), body).expect(200);
+    fixture.clock.advance(60_000);
+    const event = { ...(body.event as object), at: fixture.clock.now().toISOString() };
+
+    const later = await streamTurn(fixture, sessionId, randomUUID(), { ...body, event }).expect(
+      200,
     );
-    expect(confusions.rows[0]?.count).toBe(1);
+
+    expect(closingMoves(later).map((move) => move.kind)).toContain('RETEACH');
+    expect(await confusions(database, sessionId)).toBe(2);
   });
 });
+
+async function confusions(database: TestDatabase, sessionId: string): Promise<number | undefined> {
+  const result = await database.pool.query<{ count: number }>(
+    `SELECT COUNT(*)::int AS count FROM session_event
+     WHERE session_id = $1 AND actor = 'child' AND kind = 'CONFUSED'`,
+    [sessionId],
+  );
+  return result.rows[0]?.count;
+}
+
+function closingMoves(response: Response) {
+  const closing = framesOf(response).at(-1);
+  if (closing?.kind !== 'TURN_MOVES') throw new Error('The stream did not end with the turn');
+  return closing.turn.moves;
+}
 
 async function startSession(fixture: Phase1Fixture): Promise<SessionStartResponse> {
   const response = await request(fixture.app)

@@ -29,6 +29,7 @@ import { createResumeService } from '@/services/session/resume.service';
 import { createSessionService } from '@/services/session/session.service';
 import { createTurnTimingService } from '@/services/telemetry/turn-timing.service';
 import type { createCrisisTurnService } from '@/services/tutor/crisis-turn.service';
+import { earlierMoves } from '@/services/tutor/repeated-event';
 import { turnMoves } from '@/services/tutor/safety-first';
 import type { createTutorService } from '@/services/tutor/tutor.service';
 import type { Student } from '@/types/student';
@@ -266,6 +267,12 @@ async function sessionEventMoves(
   const session = await runtime.repositories.sessions.findById(sessionId);
   if (session?.studentId !== studentId)
     throw new ForbiddenError('student session ownership mismatch');
+  // Before the ended check: a resent last turn gets its own END back, not a 400.
+  const repeated = earlierMoves(await runtime.repositories.events.list(sessionId), incoming);
+  if (repeated !== null) {
+    runtime.deps.logger.info({ event: 'turn_repeated', sessionId }, 'Replayed a repeated turn');
+    return repeated;
+  }
   if (session.endedAt !== null) throw new ValidationError('session has already ended');
   const event = { ...incoming, sessionId: sessionIdSchema.parse(sessionId) };
   const moves = await turnMoves(runtime, studentId, event, signal);

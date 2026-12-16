@@ -135,11 +135,13 @@ type SendDispatch = Readonly<{
   failed: React.Dispatch<React.SetStateAction<Retry | null>>;
 }>;
 
+// A counter restarted at 1 on every page load, so a reloaded tab reused ids from earlier in
+// the same session. The server tells a resent event from a new one by id and time; a random
+// id keeps that question from ever being close.
 function useEventFactory(): React.RefObject<ReturnType<typeof createEventFactory>> {
-  const counter = useRef(0);
   return useRef(
     createEventFactory({
-      nextId: () => `web-event-${String(++counter.current)}`,
+      nextId: () => crypto.randomUUID(),
       now: () => new Date(),
     }),
   );
