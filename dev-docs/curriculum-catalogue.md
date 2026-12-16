@@ -10,9 +10,10 @@ and English Reading, Science and History-Social Science for every grade from TK 
 
 - `apps/api/src/curriculum/catalogue/data/*.json` — one file per subject and grade span,
   subject → grades → units → lessons → topics, each topic with its learning objectives.
-  `math-1-3`, `math-4-8`, `english-1-3`, `english-4-8` and `math-adventures` are byte-for-byte
-  copies of `legacy/backend/src/main/resources/curriculum/*.json`. The rest were written
-  for the rewrite against the California standards:
+  `math-1-3`, `math-4-8`, `english-1-3`, `english-4-8` and `math-adventures` hold the same
+  JSON as `legacy/backend/src/main/resources/curriculum/*.json`, run through prettier (CI
+  checks the formatting of every JSON file under `apps/`); parsed, they are identical. The rest
+  were written for the rewrite against the California standards:
 
   | File                       | Subject                | Standards                                   |
   | -------------------------- | ---------------------- | ------------------------------------------- |
