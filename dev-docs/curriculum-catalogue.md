@@ -10,9 +10,10 @@ and English Reading, Science and History-Social Science for every grade from TK 
 
 - `apps/api/src/curriculum/catalogue/data/*.json` — one file per subject and grade span,
   subject → grades → units → lessons → topics, each topic with its learning objectives.
-  `math-1-3`, `math-4-8`, `english-1-3`, `english-4-8` and `math-adventures` are byte-for-byte
-  copies of `legacy/backend/src/main/resources/curriculum/*.json`. The rest were written
-  for the rewrite against the California standards:
+  `math-1-3`, `math-4-8`, `english-1-3`, `english-4-8` and `math-adventures` hold the same
+  JSON as `legacy/backend/src/main/resources/curriculum/*.json`, run through prettier (CI
+  checks the formatting of every JSON file under `apps/`); parsed, they are identical. The rest
+  were written for the rewrite against the California standards:
 
   | File                       | Subject                | Standards                                   |
   | -------------------------- | ---------------------- | ------------------------------------------- |
@@ -24,6 +25,13 @@ and English Reading, Science and History-Social Science for every grade from TK 
 
   Grade 4 Science keeps the two legacy topics (Animal Groups, Habitats) as its first lesson,
   so their codes and any skill state recorded against them survive.
+
+  The first versions of these eleven files were never committed (an unanchored `data/` rule
+  in `.gitignore` hid the folder) and were lost. They were rewritten in December 2026 from the
+  same standards, to the topic counts the catalogue tests pin: 28 maths and 13 writing topics
+  for TK–K, 132 reading, 117 science and 109 history-social science topics for TK–8. The two
+  legacy science topics keep their objectives from the legacy seed
+  (`V14__enrollments_and_science.sql`).
 
 - `apps/api/src/curriculum/catalogue/` — the loader that reads them and flattens every topic
   into a skill. `level` in a file is the grade number, or `"TK"` / `"K"`.

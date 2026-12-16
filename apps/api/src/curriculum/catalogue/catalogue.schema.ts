@@ -3,7 +3,7 @@ import { z } from 'zod';
 /**
  * The shape of one curriculum file: subject → grades → units → lessons → topics, each topic
  * with its learning objectives. It is the shape `legacy/backend` shipped, kept so the four
- * legacy files stay byte-for-byte copies; the California-aligned files that fill TK–8 use the
+ * legacy files stay copies of the originals; the California-aligned files that fill TK–8 use the
  * same shape, with `level` allowed to be `"TK"` or `"K"` because those grades have no number.
  *
  * Nothing here is renamed or trimmed on the way in, so a parent who knew the old app finds the

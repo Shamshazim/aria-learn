@@ -1,0 +1,401 @@
+{
+  "subject": "English Reading",
+  "grades": [
+    {
+      "name": "Grade 3",
+      "level": 3,
+      "units": [
+        {
+          "name": "Foundational Skills",
+          "lessons": [
+            {
+              "name": "Word Analysis",
+              "topics": [
+                {
+                  "name": "Prefixes and Derivational Suffixes",
+                  "objectives": [
+                    "Know the meaning of common prefixes and suffixes",
+                    "Read words with prefixes and suffixes"
+                  ]
+                },
+                {
+                  "name": "Decoding Multisyllable Words",
+                  "objectives": [
+                    "Break multisyllable words into parts",
+                    "Read multisyllable words correctly"
+                  ]
+                },
+                {
+                  "name": "Irregularly Spelled Words",
+                  "objectives": [
+                    "Read grade-level words with irregular spellings",
+                    "Remember irregular words by sight"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Literature",
+          "lessons": [
+            {
+              "name": "Stories, Fables, and Myths",
+              "topics": [
+                {
+                  "name": "Asking and Answering Questions Using the Text",
+                  "objectives": [
+                    "Ask and answer questions about a story",
+                    "Refer to the text for answers"
+                  ]
+                },
+                {
+                  "name": "Recounting Fables and Myths",
+                  "objectives": [
+                    "Recount fables, folktales, and myths from many cultures",
+                    "Tell the central message and how details show it"
+                  ]
+                },
+                {
+                  "name": "Character Traits, Motivations, and Feelings",
+                  "objectives": [
+                    "Describe a character's traits, motivations, and feelings",
+                    "Explain how a character's actions affect events"
+                  ]
+                },
+                {
+                  "name": "Literal and Nonliteral Language",
+                  "objectives": [
+                    "Tell the meaning of words and phrases in a text",
+                    "Tell literal from nonliteral language"
+                  ]
+                },
+                {
+                  "name": "Chapters, Scenes, and Stanzas",
+                  "objectives": [
+                    "Use terms like chapter, scene, and stanza",
+                    "Tell how each part builds on earlier parts"
+                  ]
+                },
+                {
+                  "name": "The Narrator's Point of View and Mine",
+                  "objectives": [
+                    "Tell my point of view from the narrator's",
+                    "Tell my point of view from a character's"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Informational Text",
+          "lessons": [
+            {
+              "name": "Reading to Learn",
+              "topics": [
+                {
+                  "name": "Main Idea and Supporting Details",
+                  "objectives": [
+                    "Find the main idea of a text",
+                    "Recount the key details and tell how they support the main idea"
+                  ]
+                },
+                {
+                  "name": "Time, Sequence, and Cause and Effect",
+                  "objectives": [
+                    "Describe how events or steps relate in time",
+                    "Describe cause and effect in a text"
+                  ]
+                },
+                {
+                  "name": "Text Features and Search Tools",
+                  "objectives": [
+                    "Use key words, sidebars, and hyperlinks to find information",
+                    "Find information quickly and efficiently"
+                  ]
+                },
+                {
+                  "name": "Comparing Two Texts on the Same Topic",
+                  "objectives": [
+                    "Compare the most important points in two texts",
+                    "Tell the key details that differ"
+                  ]
+                },
+                {
+                  "name": "The Author's Point of View",
+                  "objectives": [
+                    "Tell my point of view from the author's",
+                    "Explain how the author shows a point of view"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grade 4",
+      "level": 4,
+      "units": [
+        {
+          "name": "Word Analysis",
+          "lessons": [
+            {
+              "name": "Words",
+              "topics": [
+                {
+                  "name": "Using Roots and Affixes",
+                  "objectives": [
+                    "Use roots and affixes to read unfamiliar words",
+                    "Tell the meaning of a word from its parts"
+                  ]
+                },
+                {
+                  "name": "Reading Unfamiliar Multisyllabic Words",
+                  "objectives": [
+                    "Use letter-sound knowledge to read long words",
+                    "Read unfamiliar words in and out of context"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Literature",
+          "lessons": [
+            {
+              "name": "Stories, Poems, and Drama",
+              "topics": [
+                {
+                  "name": "Referring to Details When Inferring",
+                  "objectives": [
+                    "Refer to details when explaining what a text says",
+                    "Draw inferences from a text"
+                  ]
+                },
+                {
+                  "name": "Theme of a Story, Drama, or Poem",
+                  "objectives": ["Find the theme from details in the text", "Summarize the text"]
+                },
+                {
+                  "name": "Describing a Character in Depth",
+                  "objectives": [
+                    "Describe a character, setting, or event in depth",
+                    "Use the character's words and actions as evidence"
+                  ]
+                },
+                {
+                  "name": "Words from Mythology",
+                  "objectives": [
+                    "Tell the meaning of words that come from mythology",
+                    "Tell what words such as Herculean mean"
+                  ]
+                },
+                {
+                  "name": "Poems, Drama, and Prose Compared",
+                  "objectives": [
+                    "Explain the main differences between poems, drama, and prose",
+                    "Use terms like verse, rhythm, cast, and stage directions"
+                  ]
+                },
+                {
+                  "name": "First- and Third-Person Narration",
+                  "objectives": [
+                    "Compare first-person and third-person narration",
+                    "Tell how the narration changes what readers know"
+                  ]
+                },
+                {
+                  "name": "Comparing Themes Across Cultures",
+                  "objectives": [
+                    "Compare similar themes in stories from different cultures",
+                    "Compare patterns of events in myths and traditional stories"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Informational Text",
+          "lessons": [
+            {
+              "name": "Reading to Learn",
+              "topics": [
+                {
+                  "name": "Main Idea and How Details Support It",
+                  "objectives": [
+                    "Find the main idea of a text",
+                    "Explain how key details support it"
+                  ]
+                },
+                {
+                  "name": "Explaining Events and Procedures",
+                  "objectives": [
+                    "Explain events, procedures, ideas, or concepts in a text",
+                    "Tell what happened and why"
+                  ]
+                },
+                {
+                  "name": "Text Structure",
+                  "objectives": [
+                    "Describe chronology, comparison, cause and effect, and problem and solution",
+                    "Tell the structure of a text or part of a text"
+                  ]
+                },
+                {
+                  "name": "Firsthand and Secondhand Accounts",
+                  "objectives": [
+                    "Compare a firsthand and secondhand account of the same event",
+                    "Describe the difference in focus and information"
+                  ]
+                },
+                {
+                  "name": "Integrating Information from Two Texts",
+                  "objectives": [
+                    "Combine information from two texts on the same topic",
+                    "Write or speak about the topic knowledgeably"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grade 5",
+      "level": 5,
+      "units": [
+        {
+          "name": "Word Analysis",
+          "lessons": [
+            {
+              "name": "Words",
+              "topics": [
+                {
+                  "name": "Greek and Latin Roots",
+                  "objectives": [
+                    "Use Greek and Latin roots to work out word meanings",
+                    "Find words that share a root"
+                  ]
+                },
+                {
+                  "name": "Similes and Metaphors",
+                  "objectives": [
+                    "Explain similes and metaphors in context",
+                    "Tell what figurative language adds to a text"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Literature",
+          "lessons": [
+            {
+              "name": "Stories, Poems, and Drama",
+              "topics": [
+                {
+                  "name": "Quoting Accurately to Support Inferences",
+                  "objectives": [
+                    "Quote accurately when explaining what a text says",
+                    "Quote accurately when drawing inferences"
+                  ]
+                },
+                {
+                  "name": "Theme and Summary",
+                  "objectives": ["Find a theme from details in the text", "Summarize the text"]
+                },
+                {
+                  "name": "Comparing Two Characters, Settings, or Events",
+                  "objectives": [
+                    "Compare and contrast two characters, settings, or events",
+                    "Use specific details from the text"
+                  ]
+                },
+                {
+                  "name": "How Chapters and Scenes Fit Together",
+                  "objectives": [
+                    "Explain how chapters, scenes, or stanzas give a text its structure",
+                    "Tell how one part leads to the next"
+                  ]
+                },
+                {
+                  "name": "How a Narrator's Point of View Shapes Events",
+                  "objectives": [
+                    "Describe how a narrator's point of view affects how events are described",
+                    "Tell how the story would change from another point of view"
+                  ]
+                },
+                {
+                  "name": "Comparing Stories in the Same Genre",
+                  "objectives": [
+                    "Compare stories in the same genre on their approaches to themes",
+                    "Compare how stories in one genre handle similar topics"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Informational Text",
+          "lessons": [
+            {
+              "name": "Reading to Learn",
+              "topics": [
+                {
+                  "name": "Two or More Main Ideas",
+                  "objectives": [
+                    "Find two or more main ideas of a text",
+                    "Explain how key details support them and summarize the text"
+                  ]
+                },
+                {
+                  "name": "Relationships Between People, Events, and Ideas",
+                  "objectives": [
+                    "Explain the relationships between individuals, events, or ideas",
+                    "Use specific information from the text"
+                  ]
+                },
+                {
+                  "name": "Comparing Text Structures",
+                  "objectives": [
+                    "Compare the overall structure of two or more texts",
+                    "Tell how structure affects the information given"
+                  ]
+                },
+                {
+                  "name": "Multiple Accounts of the Same Event",
+                  "objectives": [
+                    "Analyze several accounts of the same event or topic",
+                    "Note the similarities and differences in point of view"
+                  ]
+                },
+                {
+                  "name": "How an Author Uses Reasons and Evidence",
+                  "objectives": [
+                    "Explain how an author uses reasons and evidence to support points",
+                    "Match each point to the evidence that supports it"
+                  ]
+                },
+                {
+                  "name": "Drawing on Multiple Sources",
+                  "objectives": [
+                    "Find an answer or solve a problem using several print or digital sources",
+                    "Combine information quickly and accurately"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

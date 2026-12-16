@@ -1,0 +1,452 @@
+{
+  "subject": "History-Social Science",
+  "grades": [
+    {
+      "name": "Transitional Kindergarten",
+      "level": "TK",
+      "units": [
+        {
+          "name": "Me and My Family",
+          "lessons": [
+            {
+              "name": "Who I Am",
+              "topics": [
+                {
+                  "name": "All About Me",
+                  "objectives": [
+                    "Tell my name, age, and things I like",
+                    "Tell how I am like and unlike a friend"
+                  ]
+                },
+                {
+                  "name": "My Family",
+                  "objectives": [
+                    "Name the people in my family",
+                    "Tell something my family does together"
+                  ]
+                },
+                {
+                  "name": "Families Are Different",
+                  "objectives": [
+                    "Tell that families come in many shapes and sizes",
+                    "Share a family tradition"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "My Community",
+          "lessons": [
+            {
+              "name": "People and Places",
+              "topics": [
+                {
+                  "name": "Community Helpers",
+                  "objectives": [
+                    "Name helpers such as firefighters, doctors, and teachers",
+                    "Tell how a helper helps the community"
+                  ]
+                },
+                {
+                  "name": "Places in My Neighborhood",
+                  "objectives": [
+                    "Name places such as the park, library, and store",
+                    "Tell what people do in each place"
+                  ]
+                },
+                {
+                  "name": "Following Rules Together",
+                  "objectives": ["Tell why we have rules in the classroom", "Take turns and share"]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Then and Now",
+          "lessons": [
+            {
+              "name": "Long Ago",
+              "topics": [
+                {
+                  "name": "Things That Change as We Grow",
+                  "objectives": [
+                    "Compare what I could do as a baby with what I can do now",
+                    "Put pictures of growing up in order"
+                  ]
+                },
+                {
+                  "name": "Toys Long Ago and Today",
+                  "objectives": [
+                    "Compare toys from long ago with toys today",
+                    "Tell one way life was different long ago"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kindergarten",
+      "level": "K",
+      "units": [
+        {
+          "name": "Good Citizenship",
+          "lessons": [
+            {
+              "name": "Rules and Fairness",
+              "topics": [
+                {
+                  "name": "Following Rules and Taking Turns",
+                  "objectives": [
+                    "Explain why rules help people at school and at home",
+                    "Follow rules for taking turns and sharing"
+                  ]
+                },
+                {
+                  "name": "Solving Problems Fairly",
+                  "objectives": [
+                    "Tell ways to solve problems with others",
+                    "Explain what it means to be fair"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "National Symbols",
+              "topics": [
+                {
+                  "name": "The American Flag and the Pledge",
+                  "objectives": [
+                    "Recognize the American flag",
+                    "Tell what the Pledge of Allegiance is"
+                  ]
+                },
+                {
+                  "name": "The Bald Eagle and the Liberty Bell",
+                  "objectives": [
+                    "Recognize the bald eagle and the Liberty Bell",
+                    "Tell that symbols stand for our country"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Places and Maps",
+          "lessons": [
+            {
+              "name": "Maps and Globes",
+              "topics": [
+                {
+                  "name": "Land and Water on Maps and Globes",
+                  "objectives": [
+                    "Tell that a globe is a model of Earth",
+                    "Find land and water on a map or globe"
+                  ]
+                },
+                {
+                  "name": "Location Words and Simple Maps",
+                  "objectives": [
+                    "Use words like near, far, left, and right",
+                    "Make a simple map of the classroom"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Work and History",
+          "lessons": [
+            {
+              "name": "Jobs",
+              "topics": [
+                {
+                  "name": "Jobs in the Community",
+                  "objectives": [
+                    "Name jobs people do in the community",
+                    "Tell what skills a job needs"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Long Ago",
+              "topics": [
+                {
+                  "name": "Daily Life Then and Now",
+                  "objectives": [
+                    "Compare school, transportation, and chores long ago and today",
+                    "Tell what has stayed the same"
+                  ]
+                },
+                {
+                  "name": "Stories of Heroes and Holidays",
+                  "objectives": [
+                    "Tell why we remember heroes from stories and history",
+                    "Name holidays and why we celebrate them"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grade 1",
+      "level": 1,
+      "units": [
+        {
+          "name": "Rules and Citizenship",
+          "lessons": [
+            {
+              "name": "Being a Good Citizen",
+              "topics": [
+                {
+                  "name": "Rules at School and at Home",
+                  "objectives": [
+                    "Explain why we have rules",
+                    "Tell what happens when rules are broken"
+                  ]
+                },
+                {
+                  "name": "Making Decisions by Voting",
+                  "objectives": [
+                    "Explain how a class can vote to make a choice",
+                    "Tell why everyone's vote counts"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Geography",
+          "lessons": [
+            {
+              "name": "Maps",
+              "topics": [
+                {
+                  "name": "Using Maps and Globes",
+                  "objectives": ["Use a map key and compass directions", "Tell a map from a globe"]
+                },
+                {
+                  "name": "Locating Places on a Map",
+                  "objectives": [
+                    "Find my state and country on a map",
+                    "Find a place using simple map directions"
+                  ]
+                },
+                {
+                  "name": "Climate and How People Live",
+                  "objectives": [
+                    "Describe how climate affects food, clothing, and homes",
+                    "Compare life in a hot place and a cold place"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "American Symbols",
+          "lessons": [
+            {
+              "name": "Symbols and Traditions",
+              "topics": [
+                {
+                  "name": "American Symbols, Songs, and Landmarks",
+                  "objectives": [
+                    "Name American symbols, songs, and landmarks",
+                    "Tell what they mean to people"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Then and Now",
+          "lessons": [
+            {
+              "name": "Life Long Ago",
+              "topics": [
+                {
+                  "name": "School and Home Long Ago",
+                  "objectives": [
+                    "Compare schools and homes long ago with today",
+                    "Ask a grown-up about life when they were young"
+                  ]
+                },
+                {
+                  "name": "Cultures and Traditions in My Community",
+                  "objectives": [
+                    "Describe traditions from different cultures in my community",
+                    "Tell how traditions are shared"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Economics",
+          "lessons": [
+            {
+              "name": "Goods and Services",
+              "topics": [
+                {
+                  "name": "Goods and Services",
+                  "objectives": [
+                    "Tell goods from services",
+                    "Name goods and services in my community"
+                  ]
+                },
+                {
+                  "name": "Work and Money",
+                  "objectives": [
+                    "Tell that people work to earn money",
+                    "Explain how money is used to buy goods and services"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grade 2",
+      "level": 2,
+      "units": [
+        {
+          "name": "Family History",
+          "lessons": [
+            {
+              "name": "Our Past",
+              "topics": [
+                {
+                  "name": "Family Timelines and Stories",
+                  "objectives": [
+                    "Make a timeline of events in my life or family",
+                    "Tell a family story from long ago"
+                  ]
+                },
+                {
+                  "name": "Primary Sources from Family",
+                  "objectives": [
+                    "Tell what a primary source is",
+                    "Learn about the past from photos, letters, and objects"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Geography",
+          "lessons": [
+            {
+              "name": "Maps",
+              "topics": [
+                {
+                  "name": "Map Skills: Legend, Directions, and Scale",
+                  "objectives": [
+                    "Use a map legend, compass rose, and scale",
+                    "Draw a map of a familiar place"
+                  ]
+                },
+                {
+                  "name": "Continents and Oceans",
+                  "objectives": [
+                    "Locate the continents and oceans on a map and globe",
+                    "Locate my state and country"
+                  ]
+                },
+                {
+                  "name": "Comparing Places Then and Now",
+                  "objectives": [
+                    "Compare how a place looked long ago and today",
+                    "Explain how people change places"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Government",
+          "lessons": [
+            {
+              "name": "Rules and Laws",
+              "topics": [
+                {
+                  "name": "Why We Have Laws",
+                  "objectives": [
+                    "Explain how laws protect people",
+                    "Tell who makes and enforces laws"
+                  ]
+                },
+                {
+                  "name": "Governments Here and in Other Nations",
+                  "objectives": [
+                    "Describe how the United States and other countries make laws",
+                    "Tell how people settle disagreements"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Economics",
+          "lessons": [
+            {
+              "name": "Food and Goods",
+              "topics": [
+                {
+                  "name": "From Farm to Market",
+                  "objectives": [
+                    "Trace how food goes from a farm to a store",
+                    "Name the people who grow, process, and sell food"
+                  ]
+                },
+                {
+                  "name": "Making Choices with Money",
+                  "objectives": [
+                    "Explain why people must choose what to buy",
+                    "Tell the difference between needs and wants"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "People Who Made a Difference",
+          "lessons": [
+            {
+              "name": "Heroes",
+              "topics": [
+                {
+                  "name": "Heroes from Long Ago and Today",
+                  "objectives": [
+                    "Learn about people who made a difference in others' lives",
+                    "Tell how one person showed courage or kindness"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

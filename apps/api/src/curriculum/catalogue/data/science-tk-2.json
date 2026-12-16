@@ -1,0 +1,434 @@
+{
+  "subject": "Science",
+  "grades": [
+    {
+      "name": "Transitional Kindergarten",
+      "level": "TK",
+      "units": [
+        {
+          "name": "Exploring Living Things",
+          "lessons": [
+            {
+              "name": "Plants and Animals",
+              "topics": [
+                {
+                  "name": "Living and Nonliving Things",
+                  "objectives": [
+                    "Sort things into living and nonliving",
+                    "Tell one thing all living things do"
+                  ]
+                },
+                {
+                  "name": "What Animals Need",
+                  "objectives": [
+                    "Name things animals need, such as food, water, and shelter",
+                    "Tell how people care for a pet"
+                  ]
+                },
+                {
+                  "name": "Parts of a Plant",
+                  "objectives": [
+                    "Name the roots, stem, leaves, and flower of a plant",
+                    "Tell that plants need water and light"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Exploring Earth and Sky",
+          "lessons": [
+            {
+              "name": "Weather and Seasons",
+              "topics": [
+                {
+                  "name": "Observing the Weather",
+                  "objectives": [
+                    "Describe the weather today with words like sunny, rainy, and windy",
+                    "Choose clothes for the weather"
+                  ]
+                },
+                {
+                  "name": "Day and Night",
+                  "objectives": [
+                    "Tell what we see in the sky in the day and at night",
+                    "Name things we do in the day and at night"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Exploring Materials",
+          "lessons": [
+            {
+              "name": "Objects Around Us",
+              "topics": [
+                {
+                  "name": "Describing Objects with Our Senses",
+                  "objectives": [
+                    "Use the five senses to observe objects",
+                    "Describe how an object looks, feels, and sounds"
+                  ]
+                },
+                {
+                  "name": "Things That Sink and Float",
+                  "objectives": [
+                    "Predict whether an object will sink or float",
+                    "Test a prediction and tell what happened"
+                  ]
+                },
+                {
+                  "name": "Pushing and Pulling Toys",
+                  "objectives": [
+                    "Make a toy move by pushing or pulling",
+                    "Tell which way a toy moves after a push"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kindergarten",
+      "level": "K",
+      "units": [
+        {
+          "name": "Forces and Interactions",
+          "lessons": [
+            {
+              "name": "Pushes and Pulls",
+              "topics": [
+                {
+                  "name": "Pushes and Pulls",
+                  "objectives": [
+                    "Tell that a push or a pull can start or stop motion",
+                    "Name pushes and pulls in everyday life"
+                  ]
+                },
+                {
+                  "name": "Stronger and Weaker Pushes",
+                  "objectives": [
+                    "Compare the effects of a strong push and a gentle push",
+                    "Predict how far an object will roll after a push"
+                  ]
+                },
+                {
+                  "name": "Changing Direction",
+                  "objectives": [
+                    "Tell how a push or pull can change an object's direction",
+                    "Design a way to change the direction of a rolling ball"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Animals, Plants, and Their Environment",
+          "lessons": [
+            {
+              "name": "Living Things",
+              "topics": [
+                {
+                  "name": "What Plants and Animals Need to Survive",
+                  "objectives": [
+                    "Tell that animals need food and plants need light and water",
+                    "Find patterns in what living things need"
+                  ]
+                },
+                {
+                  "name": "How Living Things Change Their Environment",
+                  "objectives": [
+                    "Describe how plants and animals change their surroundings",
+                    "Give examples such as a squirrel digging or roots cracking a sidewalk"
+                  ]
+                },
+                {
+                  "name": "Living Things and Where They Live",
+                  "objectives": [
+                    "Tell how living things live in places that meet their needs",
+                    "Match animals to the places they live"
+                  ]
+                },
+                {
+                  "name": "Caring for Land, Water, and Air",
+                  "objectives": [
+                    "Name ways people can reduce their impact on the land, water, and air",
+                    "Share an idea for helping the environment"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Weather and Climate",
+          "lessons": [
+            {
+              "name": "Weather",
+              "topics": [
+                {
+                  "name": "Sunlight Warms Earth's Surface",
+                  "objectives": [
+                    "Observe that sunlight warms the ground, sand, and water",
+                    "Compare warmth in sun and in shade"
+                  ]
+                },
+                {
+                  "name": "Weather Patterns Over Time",
+                  "objectives": [
+                    "Record the weather each day",
+                    "Describe weather patterns over time"
+                  ]
+                },
+                {
+                  "name": "Preparing for Severe Weather",
+                  "objectives": [
+                    "Name kinds of severe weather",
+                    "Tell how forecasts help people prepare"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grade 1",
+      "level": 1,
+      "units": [
+        {
+          "name": "Light and Sound",
+          "lessons": [
+            {
+              "name": "Sound",
+              "topics": [
+                {
+                  "name": "Vibrations Make Sound",
+                  "objectives": [
+                    "Show that vibrating materials make sound",
+                    "Feel vibrations when making a sound"
+                  ]
+                },
+                {
+                  "name": "Sound Can Make Materials Vibrate",
+                  "objectives": [
+                    "Show that sound can make materials vibrate",
+                    "Observe how a loud sound moves objects nearby"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Light",
+              "topics": [
+                {
+                  "name": "Seeing Objects with Light",
+                  "objectives": [
+                    "Tell that objects can be seen only when light shines on them",
+                    "Compare what we can see in light and in darkness"
+                  ]
+                },
+                {
+                  "name": "Materials That Block or Let Light Through",
+                  "objectives": [
+                    "Test materials to see whether they let light through",
+                    "Sort materials as transparent, translucent, or opaque"
+                  ]
+                },
+                {
+                  "name": "Communicating with Light and Sound",
+                  "objectives": [
+                    "Design a device that uses light or sound to send a message",
+                    "Test whether the message gets through"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Structure, Function, and Information Processing",
+          "lessons": [
+            {
+              "name": "Plants and Animals",
+              "topics": [
+                {
+                  "name": "Plant and Animal Parts Help Them Survive",
+                  "objectives": [
+                    "Describe how plant and animal parts help them grow and survive",
+                    "Match a body part to the job it does"
+                  ]
+                },
+                {
+                  "name": "Solving Problems by Copying Nature",
+                  "objectives": [
+                    "Design a solution to a human problem by copying how plants or animals survive",
+                    "Give examples of inventions inspired by nature"
+                  ]
+                },
+                {
+                  "name": "Parents and Offspring",
+                  "objectives": [
+                    "Describe behaviors of parents and offspring that help offspring survive",
+                    "Give examples such as feeding and protecting young"
+                  ]
+                },
+                {
+                  "name": "Young Look Like Their Parents",
+                  "objectives": [
+                    "Tell how young plants and animals are like their parents",
+                    "Tell how they are not exactly like their parents"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Space Systems",
+          "lessons": [
+            {
+              "name": "Patterns in the Sky",
+              "topics": [
+                {
+                  "name": "Sun, Moon, and Star Patterns",
+                  "objectives": [
+                    "Describe how the sun, moon, and stars appear to move across the sky",
+                    "Predict when the moon or sun will be seen"
+                  ]
+                },
+                {
+                  "name": "Daylight Through the Year",
+                  "objectives": [
+                    "Compare the amount of daylight in different seasons",
+                    "Record sunrise and sunset times"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grade 2",
+      "level": 2,
+      "units": [
+        {
+          "name": "Structure and Properties of Matter",
+          "lessons": [
+            {
+              "name": "Materials",
+              "topics": [
+                {
+                  "name": "Describing and Sorting Materials",
+                  "objectives": [
+                    "Describe materials by color, texture, hardness, and flexibility",
+                    "Sort materials by their properties"
+                  ]
+                },
+                {
+                  "name": "Choosing Materials for a Purpose",
+                  "objectives": [
+                    "Test materials to find the best one for a job",
+                    "Explain why a material was chosen"
+                  ]
+                },
+                {
+                  "name": "Building Big Things from Small Pieces",
+                  "objectives": [
+                    "Show how an object made of small pieces can be taken apart and rebuilt",
+                    "Build a new object from the same pieces"
+                  ]
+                },
+                {
+                  "name": "Heating and Cooling",
+                  "objectives": [
+                    "Tell that heating or cooling can change a material",
+                    "Tell changes that can be reversed from ones that cannot"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Interdependent Relationships in Ecosystems",
+          "lessons": [
+            {
+              "name": "Plants and Animals",
+              "topics": [
+                {
+                  "name": "What Plants Need to Grow",
+                  "objectives": [
+                    "Test whether plants need sunlight and water to grow",
+                    "Record observations of plant growth"
+                  ]
+                },
+                {
+                  "name": "Animals Spread Seeds and Pollinate",
+                  "objectives": [
+                    "Describe how animals help plants spread seeds and pollinate",
+                    "Design a model that copies an animal spreading seeds"
+                  ]
+                },
+                {
+                  "name": "Diversity of Life in Habitats",
+                  "objectives": [
+                    "Compare the plants and animals living in different habitats",
+                    "Name habitats such as forests, deserts, and oceans"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Earth's Systems",
+          "lessons": [
+            {
+              "name": "Changing Land",
+              "topics": [
+                {
+                  "name": "Fast and Slow Earth Changes",
+                  "objectives": [
+                    "Tell that some Earth events happen quickly and others slowly",
+                    "Give examples such as earthquakes and erosion"
+                  ]
+                },
+                {
+                  "name": "Slowing Wind and Water Erosion",
+                  "objectives": [
+                    "Compare ways to keep wind or water from changing the land",
+                    "Give examples such as dams, plants, and windbreaks"
+                  ]
+                },
+                {
+                  "name": "Mapping Land and Water",
+                  "objectives": [
+                    "Make a model of land and water in an area",
+                    "Read a simple map of landforms and bodies of water"
+                  ]
+                },
+                {
+                  "name": "Where Water Is Found on Earth",
+                  "objectives": [
+                    "Tell where water is found on Earth",
+                    "Tell that water can be solid or liquid"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

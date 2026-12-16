@@ -1,0 +1,150 @@
+{
+  "subject": "English Writing",
+  "grades": [
+    {
+      "name": "Transitional Kindergarten",
+      "level": "TK",
+      "units": [
+        {
+          "name": "Early Writing",
+          "lessons": [
+            {
+              "name": "Making Marks",
+              "topics": [
+                {
+                  "name": "Drawing and Scribbling to Share Ideas",
+                  "objectives": [
+                    "Use drawings and marks to share an idea",
+                    "Tell an adult what a drawing shows"
+                  ]
+                },
+                {
+                  "name": "Writing Letter-Like Shapes",
+                  "objectives": [
+                    "Make marks that look like letters",
+                    "Write some letters, especially ones in my name"
+                  ]
+                },
+                {
+                  "name": "Writing My Name",
+                  "objectives": ["Write the letters of my name", "Recognize my written name"]
+                }
+              ]
+            },
+            {
+              "name": "Telling Through Pictures",
+              "topics": [
+                {
+                  "name": "Telling About a Drawing",
+                  "objectives": [
+                    "Tell a short story about a drawing",
+                    "Answer questions about a drawing"
+                  ]
+                },
+                {
+                  "name": "Adding Labels with Help",
+                  "objectives": [
+                    "Dictate words for an adult to write on a drawing",
+                    "Copy a short label"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kindergarten",
+      "level": "K",
+      "units": [
+        {
+          "name": "Kinds of Writing",
+          "lessons": [
+            {
+              "name": "Opinion, Information, and Story",
+              "topics": [
+                {
+                  "name": "Opinion Writing with Drawing",
+                  "objectives": [
+                    "Draw, tell, and write a favorite thing or opinion",
+                    "Give one reason for the opinion"
+                  ]
+                },
+                {
+                  "name": "Informative Writing About a Topic",
+                  "objectives": [
+                    "Name a topic and tell something about it",
+                    "Combine drawing, telling, and writing to share facts"
+                  ]
+                },
+                {
+                  "name": "Telling Events in Order",
+                  "objectives": [
+                    "Tell about one or more events in the order they happened",
+                    "Tell how I felt about what happened"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "The Writing Process",
+          "lessons": [
+            {
+              "name": "Building Writing",
+              "topics": [
+                {
+                  "name": "Adding Details with Help",
+                  "objectives": [
+                    "Respond to questions from adults and peers",
+                    "Add details to make writing stronger"
+                  ]
+                },
+                {
+                  "name": "Writing Together and Sharing",
+                  "objectives": [
+                    "Work with others to write about a topic",
+                    "Share writing with the class"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Language Conventions",
+          "lessons": [
+            {
+              "name": "Letters and Sentences",
+              "topics": [
+                {
+                  "name": "Printing Upper- and Lowercase Letters",
+                  "objectives": [
+                    "Print many uppercase and lowercase letters",
+                    "Leave spaces between words"
+                  ]
+                },
+                {
+                  "name": "Capital Letters and End Punctuation",
+                  "objectives": [
+                    "Capitalize the first word in a sentence and the word I",
+                    "Use a period or question mark at the end of a sentence"
+                  ]
+                },
+                {
+                  "name": "Spelling Simple Words by Sound",
+                  "objectives": [
+                    "Write a letter for most consonant and short-vowel sounds",
+                    "Spell simple words using sound-letter knowledge"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
