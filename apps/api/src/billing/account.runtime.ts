@@ -66,7 +66,7 @@ export function createAccountRuntime(deps: {
         ? identity
         : {
             ...identity,
-            parent: { ...identity.parent, beforeAddChild: [disclosure.gate, billing.childRoom] },
+            parent: { ...identity.parent, beforeAddChild: [disclosure.gate, billing.childLimit] },
           },
     routes: (identity) => {
       const parentAuth = identity?.parent?.parentAuth;

@@ -28,6 +28,13 @@ export type StudentRepository = {
   requireById(id: string): Promise<Student>;
   listByParentId(parentId: string): Promise<readonly Student[]>;
   /**
+   * X-02: holds one family's "add a child" until the transaction ends, so a count and the
+   * insert that depends on it cannot interleave with another request's. Inside a transaction
+   * only; outside one the lock is released as soon as it is taken.
+   */
+  lockFamily(parentId: string): Promise<void>;
+  countByParentId(parentId: string): Promise<number>;
+  /**
    * The parent-editable profile (P2H-12). `band` is absent for the same reason it is absent
    * from `NewStudent`: it is derived from `grade`, so a caller cannot set the two at odds.
    */
@@ -65,6 +72,12 @@ const SQL = {
            RETURNING ${COLUMNS}`,
 
   findById: `SELECT ${COLUMNS} FROM student WHERE id = $1`,
+
+  // An advisory lock rather than `FOR UPDATE` on the parent row: it serialises only this, and
+  // leaves the parent row free for the disclosure, consent and billing writes that share it.
+  lockFamily: "SELECT pg_advisory_xact_lock(hashtext('student-add:' || $1))",
+
+  countByParentId: 'SELECT COUNT(*)::int AS count FROM student WHERE parent_id = $1',
 
   deleteById: `DELETE FROM student WHERE id = $1 AND parent_id = $2`,
 
@@ -110,6 +123,25 @@ export function createStudentRepository(deps: StudentRepositoryDeps): StudentRep
         params: [id, parentId],
       });
       return (rowCount ?? 0) > 0;
+    },
+
+    async lockFamily(parentId) {
+      await runQuery({
+        db,
+        operation: 'student.lockFamily',
+        sql: SQL.lockFamily,
+        params: [parentId],
+      });
+    },
+
+    async countByParentId(parentId) {
+      const { rows } = await runQuery<{ count: number }>({
+        db,
+        operation: 'student.countByParentId',
+        sql: SQL.countByParentId,
+        params: [parentId],
+      });
+      return rows[0]?.count ?? 0;
     },
 
     async requireById(id) {

@@ -43,6 +43,13 @@ function build(students: readonly Student[] = [SAM]) {
       findById: (id) => Promise.resolve(rows.get(id) ?? null),
       insert,
       update,
+      // A transaction is one connection; in memory that is the same rows, so the same fake.
+      withDb: () => ({
+        insert,
+        lockFamily: () => Promise.resolve(),
+        countByParentId: (parentId: string) =>
+          Promise.resolve([...rows.values()].filter((child) => child.parentId === parentId).length),
+      }),
     },
     credentials: createChildCredentialService({
       credentials: fakeChildCredentials(),
@@ -129,6 +136,15 @@ describe('a parent and their children', () => {
 
     const [child] = await service.list(PARENT_ID);
     expect(child?.loginMethod).toBe('pin');
+  });
+
+  it('will not hold a child limit without a transaction, and writes nothing', async () => {
+    const { service, insert } = build();
+
+    await expect(service.add(PARENT_ID, { displayName: 'Ada', grade: '2' }, 3)).rejects.toThrow(
+      'a child limit needs a database pool',
+    );
+    expect(insert).not.toHaveBeenCalled();
   });
 
   it('adds a child with the picture the parent chose', async () => {

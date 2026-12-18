@@ -98,7 +98,7 @@ export function buildHarness(
     clock,
   });
   const expiry = idleExpiry({ childSessionRepo, sessionRepo, events, clock, ids });
-  const children = createParentChildrenService({ students, credentials });
+  const children = createParentChildrenService({ students, credentials, pool: database.pool });
   return {
     sessions: sessionRepo,
     events,
@@ -199,7 +199,7 @@ function identityApp(
         parentAuth,
         controller: createParentControllers({ children, sessions }),
         memory: memoryCorrections(parts.database, parts.ids, parts.clock, children),
-        ...(billing === undefined ? {} : { beforeAddChild: [billing.childRoom] }),
+        ...(billing === undefined ? {} : { beforeAddChild: [billing.childLimit] }),
       },
     },
     student: {

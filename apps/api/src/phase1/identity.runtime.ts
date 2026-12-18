@@ -94,6 +94,7 @@ export function createIdentityRuntime(input: {
     students: repositories.students,
     credentials,
     consent: access.consent,
+    pool: deps.pool,
   });
   const login = createChildLoginService({
     children,

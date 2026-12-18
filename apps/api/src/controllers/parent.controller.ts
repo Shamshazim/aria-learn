@@ -65,11 +65,15 @@ export function createParentControllers(deps: {
 
     addChild: async (request: Request, response: Response<ApiResponse<ChildSummary>>) => {
       const body = createChildRequestSchema.parse(request.validated?.body);
-      const child = await deps.children.add(requireParent(request).id, {
-        displayName: body.displayName,
-        grade: body.grade,
-        ...(body.avatar === undefined ? {} : { avatar: body.avatar }),
-      });
+      const child = await deps.children.add(
+        requireParent(request).id,
+        {
+          displayName: body.displayName,
+          grade: body.grade,
+          ...(body.avatar === undefined ? {} : { avatar: body.avatar }),
+        },
+        request.childLimit ?? null,
+      );
       response.status(201).json({ data: childSummarySchema.parse(child) });
     },
 
