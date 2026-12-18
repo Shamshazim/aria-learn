@@ -1,5 +1,6 @@
 import { checkClaims } from '@/quality/checks/claims.check';
 import { checkCorrectness } from '@/quality/checks/correctness.check';
+import { checkDecodableText } from '@/quality/checks/decodable.check';
 import { checkLevel } from '@/quality/checks/level.check';
 import { checkSafety } from '@/quality/checks/safety.check';
 import { checkStructural } from '@/quality/checks/structural.check';
@@ -39,6 +40,7 @@ function runChecks(input: GateInput, safetyChecker: SafetyChecker): GateVerdict 
     checkCorrectness,
     checkClaims,
     checkLevel,
+    checkDecodableText,
     (value) => checkSafety(value, safetyChecker),
   ];
   const completed: GateCheckResult[] = [];

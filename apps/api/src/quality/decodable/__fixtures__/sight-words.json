@@ -1,0 +1,34 @@
+{
+  "description": "Nothing taught: only rung 0 sight words are decodable.",
+  "taught": {
+    "throughRung": 0
+  },
+  "cases": [
+    {
+      "text": "He said she is to be the."
+    },
+    {
+      "text": "I was to."
+    },
+    {
+      "text": "The cat.",
+      "offending": [
+        {
+          "word": "cat",
+          "requiredPattern": "CVC_SHORT_A",
+          "positions": [1]
+        }
+      ]
+    },
+    {
+      "text": "I said you are to be the one.",
+      "offending": [
+        {
+          "word": "one",
+          "requiredPattern": "CVCE_O",
+          "positions": [7]
+        }
+      ]
+    }
+  ]
+}

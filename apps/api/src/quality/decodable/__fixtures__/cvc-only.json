@@ -1,0 +1,79 @@
+{
+  "description": "Rung 1 taught: short vowels in closed words; sight words through rung 1.",
+  "taught": {
+    "throughRung": 1
+  },
+  "cases": [
+    {
+      "text": "Sam sat on a mat."
+    },
+    {
+      "text": "The cat and the dog had fun in the sun.",
+      "offending": [
+        {
+          "word": "and",
+          "requiredPattern": "BLEND_FINAL",
+          "positions": [2]
+        }
+      ]
+    },
+    {
+      "text": "Pip hid his red hat in a big box."
+    },
+    {
+      "text": "Ted can get the pen."
+    },
+    {
+      "text": "Mom fed the pup."
+    },
+    {
+      "text": "The fish is wet.",
+      "offending": [
+        {
+          "word": "fish",
+          "requiredPattern": "DIGRAPH_SH",
+          "positions": [1]
+        }
+      ]
+    },
+    {
+      "text": "Jim has six pigs.",
+      "offending": [
+        {
+          "word": "pigs",
+          "requiredPattern": "END_S_ES",
+          "positions": [3]
+        }
+      ]
+    },
+    {
+      "text": "Ben ran up the hill.",
+      "offending": [
+        {
+          "word": "hill",
+          "requiredPattern": "DOUBLE_FFLLSS",
+          "positions": [4]
+        }
+      ]
+    },
+    {
+      "text": "Can you get it?"
+    },
+    {
+      "text": "A cat. A cat! A cat?"
+    },
+    {
+      "text": "The man met a cat and a cat met the man and the cat sat.",
+      "offending": [
+        {
+          "word": "and",
+          "requiredPattern": "BLEND_FINAL",
+          "positions": [5, 11]
+        }
+      ]
+    },
+    {
+      "text": "My dad has a hat. No, not my hat!"
+    }
+  ]
+}

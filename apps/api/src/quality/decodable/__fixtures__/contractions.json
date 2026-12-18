@@ -1,0 +1,61 @@
+{
+  "description": "No rung teaches contractions, so none passes; curly and straight apostrophes are one.",
+  "taught": {
+    "throughRung": 2
+  },
+  "cases": [
+    {
+      "text": "I can't.",
+      "offending": [
+        {
+          "word": "can't",
+          "requiredPattern": "UNSEGMENTABLE",
+          "positions": [1]
+        }
+      ]
+    },
+    {
+      "text": "I can’t.",
+      "offending": [
+        {
+          "word": "can't",
+          "requiredPattern": "UNSEGMENTABLE",
+          "positions": [1]
+        }
+      ]
+    },
+    {
+      "text": "It's a cat.",
+      "offending": [
+        {
+          "word": "it's",
+          "requiredPattern": "UNSEGMENTABLE",
+          "positions": [0]
+        }
+      ]
+    },
+    {
+      "text": "The dog's bed.",
+      "offending": [
+        {
+          "word": "dog's",
+          "requiredPattern": "UNSEGMENTABLE",
+          "positions": [1]
+        }
+      ]
+    },
+    {
+      "text": "'Sit,' said Mom."
+    },
+    {
+      "text": "Don’t yell!",
+      "offending": [
+        {
+          "word": "don't",
+          "requiredPattern": "UNSEGMENTABLE",
+          "positions": [0]
+        }
+      ]
+    }
+  ]
+}

@@ -13,15 +13,8 @@ import type { GateCheckResult, GateFailureReason, GateInput } from '@/quality/ga
  */
 export function checkLevel(input: GateInput): GateCheckResult {
   // Decodable text is a phonics artefact, not a readability one; a grade score cannot judge it.
-  // Refusing here means no decodable item can ever reach a child through the readability path.
-  if (input.kind === 'decodable') {
-    return failedMany('level', [
-      {
-        code: 'decodable_unsupported',
-        message: 'Decodable text must be checked against the phonics wordlist, not readability.',
-      },
-    ]);
-  }
+  // The decodable check, next in the gate, holds it to the child's taught patterns instead.
+  if (input.kind === 'decodable') return passed('level');
   const text = childFacingText(input);
   const reasons: Omit<GateFailureReason, 'check'>[] = [
     ...readabilityFailures(measureReadability(text), input.band),

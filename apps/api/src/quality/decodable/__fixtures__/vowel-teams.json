@@ -1,0 +1,43 @@
+{
+  "description": "Rungs 1-5 taught: vowel teams and r-controlled vowels.",
+  "taught": {
+    "throughRung": 5
+  },
+  "cases": [
+    {
+      "text": "The green tree is by the road."
+    },
+    {
+      "text": "I see the moon at night."
+    },
+    {
+      "text": "The cow and the crow play in the snow."
+    },
+    {
+      "text": "The boy had a coin and a toy car."
+    },
+    {
+      "text": "Her bird can fly far.",
+      "offending": [
+        {
+          "word": "fly",
+          "requiredPattern": "UNSEGMENTABLE",
+          "positions": [3]
+        }
+      ]
+    },
+    {
+      "text": "I paint and draw."
+    },
+    {
+      "text": "A yacht.",
+      "offending": [
+        {
+          "word": "yacht",
+          "requiredPattern": "UNSEGMENTABLE",
+          "positions": [1]
+        }
+      ]
+    }
+  ]
+}
