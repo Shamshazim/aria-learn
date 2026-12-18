@@ -1,0 +1,44 @@
+{
+  "description": "Names are decoded like any word: no exemption either way.",
+  "taught": {
+    "throughRung": 1
+  },
+  "cases": [
+    {
+      "text": "Sam had a nap."
+    },
+    {
+      "text": "Pam let Sam pet the cat."
+    },
+    {
+      "text": "Rocky sat on a log.",
+      "offending": [
+        {
+          "word": "rocky",
+          "requiredPattern": "UNSEGMENTABLE",
+          "positions": [0]
+        }
+      ]
+    },
+    {
+      "text": "Tom met Ann.",
+      "offending": [
+        {
+          "word": "ann",
+          "requiredPattern": "UNSEGMENTABLE",
+          "positions": [2]
+        }
+      ]
+    },
+    {
+      "text": "Max got a hug from Gus.",
+      "offending": [
+        {
+          "word": "from",
+          "requiredPattern": "BLEND_R",
+          "positions": [4]
+        }
+      ]
+    }
+  ]
+}

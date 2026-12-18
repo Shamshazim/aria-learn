@@ -72,13 +72,13 @@ describe('gate rejection observability', () => {
     ).toBe(2);
   });
 
-  it('refuses decodable text rather than scoring its readability', () => {
+  it('holds decodable text to the taught patterns, not to a readability score', () => {
     const { gate } = observed();
 
     const verdict = gate({
       id: 'cvc-1',
       kind: 'decodable',
-      pattern: 'cvc',
+      taught: { patterns: [], sightWords: ['the'], rung: 0 },
       band: 'early',
       childText: 'The cat sat.',
       factual: false,
@@ -87,7 +87,29 @@ describe('gate rejection observability', () => {
 
     expect(verdict).toMatchObject({
       verdict: 'fail',
-      reasons: [{ check: 'level', code: 'decodable_unsupported' }],
+      reasons: [
+        { check: 'decodable', code: 'not_decodable' },
+        { check: 'decodable', code: 'not_decodable' },
+      ],
+    });
+  });
+
+  it('refuses text for reading aloud that arrives without a decodable verdict', () => {
+    const { gate } = observed();
+
+    const verdict = gate({
+      id: 'read-1',
+      kind: 'text',
+      purpose: 'read_aloud',
+      band: 'early',
+      childText: 'The cat sat.',
+      factual: false,
+      grounding: 'reviewed-bank',
+    });
+
+    expect(verdict).toMatchObject({
+      verdict: 'fail',
+      reasons: [{ check: 'decodable', code: 'decodable_verdict_missing' }],
     });
   });
 });

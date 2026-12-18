@@ -1,0 +1,32 @@
+{
+  "description": "-ed taught but not -s: the stem decides, and a dropped e is restored.",
+  "taught": {
+    "throughRung": 4,
+    "plus": ["END_ED"]
+  },
+  "cases": [
+    {
+      "text": "We hoped and hopped."
+    },
+    {
+      "text": "She jumps.",
+      "offending": [
+        {
+          "word": "jumps",
+          "requiredPattern": "END_S_ES",
+          "positions": [1]
+        }
+      ]
+    },
+    {
+      "text": "He baked buns.",
+      "offending": [
+        {
+          "word": "buns",
+          "requiredPattern": "END_S_ES",
+          "positions": [2]
+        }
+      ]
+    }
+  ]
+}

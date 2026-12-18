@@ -102,7 +102,7 @@ const LADDER: readonly (readonly [Group, readonly Entry[]])[] = [
         'VC/CVCe',
         'cupcake inside reptile',
       ],
-      ['MULTI_CONSONANT_LE', 'Consonant-le', 'ble dle gle ple tle', 'table candle little'],
+      ['MULTI_CONSONANT_LE', 'Consonant-le', 'ble dle gle ple tle', 'bubble candle little'],
     ],
   ],
 ];
