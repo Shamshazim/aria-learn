@@ -1,12 +1,16 @@
 import type { ChildPicture, ChildSummary, Grade } from '@aria/shared';
 
 import type { ChildCredentialService } from '@/auth';
-import { NotFoundError, ValidationError } from '@/errors';
+import { withTransaction } from '@/db/transaction';
+import type { Queryable } from '@/db/types';
+import { ChildLimitError, NotFoundError, ValidationError } from '@/errors';
 import { toChildSummary } from '@/mappers/child-summary.mapper';
 import { DEFAULT_STUDENT_SETTINGS } from '@/mappers/student.mapper';
 import type { StudentRepository } from '@/repositories/student.repository';
 import type { ConsentService } from '@/services/parent/consent.service';
-import type { Student, StudentSettingsPatch } from '@/types/student';
+import type { NewStudent, Student, StudentSettingsPatch } from '@/types/student';
+
+import type { Pool } from 'pg';
 
 /**
  * The child list a parent owns (P2H-12).
@@ -34,11 +38,19 @@ export type ChildProfilePatch = Readonly<{
   login?: ChildLoginPatch | undefined;
 }>;
 
+/** What `add` needs inside its transaction: the lock, the count and the insert. */
+type ChildStudents = Pick<StudentRepository, 'listByParentId' | 'findById' | 'insert' | 'update'> &
+  Readonly<{
+    withDb(db: Queryable): Pick<StudentRepository, 'lockFamily' | 'countByParentId' | 'insert'>;
+  }>;
+
 export type ParentChildrenService = Readonly<{
   list(parentId: string): Promise<readonly ChildSummary[]>;
+  /** `childLimit` is the family's plan limit, or null where billing does not enforce one. */
   add(
     parentId: string,
     input: Readonly<{ displayName: string; grade: Grade; avatar?: ChildPicture }>,
+    childLimit?: number | null,
   ): Promise<ChildSummary>;
   update(parentId: string, childId: string, patch: ChildProfilePatch): Promise<ChildSummary>;
   /** The student row behind a child, for a caller that has already proved the relationship. */
@@ -46,7 +58,7 @@ export type ParentChildrenService = Readonly<{
 }>;
 
 export function createParentChildrenService(deps: {
-  students: Pick<StudentRepository, 'listByParentId' | 'findById' | 'insert' | 'update'>;
+  students: ChildStudents;
   credentials: ChildCredentialService;
   /**
    * Verifiable parental consent (P0-28). Optional so a deployment without the consent flow
@@ -54,6 +66,8 @@ export function createParentChildrenService(deps: {
    * COPPA's requirement is about timing: consent comes *before* collection, not alongside it.
    */
   consent?: Pick<ConsentService, 'requireConsent'>;
+  /** X-02: where a child limit is enforced, the count and the insert share a transaction. */
+  pool?: Pool;
 }): ParentChildrenService {
   const requireOwned = async (parentId: string, childId: string): Promise<Student> => {
     const student = await deps.students.findById(childId);
@@ -74,15 +88,19 @@ export function createParentChildrenService(deps: {
       return Promise.all(students.map(summarise));
     },
 
-    add: async (parentId, input) => {
+    add: async (parentId, input, childLimit = null) => {
       // Before the insert, and before anything about this child is written down at all.
       await deps.consent?.requireConsent(parentId);
-      const student = await deps.students.insert({
+      const child: NewStudent = {
         parentId,
         displayName: input.displayName,
         grade: input.grade,
         ...(input.avatar === undefined ? {} : { settings: defaultsWith(input.avatar) }),
-      });
+      };
+      const student =
+        childLimit === null
+          ? await deps.students.insert(child)
+          : await insertWithinLimit(deps, child, childLimit);
       return summarise(student);
     },
 
@@ -96,6 +114,25 @@ export function createParentChildrenService(deps: {
 }
 
 type Deps = Parameters<typeof createParentChildrenService>[0];
+
+/**
+ * X-02: the plan's limit, held under concurrency. Counted and written in one transaction behind
+ * a per-family lock: checked in one request and written in another, two taps at once both
+ * counted two children and a family on a three-child plan ended up with four.
+ */
+async function insertWithinLimit(deps: Deps, child: NewStudent, limit: number): Promise<Student> {
+  const pool = deps.pool;
+  // Loud rather than unlocked: a limit without a transaction is the bug this exists to fix.
+  if (pool === undefined) throw new Error('a child limit needs a database pool to hold it');
+  return withTransaction(pool, async (tx) => {
+    const students = deps.students.withDb(tx);
+    await students.lockFamily(child.parentId);
+    if ((await students.countByParentId(child.parentId)) >= limit) {
+      throw new ChildLimitError(limit);
+    }
+    return students.insert(child);
+  });
+}
 
 /**
  * `band` is absent from the patch on purpose, and the ticket's `settings: { … }` is what a

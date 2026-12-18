@@ -12,14 +12,13 @@ import {
 import type { Clock } from '@/lib/clock';
 import type { IdGenerator } from '@/lib/ids';
 import type { Logger } from '@/lib/logger';
-import { requireChildRoom } from '@/middleware/require-child-room';
+import { resolveChildLimit } from '@/middleware/child-limit';
 import { requireEntitlement } from '@/middleware/require-entitlement';
 import type { EmailSender } from '@/notifications/email.port';
 import { createPaymentFailedNotifier } from '@/notifications/payment-failed.notifier';
 import type { CloudDisclosureService } from '@/privacy/disclosure/cloud-disclosure.service';
 import { createConsentRecordRepository } from '@/repositories/consent-record.repository';
 import { createParentRepository } from '@/repositories/parent.repository';
-import { createStudentRepository } from '@/repositories/student.repository';
 import { createSubscriptionRepository } from '@/repositories/subscription.repository';
 
 import type { RequestHandler } from 'express';
@@ -33,7 +32,8 @@ import type { Pool } from 'pg';
 export type BillingRuntime = Readonly<{
   subscriptions: SubscriptionService;
   entitle: RequestHandler;
-  childRoom: RequestHandler;
+  /** X-02: puts the plan's child limit on the request, for "add a child" to hold. */
+  childLimit: RequestHandler;
   controllers: BillingControllers;
 }>;
 
@@ -48,7 +48,6 @@ export function createBillingRuntime(deps: {
   /** X-02: how the parent is told, once, that a payment failed. */
   notify?: Readonly<{ email: EmailSender; logger: Pick<Logger, 'info' | 'warn' | 'error'> }>;
 }): BillingRuntime {
-  const students = createStudentRepository({ db: deps.pool, ids: deps.ids });
   const repository = createSubscriptionRepository(deps.pool);
   const provider =
     deps.config.stripe === undefined
@@ -69,11 +68,7 @@ export function createBillingRuntime(deps: {
   return {
     subscriptions,
     entitle: requireEntitlement({ subscriptions }),
-    childRoom: requireChildRoom({
-      subscriptions,
-      enforced: deps.config.enforced,
-      childCount: async (parentId) => (await students.listByParentId(parentId)).length,
-    }),
+    childLimit: resolveChildLimit({ subscriptions, enforced: deps.config.enforced }),
     controllers: createBillingControllers({
       subscriptions,
       ...(consentCheck === undefined ? {} : { consentCheck }),
