@@ -13,6 +13,7 @@ import type { ArrivalEventRepository } from '@/repositories/arrival-event.reposi
 import type { ContentItemRepository } from '@/repositories/content-item.repository';
 import type { LearnerMemoryRepository } from '@/repositories/learner-memory.repository';
 import type { MoveOutboxRepository } from '@/repositories/move-outbox.repository';
+import type { PhonicsPatternRepository } from '@/repositories/phonics-pattern.repository';
 import type { SafetyFlagRepository } from '@/repositories/safety-flag.repository';
 import type { SessionEventRepository } from '@/repositories/session-event.repository';
 import type { SessionRepository } from '@/repositories/session.repository';
@@ -58,6 +59,8 @@ export type Phase1Repositories = Readonly<{
   arrivals: ArrivalEventRepository;
   memory: LearnerMemoryRepository;
   skills: SkillStateRepository;
+  /** P4-01: seeded at boot, after the skills each pattern names. */
+  phonicsPatterns: PhonicsPatternRepository;
   content: ContentItemRepository;
   flags: SafetyFlagRepository;
   outbox: MoveOutboxRepository;
