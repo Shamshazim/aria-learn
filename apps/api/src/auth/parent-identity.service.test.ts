@@ -16,7 +16,7 @@ describe('resolving a verified token to a family', () => {
   it('returns the family we already have', async () => {
     const insert = vi.fn();
     const service = createParentIdentityService({
-      parents: { findBySupabaseUserId: () => Promise.resolve(PARENT), insert },
+      parents: { findBySupabaseUserId: () => Promise.resolve(PARENT), insertIfAbsent: insert },
     });
 
     await expect(
@@ -40,7 +40,7 @@ describe('resolving a verified token to a family', () => {
   it('creates the family on the first authenticated call', async () => {
     const insert = vi.fn(() => Promise.resolve({ ...PARENT, id: 'parent-new' }));
     const service = createParentIdentityService({
-      parents: { findBySupabaseUserId: () => Promise.resolve(null), insert },
+      parents: { findBySupabaseUserId: () => Promise.resolve(null), insertIfAbsent: insert },
     });
 
     await expect(
@@ -57,11 +57,31 @@ describe('resolving a verified token to a family', () => {
     });
   });
 
+  /** Two first requests at once: the one that loses the insert reads the winner's row. */
+  it('returns the family another first request created a moment earlier', async () => {
+    const found = vi
+      .fn<() => Promise<Parent | null>>()
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({ ...PARENT, id: 'parent-winner' });
+    const service = createParentIdentityService({
+      parents: { findBySupabaseUserId: found, insertIfAbsent: () => Promise.resolve(null) },
+    });
+
+    await expect(
+      service.resolve({
+        supabaseUserId: 'supabase-1',
+        email: 'grown.up@example.test',
+        sessionKey: 'session-4',
+      }),
+    ).resolves.toMatchObject({ id: 'parent-winner' });
+    expect(found).toHaveBeenCalledTimes(2);
+  });
+
   /** An address changed in Supabase must not create a second family. */
   it('keys on the subject, never on the address', async () => {
     const insert = vi.fn();
     const service = createParentIdentityService({
-      parents: { findBySupabaseUserId: () => Promise.resolve(PARENT), insert },
+      parents: { findBySupabaseUserId: () => Promise.resolve(PARENT), insertIfAbsent: insert },
     });
 
     await expect(
