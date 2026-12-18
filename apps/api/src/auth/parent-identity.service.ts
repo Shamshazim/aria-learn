@@ -1,5 +1,7 @@
+import { NotFoundError } from '@/errors';
 import type { ParentRepository } from '@/repositories/parent.repository';
 import type { ParentActor } from '@/types/auth';
+import type { Parent } from '@/types/parent';
 
 import type { VerifiedParentToken } from './supabase-jwt.verifier';
 
@@ -22,20 +24,35 @@ export type ParentIdentityService = Readonly<{
 const PLACEHOLDER_NAME = 'Parent';
 
 export function createParentIdentityService(deps: {
-  parents: Pick<ParentRepository, 'findBySupabaseUserId' | 'insert'>;
+  parents: Pick<ParentRepository, 'findBySupabaseUserId' | 'insertIfAbsent'>;
 }): ParentIdentityService {
   return {
     resolve: async (token) => {
-      const existing = await deps.parents.findBySupabaseUserId(token.supabaseUserId);
-      if (existing !== null) {
-        return { id: existing.id, supabaseUserId: token.supabaseUserId, email: existing.email };
-      }
-      const created = await deps.parents.insert({
-        email: token.email,
-        supabaseUserId: token.supabaseUserId,
-        displayName: PLACEHOLDER_NAME,
-      });
-      return { id: created.id, supabaseUserId: token.supabaseUserId, email: created.email };
+      const parent =
+        (await deps.parents.findBySupabaseUserId(token.supabaseUserId)) ??
+        (await firstSignIn(deps, token));
+      return { id: parent.id, supabaseUserId: token.supabaseUserId, email: parent.email };
     },
   };
+}
+
+/**
+ * An app opening several screens sends a new parent's first requests together. Each finds no
+ * row and tries to make one; the losers used to get a 409 from the unique index. Now they read
+ * back the row the winner wrote — a new statement, so it sees the winner's commit.
+ */
+async function firstSignIn(
+  deps: Parameters<typeof createParentIdentityService>[0],
+  token: VerifiedParentToken,
+): Promise<Parent> {
+  const created = await deps.parents.insertIfAbsent({
+    email: token.email,
+    supabaseUserId: token.supabaseUserId,
+    displayName: PLACEHOLDER_NAME,
+  });
+  if (created !== null) return created;
+  const existing = await deps.parents.findBySupabaseUserId(token.supabaseUserId);
+  // Only if the family was erased in the instant between the two statements.
+  if (existing === null) throw new NotFoundError('parent disappeared during first sign-in');
+  return existing;
 }

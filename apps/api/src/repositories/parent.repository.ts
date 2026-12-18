@@ -16,6 +16,11 @@ import type { NewParent, Parent } from '@/types/parent';
 export type ParentRepository = {
   withDb(db: Queryable): ParentRepository;
   insert(input: NewParent): Promise<Parent>;
+  /**
+   * P2H-12: the first sign-in's insert. `null` when a parent with this Supabase subject already
+   * exists — another of their first requests got there first — so the caller reads that one.
+   */
+  insertIfAbsent(input: NewParent & Readonly<{ supabaseUserId: string }>): Promise<Parent | null>;
   findById(id: string): Promise<Parent | null>;
   findByEmail(email: string): Promise<Parent | null>;
   /** P2H-12: the family a verified Supabase JWT belongs to, if we have met them before. */
@@ -34,6 +39,13 @@ const SQL = {
   insert: `INSERT INTO parent (id, email, supabase_user_id, display_name)
            VALUES ($1, $2, $3, $4)
            RETURNING ${COLUMNS}`,
+
+  // The conflict target names the partial index from migration 009, predicate and all, which
+  // is how Postgres matches `ON CONFLICT` to a partial unique index.
+  insertIfAbsent: `INSERT INTO parent (id, email, supabase_user_id, display_name)
+                   VALUES ($1, $2, $3, $4)
+                   ON CONFLICT (supabase_user_id) WHERE supabase_user_id IS NOT NULL DO NOTHING
+                   RETURNING ${COLUMNS}`,
 
   findById: `SELECT ${COLUMNS} FROM parent WHERE id = $1`,
 
@@ -71,6 +83,17 @@ export function createParentRepository(deps: ParentRepositoryDeps): ParentReposi
       const row = rows[0];
       if (!row) throw new NotFoundError('parent.insert returned no row');
       return toParent(row);
+    },
+
+    async insertIfAbsent(input) {
+      const { rows } = await runQuery<ParentRow>({
+        db,
+        operation: 'parent.insertIfAbsent',
+        sql: SQL.insertIfAbsent,
+        params: [ids.next(), input.email, input.supabaseUserId, input.displayName],
+      });
+      const row = rows[0];
+      return row ? toParent(row) : null;
     },
 
     findById: (id) => one('parent.findById', SQL.findById, id),
