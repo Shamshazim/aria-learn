@@ -19,7 +19,13 @@ import {
 export type Requirement = readonly string[];
 
 /** Spellings a rung's rule would misread: "all", "kind", "old", "was", "work". */
-const IRREGULAR = [/(all|alk|alt|ald|ild|ind|old|olt)$/, /^(wa|swa|qua|wor|war)/];
+const IRREGULAR = [
+  /(all|alk|alt|ald|ild|ind|old|olt)$/,
+  // "was", "want", "wash", "swan": a after w is not a short a. A silent-e word ("wave",
+  // "wake", "quake") follows its rule like any other, so the e shape is left alone.
+  /^(wa|swa|qua)(?![b-df-hj-np-tv-z]e$)/,
+  /^(wor|war)/,
+];
 /** A soft c ("cent", "face") follows no taught pattern. */
 const SOFT_C = /c[eiy]/;
 

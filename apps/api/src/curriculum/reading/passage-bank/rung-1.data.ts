@@ -1,0 +1,155 @@
+import type { BankPassage } from './bank.types';
+
+/** P4-03: reviewed passages for rung 1, short vowels in closed words. Five per pattern. */
+export const RUNG_1_PASSAGES: readonly BankPassage[] = [
+  {
+    id: 'cvc-short-a-1',
+    target: 'CVC_SHORT_A',
+    patterns: ['CVC_SHORT_A'],
+    text: 'Dad has a tan hat. The hat is sad. Dad can pat the hat.',
+  },
+  {
+    id: 'cvc-short-a-2',
+    target: 'CVC_SHORT_A',
+    patterns: ['CVC_SHORT_A'],
+    text: 'A fat cat sat by a pan. The cat had a nap. Dad ran to the cat.',
+  },
+  {
+    id: 'cvc-short-a-3',
+    target: 'CVC_SHORT_A',
+    patterns: ['CVC_SHORT_A'],
+    text: 'The man has a van. The van is tan. The man ran to the van. He can nap.',
+  },
+  {
+    id: 'cvc-short-a-4',
+    target: 'CVC_SHORT_A',
+    patterns: ['CVC_SHORT_A'],
+    text: 'A bad rat ran at the cat. The cat ran. The rat had jam. Dad was mad.',
+  },
+  {
+    id: 'cvc-short-a-5',
+    target: 'CVC_SHORT_A',
+    patterns: ['CVC_SHORT_A'],
+    text: 'We have a map. Dad can tap the map. Dad said, "We can go to the van."',
+  },
+  {
+    id: 'cvc-short-i-1',
+    target: 'CVC_SHORT_I',
+    patterns: ['CVC_SHORT_A', 'CVC_SHORT_I'],
+    text: 'The pig is big. The big pig hid in a pit. Dad did dig. Dad had the pig.',
+  },
+  {
+    id: 'cvc-short-i-2',
+    target: 'CVC_SHORT_I',
+    patterns: ['CVC_SHORT_A', 'CVC_SHORT_I'],
+    text: 'A kid sat in a big hat. The hat did fit him. The kid had a nap.',
+  },
+  {
+    id: 'cvc-short-i-3',
+    target: 'CVC_SHORT_I',
+    patterns: ['CVC_SHORT_A', 'CVC_SHORT_I'],
+    text: 'I can dig. I dig a pit. I hid a pin in the pit. Dad did dig it.',
+  },
+  {
+    id: 'cvc-short-i-4',
+    target: 'CVC_SHORT_I',
+    patterns: ['CVC_SHORT_A', 'CVC_SHORT_I'],
+    text: 'The cat bit the lid. The lid is tin. The cat hit the lid. It did tip.',
+  },
+  {
+    id: 'cvc-short-i-5',
+    target: 'CVC_SHORT_I',
+    patterns: ['CVC_SHORT_A', 'CVC_SHORT_I'],
+    text: 'His wig is big. His wig had a rip. Dad can fix his wig. It is a fit.',
+  },
+  {
+    id: 'cvc-short-o-1',
+    target: 'CVC_SHORT_O',
+    patterns: ['CVC_SHORT_A', 'CVC_SHORT_O'],
+    text: 'The dog got on a log. The log is hot. The dog sat on top.',
+  },
+  {
+    id: 'cvc-short-o-2',
+    target: 'CVC_SHORT_O',
+    patterns: ['CVC_SHORT_A', 'CVC_SHORT_I', 'CVC_SHORT_O'],
+    text: 'A fox hid in a box. The box had a lid. The fox did not hop.',
+  },
+  {
+    id: 'cvc-short-o-3',
+    target: 'CVC_SHORT_O',
+    patterns: ['CVC_SHORT_A', 'CVC_SHORT_O'],
+    text: 'Mom has a pot. The pot is hot. Mom got a mop. Mom can mop a lot.',
+  },
+  {
+    id: 'cvc-short-o-4',
+    target: 'CVC_SHORT_O',
+    patterns: ['CVC_SHORT_A', 'CVC_SHORT_O'],
+    text: 'The hog got hot. The hog had a nap on a cot. The hog is not sad.',
+  },
+  {
+    id: 'cvc-short-o-5',
+    target: 'CVC_SHORT_O',
+    patterns: ['CVC_SHORT_A', 'CVC_SHORT_I', 'CVC_SHORT_O'],
+    text: 'Dad got a job. Dad can jog to his job. Dad is not hot.',
+  },
+  {
+    id: 'cvc-short-u-1',
+    target: 'CVC_SHORT_U',
+    patterns: ['CVC_SHORT_A', 'CVC_SHORT_I', 'CVC_SHORT_U'],
+    text: 'The sun is up. A pup can run in the sun. It is fun to run.',
+  },
+  {
+    id: 'cvc-short-u-2',
+    target: 'CVC_SHORT_U',
+    patterns: ['CVC_SHORT_A', 'CVC_SHORT_I', 'CVC_SHORT_O', 'CVC_SHORT_U'],
+    text: 'A bug sat in a cup. The bug had a nut. Mom put the cup on a rug.',
+  },
+  {
+    id: 'cvc-short-u-3',
+    target: 'CVC_SHORT_U',
+    patterns: ['CVC_SHORT_A', 'CVC_SHORT_I', 'CVC_SHORT_O', 'CVC_SHORT_U'],
+    text: 'We got on the bus. The bus is big. We had fun on the bus.',
+  },
+  {
+    id: 'cvc-short-u-4',
+    target: 'CVC_SHORT_U',
+    patterns: ['CVC_SHORT_A', 'CVC_SHORT_I', 'CVC_SHORT_O', 'CVC_SHORT_U'],
+    text: 'The cub dug in the mud. The cub had mud on his rug. Mom had to rub it.',
+  },
+  {
+    id: 'cvc-short-u-5',
+    target: 'CVC_SHORT_U',
+    patterns: ['CVC_SHORT_A', 'CVC_SHORT_I', 'CVC_SHORT_U'],
+    text: 'Dad cut a bun. I had a bun in a cup. Yum, it was fun.',
+  },
+  {
+    id: 'cvc-short-e-1',
+    target: 'CVC_SHORT_E',
+    patterns: ['CVC_SHORT_A', 'CVC_SHORT_I', 'CVC_SHORT_O', 'CVC_SHORT_E'],
+    text: 'The red hen sat in a pen. The hen got wet. Ten men fed the hen.',
+  },
+  {
+    id: 'cvc-short-e-2',
+    target: 'CVC_SHORT_E',
+    patterns: ['CVC_SHORT_A', 'CVC_SHORT_I', 'CVC_SHORT_O', 'CVC_SHORT_E'],
+    text: 'My pet is a dog. My pet can get in bed. Yes, he can get in bed.',
+  },
+  {
+    id: 'cvc-short-e-3',
+    target: 'CVC_SHORT_E',
+    patterns: ['CVC_SHORT_A', 'CVC_SHORT_U', 'CVC_SHORT_E'],
+    text: 'The vet met a pup. The pup had a bad leg. The vet set the leg.',
+  },
+  {
+    id: 'cvc-short-e-4',
+    target: 'CVC_SHORT_E',
+    patterns: ['CVC_SHORT_A', 'CVC_SHORT_I', 'CVC_SHORT_O', 'CVC_SHORT_U', 'CVC_SHORT_E'],
+    text: 'We can get a net. We set the net in the den. A bug got in the net.',
+  },
+  {
+    id: 'cvc-short-e-5',
+    target: 'CVC_SHORT_E',
+    patterns: ['CVC_SHORT_A', 'CVC_SHORT_I', 'CVC_SHORT_O', 'CVC_SHORT_E'],
+    text: 'Get in bed. It is ten. Let me get a pen. I can jot in bed.',
+  },
+];
