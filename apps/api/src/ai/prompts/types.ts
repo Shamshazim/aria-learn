@@ -8,6 +8,18 @@ import type { ZodType } from 'zod';
 
 type ContextInput = Readonly<{ context: ScrubbedContext }>;
 
+/** P4-03: a decodable passage for one taught set (`passage.prompt.ts`). */
+export type PassagePromptInput = ContextInput &
+  Readonly<{
+    graphemes: readonly string[];
+    sightWords: readonly string[];
+    target: Readonly<{ code: string; name: string; examples: readonly string[] }>;
+    minWords: number;
+    maxWords: number;
+    avoidWords?: readonly string[] | undefined;
+  }>;
+export type PassagePromptOutput = Readonly<{ text: string }>;
+
 export type ExplainPromptInput = ContextInput &
   Readonly<{ concept: string; learnerQuestion: string; approach: string }>;
 export type ExplainPromptOutput = Readonly<{ explanation: string }>;
@@ -152,6 +164,7 @@ export type PromptContractMap = {
   'practice-item': { input: PracticeItemPromptInput; output: PracticeItemPromptOutput };
   respond: { input: RespondPromptInput; output: RespondPromptOutput };
   'respond-stream': { input: RespondPromptInput; output: RespondStreamPromptOutput };
+  passage: { input: PassagePromptInput; output: PassagePromptOutput };
 };
 
 export type PromptName = keyof PromptContractMap;

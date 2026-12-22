@@ -48,6 +48,19 @@
       "text": "Shake the tube."
     },
     {
+      "text": "Wave, and wake up."
+    },
+    {
+      "text": "Wash the van.",
+      "offending": [
+        {
+          "word": "wash",
+          "requiredPattern": "UNSEGMENTABLE",
+          "positions": [0]
+        }
+      ]
+    },
+    {
       "text": "Dave ate the cake fast."
     },
     {

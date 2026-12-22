@@ -28,6 +28,7 @@ import {
 } from '@/services/content/turn-content.service';
 import type { StreamingDeps } from '@/services/content/turn-content.types';
 import { createMoveFactory } from '@/services/moves/move-factory';
+import { seedPassageBank } from '@/services/reading/seed-passages';
 import { seedPhonicsPatterns } from '@/services/reading/seed-reading';
 import { schedulerGraph } from '@/services/scheduler/scheduler-graph';
 import { buildRecap } from '@/services/session/recap';
@@ -98,6 +99,7 @@ async function seedInventory(
     .flatMap((skill) => inventory.listMisconceptions(skill.code));
   await repositories.skills.seed(inventory.listSkills(), misconceptions);
   await seedPhonicsPatterns(repositories.phonicsPatterns, inventory.listSkills());
+  await seedPassageBank(repositories.passages);
 }
 
 function buildTutor(
