@@ -26,6 +26,7 @@ import {
 import type { SessionLearner } from '@/features/session';
 import type { LiveVoice } from '@/features/session/model/live-voice';
 import { isVoiceLive } from '@/features/voice/model/voice-state';
+import { createWritingApi } from '@/features/writing/api/writing.api';
 import '@/features/session/styles/session.css';
 import '@/features/session/styles/session-chat.css';
 import '@/features/session/styles/session-chrome.css';
@@ -35,6 +36,8 @@ import '@/features/voice/styles/voice.css';
 import '@/styles/targets.css';
 
 const sessionApi = createSessionApi(createApiClient({ baseUrl: webConfig.apiBaseUrl }));
+// P4-07: the writing coach shares the API, on its own route.
+const writingApi = createWritingApi(createApiClient({ baseUrl: webConfig.apiBaseUrl }));
 
 export default function SessionPage(): React.JSX.Element {
   const params = useParams();
@@ -97,6 +100,7 @@ function SessionForGrade(props: SessionProps): React.JSX.Element {
       live={live}
       scenario={scenario}
       session={withVoiceAnswers}
+      sessionId={sessionId}
       subject={props.subject}
       voice={voice}
     />
@@ -198,18 +202,27 @@ function useVoiceAnswers(
   );
 }
 
+/** The classes the writing coach belongs to: the authored one and the California one. */
+const WRITING_SUBJECTS: ReadonlySet<string> = new Set(['writing', 'english-writing']);
+
 function SessionView(props: {
   band: ReturnType<typeof bandForGrade>;
   learner: SessionLearner | null;
   live: LiveVoice;
   scenario: string | null;
   session: ReturnType<typeof useTutorSession>;
+  sessionId: string | null;
   subject: string;
   voice: ReturnType<typeof useRealtimeVoice>;
 }): React.JSX.Element {
   const scripted = props.scenario !== null;
   const voice = voiceAvailability(scripted ? null : props.voice.status, { scripted });
   const layout = { live: props.live, session: props.session, voice };
+  // P4-07: only a real writing class has a session to write in; a scripted scenario has none.
+  const writing =
+    !scripted && props.sessionId !== null && WRITING_SUBJECTS.has(props.subject)
+      ? { writing: { api: writingApi, sessionId: props.sessionId } }
+      : {};
   return (
     <div className="session-app" data-band={props.band}>
       <SessionTopbar band={props.band} learner={props.learner} subject={props.subject} />
@@ -219,9 +232,9 @@ function SessionView(props: {
         {props.band === 'early' ? (
           <EarlyLayout {...layout} />
         ) : props.band === 'middle' ? (
-          <MiddleLayout {...layout} />
+          <MiddleLayout {...layout} {...writing} />
         ) : (
-          <SeniorLayout {...layout} />
+          <SeniorLayout {...layout} {...writing} />
         )}
       </main>
       {props.scenario === null && !props.session.state.ended ? (
