@@ -40,7 +40,12 @@ function service(safe: boolean) {
         Promise.resolve(
           safe
             ? { safe: true }
-            : { safe: false, response: 'I am here with you.', needsReview: false },
+            : {
+                safe: false,
+                response: 'I am here with you.',
+                needsReview: false,
+                flagId: 'flag-1',
+              },
         ),
     },
     clock: { now: () => NOW },

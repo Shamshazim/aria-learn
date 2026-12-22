@@ -75,8 +75,9 @@ describe('curriculum inventory', () => {
   it('carries the legacy catalogue alongside, as skills the same reads resolve', () => {
     const inventory = createInventoryService();
 
-    // 791 catalogue topics, and P4-01's ten reading rungs that have no lesson note yet.
-    expect(inventory.listSkills()).toHaveLength(EXPECTED_CODES.length + 791 + 10);
+    // 791 catalogue topics, P4-01's ten reading rungs and P4-07's two writing rungs, which
+    // have no lesson note yet.
+    expect(inventory.listSkills()).toHaveLength(EXPECTED_CODES.length + 791 + 10 + 2);
     expect(inventory.listSubjects().map((subject) => subject.id)).toEqual([
       'english-writing',
       'english-reading',

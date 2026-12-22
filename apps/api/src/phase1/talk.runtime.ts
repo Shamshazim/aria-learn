@@ -29,7 +29,19 @@ export function buildTalkPorts(
     maxTokens: 300,
     recordSize: () => undefined,
   });
-  const safety = createInputSafetyService({
+  return {
+    inventory,
+    retrieve: (input) => memory.retrieve(input),
+    safety: buildInputSafety(deps, repositories),
+  };
+}
+
+/** The crisis check on a child's own words (P1-13), as every path that reads them builds it. */
+export function buildInputSafety(
+  deps: Phase1RuntimeDeps,
+  repositories: Phase1Repositories,
+): InputSafetyService {
+  return createInputSafetyService({
     flags: repositories.flags,
     escalation: createWebhookEscalationPort({
       url: deps.config.safeguardingWebhookUrl,
@@ -38,5 +50,4 @@ export function buildTalkPorts(
     }),
     now: () => deps.clock.now(),
   });
-  return { inventory, retrieve: (input) => memory.retrieve(input), safety };
 }

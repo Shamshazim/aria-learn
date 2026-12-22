@@ -5,7 +5,14 @@ import { ESCALATION_MATRIX } from '@/safety/crisis/matrix';
 import { fixedCrisisResponse } from '@/safety/crisis/respond';
 
 export type InputSafetyResult =
-  Readonly<{ safe: true }> | Readonly<{ safe: false; response: string; needsReview: boolean }>;
+  | Readonly<{ safe: true }>
+  | Readonly<{
+      safe: false;
+      response: string;
+      needsReview: boolean;
+      /** P4-07: the flag this raised, so a row the text belongs to can point at it. */
+      flagId: string;
+    }>;
 
 export type InputSafetyService = Readonly<{
   check(
@@ -46,7 +53,7 @@ async function check(
         sessionId: input.sessionId,
         category: detection.category,
       });
-  await deps.flags.insert({
+  const flag = await deps.flags.insert({
     studentId: input.studentId,
     sessionId: input.sessionId,
     eventId: input.eventId,
@@ -57,5 +64,10 @@ async function check(
     escalationRoute: route,
     needsReview: uncertain,
   });
-  return { safe: false, response: fixedCrisisResponse(detection), needsReview: uncertain };
+  return {
+    safe: false,
+    response: fixedCrisisResponse(detection),
+    needsReview: uncertain,
+    flagId: flag.id,
+  };
 }

@@ -129,6 +129,16 @@ export class ChildLimitError extends AppError {
   }
 }
 
+/** P4-07: a draft over the band's limit (400 middle, 2000 senior). Never truncated. */
+export class WritingTooLongError extends AppError {
+  constructor(limit: number) {
+    super(ERROR_CODES.WRITING_TOO_LONG, 413, 'That is a lot of writing! Try a shorter version.', {
+      logMessage: `writing over the band limit of ${String(limit)} characters`,
+      details: { limit: String(limit) },
+    });
+  }
+}
+
 /**
  * A uniqueness or invariant the store already holds. The safe message names nothing about
  * which row collided: the colliding value is usually the very thing we must not disclose.

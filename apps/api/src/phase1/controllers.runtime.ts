@@ -35,6 +35,7 @@ import type { createTutorService } from '@/services/tutor/tutor.service';
 import type { Student } from '@/types/student';
 
 import { createIdentityRuntime, type IdentityRuntime } from './identity.runtime';
+import { buildWritingController } from './writing.runtime';
 
 import type { MemoryRuntime } from './memory.runtime';
 import type { Phase1Repositories, Phase1RuntimeDeps } from './runtime.types';
@@ -95,6 +96,7 @@ export function buildPhase1Controllers(runtime: ControllerRuntime): Readonly<{
         logger: runtime.deps.logger,
         ...(runtime.deps.segments === undefined ? {} : { segments: runtime.deps.segments }),
       }),
+      writing: buildWritingController(runtime.deps, runtime.repositories, runtime.gate),
     },
     telemetry: {
       authorize: identity.childAuth,

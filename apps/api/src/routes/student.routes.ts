@@ -11,6 +11,7 @@ import {
   sessionEngagementRequestSchema,
   sessionTurnRequestSchema,
 } from '@/schemas/session.schema';
+import { studentWritingRequestSchema } from '@/schemas/writing.schema';
 import type { RateLimiter } from '@/types/rate-limit';
 
 import type { RequestHandler } from 'express';
@@ -34,6 +35,8 @@ export function createStudentRouter(deps: {
    * session only — a session already under way finishes. Absent means billing is not wired.
    */
   entitle?: RequestHandler;
+  /** P4-07: the writing coach. Absent where it is not wired. */
+  writing?: RequestHandler;
 }): Router {
   const router = Router();
   const entitle = deps.entitle ?? passThrough;
@@ -77,7 +80,22 @@ export function createStudentRouter(deps: {
     validate(sessionEngagementRequestSchema, 'body'),
     asyncHandler(deps.sessions.engagement),
   );
+  if (deps.writing !== undefined) mountWriting(router, { ...deps, writing: deps.writing });
   return router;
+}
+
+/** P4-07: a draft is a model call, so it spends from the turn budget. */
+function mountWriting(
+  router: Router,
+  deps: Readonly<{ limit: RateLimiter; replay: RequestHandler; writing: RequestHandler }>,
+): void {
+  router.post(
+    '/student/writing',
+    deps.limit('turn'),
+    deps.replay,
+    validate(studentWritingRequestSchema, 'body'),
+    asyncHandler(deps.writing),
+  );
 }
 
 /** Where billing is not wired, starting something needs nothing beyond the child gate. */

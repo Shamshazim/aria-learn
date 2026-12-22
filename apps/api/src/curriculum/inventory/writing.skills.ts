@@ -1,7 +1,23 @@
 import type { Skill } from '@aria/shared';
 
-/** Four reviewable steps that represent the writing ladder without becoming a curriculum. */
+/**
+ * The writing ladder (P4-07, `master-plan.md` §6.2): letters and words with tiles in TK–2
+ * (P4-08), one sentence, several sentences, a paragraph, a short piece. The two rungs P4-07
+ * added (`WR.LETTER`, `WR.SENTENCES`) have no lesson note yet, so nothing offers them as a
+ * class; the writing coach picks its rung from skill state, never from the picker.
+ */
 export const WRITING_SKILLS = [
+  {
+    id: 'skill-wr-letter',
+    subject: 'writing',
+    strand: 'composition',
+    code: 'WR.LETTER',
+    name: 'Write a letter for its sound',
+    band: 'early',
+    prerequisites: [],
+    lessonRef: null,
+    visualKinds: [],
+  },
   {
     id: 'skill-wr-word',
     subject: 'writing',
@@ -9,7 +25,7 @@ export const WRITING_SKILLS = [
     code: 'WR.WORD',
     name: 'Write one word for an idea',
     band: 'early',
-    prerequisites: [],
+    prerequisites: ['WR.LETTER'],
     lessonRef: 'lesson-wr-word',
     visualKinds: [],
   },
@@ -25,13 +41,24 @@ export const WRITING_SKILLS = [
     visualKinds: [],
   },
   {
+    id: 'skill-wr-sentences',
+    subject: 'writing',
+    strand: 'composition',
+    code: 'WR.SENTENCES',
+    name: 'Write several sentences about one idea',
+    band: 'middle',
+    prerequisites: ['WR.SENTENCE'],
+    lessonRef: null,
+    visualKinds: [],
+  },
+  {
     id: 'skill-wr-paragraph',
     subject: 'writing',
     strand: 'composition',
     code: 'WR.PARAGRAPH',
     name: 'Write a focused paragraph',
     band: 'middle',
-    prerequisites: ['WR.SENTENCE'],
+    prerequisites: ['WR.SENTENCES'],
     lessonRef: 'lesson-wr-paragraph',
     visualKinds: [],
   },

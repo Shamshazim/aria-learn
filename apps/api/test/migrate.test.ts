@@ -63,8 +63,9 @@ suite('runMigrations', () => {
       '033',
       '034',
       '035',
-      // P4-01, reserved 013, likewise.
+      // P4-01 and P4-07, reserved 013 and 014, likewise.
       '036',
+      '037',
     ]);
     expect(rows[0]?.name).toBe('identity');
     expect(rows[1]?.name).toBe('ai_generation_log');
@@ -76,7 +77,7 @@ suite('runMigrations', () => {
     const outcome = await runMigrations({ pool: database.pool, logger });
 
     expect(outcome.applied).toEqual([]);
-    expect(outcome.skipped).toBe(20);
+    expect(outcome.skipped).toBe(21);
   });
 
   it('stays a no-op when two runs race for the lock', async () => {

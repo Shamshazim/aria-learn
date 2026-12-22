@@ -64,6 +64,7 @@ export * from './protocol/content';
 export * from './protocol/session';
 export * from './protocol/realtime';
 export * from './protocol/talk';
+export * from './protocol/writing';
 export {
   childListResponseSchema,
   childSessionResponseSchema,

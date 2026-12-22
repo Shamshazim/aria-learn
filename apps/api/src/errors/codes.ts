@@ -50,6 +50,11 @@ export const ERROR_CODES = {
   DISCLOSURE_REQUIRED: 'DISCLOSURE_REQUIRED',
   /** X-02: the family's plan covers no more children. Parent-facing only. */
   CHILD_LIMIT_REACHED: 'CHILD_LIMIT_REACHED',
+  /**
+   * P4-07: a draft longer than the band's writing box allows. Its own code because the child UI
+   * answers it with one gentle sentence and keeps every word; nothing is truncated.
+   */
+  WRITING_TOO_LONG: 'WRITING_TOO_LONG',
   INTERNAL: 'INTERNAL',
   SERVICE_UNAVAILABLE: 'SERVICE_UNAVAILABLE',
 } as const;
