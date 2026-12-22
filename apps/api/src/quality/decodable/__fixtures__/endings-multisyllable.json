@@ -1,0 +1,60 @@
+{
+  "description": "Everything taught: endings and two-syllable words.",
+  "taught": {
+    "throughRung": 6
+  },
+  "cases": [
+    {
+      "text": "The cats jumped in the sunset."
+    },
+    {
+      "text": "Ben is running faster."
+    },
+    {
+      "text": "The rabbit hid in a basket."
+    },
+    {
+      "text": "Pass the cupcake to Dad."
+    },
+    {
+      "text": "The little candle fell."
+    },
+    {
+      "text": "The kitten napped."
+    },
+    {
+      "text": "A happy puppy.",
+      "offending": [
+        {
+          "word": "happy",
+          "requiredPattern": "UNSEGMENTABLE",
+          "positions": [1]
+        },
+        {
+          "word": "puppy",
+          "requiredPattern": "UNSEGMENTABLE",
+          "positions": [2]
+        }
+      ]
+    },
+    {
+      "text": "The robot.",
+      "offending": [
+        {
+          "word": "robot",
+          "requiredPattern": "UNSEGMENTABLE",
+          "positions": [1]
+        }
+      ]
+    },
+    {
+      "text": "He wished and dashed."
+    },
+    {
+      "text": "She baked cakes."
+    },
+    {
+      "text": "The thinnest kid."
+    }
+  ]
+}

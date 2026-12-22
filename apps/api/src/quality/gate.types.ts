@@ -1,8 +1,10 @@
 import type { Band } from '@aria/shared';
 
 import type { ArithmeticProblem } from '@/quality/arithmetic';
+import type { TaughtPatterns } from '@/types/reading';
 
-export type GateCheckName = 'structural' | 'correctness' | 'claims' | 'level' | 'safety';
+export type GateCheckName =
+  'structural' | 'correctness' | 'claims' | 'level' | 'decodable' | 'safety';
 export type Grounding = 'approved-source' | 'reviewed-bank' | 'unsupported';
 
 export type GateOption = Readonly<{
@@ -46,17 +48,21 @@ type GateInputBase = Readonly<{
   grounding: Grounding;
   /** P2H-11: present only for the moves that make claims about the child. */
   claims?: MoveClaims;
+  /**
+   * P4-02: what the child will do with the text. `read_aloud` text must arrive as `decodable`
+   * with the child's taught set; any other kind marked `read_aloud` is refused (fail closed).
+   */
+  purpose?: 'read_aloud' | 'explain' | 'answer';
 }>;
 
 export type GateInput =
   | (GateInputBase & Readonly<{ kind: 'text' }>)
   /**
    * Decodable reading text (P4-02). It is deliberately *not* judged by the readability check:
-   * decodable text is constrained by a phonics wordlist, not by a grade score, and a readability
-   * score would either wave through the wrong pattern or reject a correct one. Until the
-   * wordlist check exists, the gate refuses this kind outright (P2H-02).
+   * decodable text is constrained by this child's taught phonics patterns, not by a grade
+   * score. The decodable check holds it to `taught`, the answer of `taughtPatternsFor`.
    */
-  | (GateInputBase & Readonly<{ kind: 'decodable'; pattern: 'cvc' }>)
+  | (GateInputBase & Readonly<{ kind: 'decodable'; taught: TaughtPatterns }>)
   | (GateInputBase &
       Readonly<{
         kind: 'multiple-choice';

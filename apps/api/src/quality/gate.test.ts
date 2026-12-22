@@ -30,6 +30,7 @@ describe('quality gate', () => {
       'correctness',
       'claims',
       'level',
+      'decodable',
       'safety',
     ]);
     expect(safe).toHaveBeenCalledTimes(1);

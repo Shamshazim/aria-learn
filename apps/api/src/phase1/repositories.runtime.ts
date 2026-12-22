@@ -2,6 +2,7 @@ import { createArrivalEventRepository } from '@/repositories/arrival-event.repos
 import { createContentItemRepository } from '@/repositories/content-item.repository';
 import { createLearnerMemoryRepository } from '@/repositories/learner-memory.repository';
 import { createMoveOutboxRepository } from '@/repositories/move-outbox.repository';
+import { createPassageRepository } from '@/repositories/passage.repository';
 import { createPhonicsPatternRepository } from '@/repositories/phonics-pattern.repository';
 import { createSafetyFlagRepository } from '@/repositories/safety-flag.repository';
 import { createSessionEventRepository } from '@/repositories/session-event.repository';
@@ -23,5 +24,6 @@ export function buildRepositories(deps: Phase1RuntimeDeps): Phase1Repositories {
     flags: createSafetyFlagRepository({ db: deps.pool, ids: deps.ids, clock: deps.clock }),
     outbox: createMoveOutboxRepository({ db: deps.pool, ids: deps.ids }),
     phonicsPatterns: createPhonicsPatternRepository({ db: deps.pool, ids: deps.ids }),
+    passages: createPassageRepository({ db: deps.pool, ids: deps.ids }),
   };
 }

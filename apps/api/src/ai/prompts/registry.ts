@@ -6,6 +6,7 @@ import { gradeShortAnswerPrompt } from '@/ai/prompts/definitions/grade-short-ans
 import { hintPrompt } from '@/ai/prompts/definitions/hint.prompt';
 import { learnerBriefPrompt } from '@/ai/prompts/definitions/learner-brief.prompt';
 import { memoryProposalsPrompt } from '@/ai/prompts/definitions/memory-proposals.prompt';
+import { passagePrompt } from '@/ai/prompts/definitions/passage.prompt';
 import { practiceItemPrompt } from '@/ai/prompts/definitions/practice-item.prompt';
 import { respondStreamPrompt } from '@/ai/prompts/definitions/respond-stream.prompt';
 import { respondPrompt } from '@/ai/prompts/definitions/respond.prompt';
@@ -24,6 +25,7 @@ export const promptRegistry: PromptRegistry = {
   hint: hintPrompt,
   'learner-brief': learnerBriefPrompt,
   'memory-proposals': memoryProposalsPrompt,
+  passage: passagePrompt,
   'plan-move': planMovePrompt,
   'practice-item': practiceItemPrompt,
   respond: respondPrompt,

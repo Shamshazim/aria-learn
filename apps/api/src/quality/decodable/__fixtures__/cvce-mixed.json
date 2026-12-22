@@ -1,0 +1,77 @@
+{
+  "description": "Rungs 1-4 taught: silent e alongside everything before it.",
+  "taught": {
+    "throughRung": 4
+  },
+  "cases": [
+    {
+      "text": "Kate made a big cake."
+    },
+    {
+      "text": "Mike can ride his bike to the lake."
+    },
+    {
+      "text": "The cute mule ate the rope."
+    },
+    {
+      "text": "Pete and Steve hope to win."
+    },
+    {
+      "text": "Jane will bake a cake in the shade."
+    },
+    {
+      "text": "The kite is high in the sky.",
+      "offending": [
+        {
+          "word": "high",
+          "requiredPattern": "TEAM_IGH",
+          "positions": [3]
+        },
+        {
+          "word": "sky",
+          "requiredPattern": "UNSEGMENTABLE",
+          "positions": [6]
+        }
+      ]
+    },
+    {
+      "text": "Rose rode home in the rain.",
+      "offending": [
+        {
+          "word": "rain",
+          "requiredPattern": "TEAM_AI_AY",
+          "positions": [5]
+        }
+      ]
+    },
+    {
+      "text": "Shake the tube."
+    },
+    {
+      "text": "Wave, and wake up."
+    },
+    {
+      "text": "Wash the van.",
+      "offending": [
+        {
+          "word": "wash",
+          "requiredPattern": "UNSEGMENTABLE",
+          "positions": [0]
+        }
+      ]
+    },
+    {
+      "text": "Dave ate the cake fast."
+    },
+    {
+      "text": "She made a face.",
+      "offending": [
+        {
+          "word": "face",
+          "requiredPattern": "UNSEGMENTABLE",
+          "positions": [3]
+        }
+      ]
+    }
+  ]
+}

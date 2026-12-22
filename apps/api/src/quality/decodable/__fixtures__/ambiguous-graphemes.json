@@ -1,0 +1,37 @@
+{
+  "description": "oo and ow spell two taught sounds each; a word using one needs both taught.",
+  "taught": {
+    "throughRung": 4,
+    "plus": ["TEAM_OO_LONG", "TEAM_OA_OW"]
+  },
+  "cases": [
+    {
+      "text": "Look at the moon.",
+      "offending": [
+        {
+          "word": "look",
+          "requiredPattern": "TEAM_OO_SHORT",
+          "positions": [0]
+        },
+        {
+          "word": "moon",
+          "requiredPattern": "TEAM_OO_SHORT",
+          "positions": [3]
+        }
+      ]
+    },
+    {
+      "text": "The snow.",
+      "offending": [
+        {
+          "word": "snow",
+          "requiredPattern": "TEAM_OU_OW",
+          "positions": [1]
+        }
+      ]
+    },
+    {
+      "text": "The boat."
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "description": "Numerals, hyphens, case, punctuation, irregular spellings, soft sounds.",
+  "taught": {
+    "throughRung": 2
+  },
+  "cases": [
+    {
+      "text": "I have 3 cats.",
+      "offending": [
+        {
+          "word": "3",
+          "requiredPattern": "UNSEGMENTABLE",
+          "positions": [2]
+        },
+        {
+          "word": "cats",
+          "requiredPattern": "END_S_ES",
+          "positions": [3]
+        }
+      ]
+    },
+    {
+      "text": "A well-fed pup."
+    },
+    {
+      "text": "THE CAT SAT."
+    },
+    {
+      "text": "Yes, a yak!"
+    },
+    {
+      "text": "The ball is tall.",
+      "offending": [
+        {
+          "word": "ball",
+          "requiredPattern": "UNSEGMENTABLE",
+          "positions": [1]
+        },
+        {
+          "word": "tall",
+          "requiredPattern": "UNSEGMENTABLE",
+          "positions": [3]
+        }
+      ]
+    },
+    {
+      "text": "Find the kind kid.",
+      "offending": [
+        {
+          "word": "find",
+          "requiredPattern": "UNSEGMENTABLE",
+          "positions": [0]
+        },
+        {
+          "word": "kind",
+          "requiredPattern": "UNSEGMENTABLE",
+          "positions": [2]
+        }
+      ]
+    },
+    {
+      "text": "The quick fox."
+    },
+    {
+      "text": "Fun, fun, fun!"
+    },
+    {
+      "text": "...and...",
+      "offending": [
+        {
+          "word": "and",
+          "requiredPattern": "BLEND_FINAL",
+          "positions": [0]
+        }
+      ]
+    },
+    {
+      "text": "Go to bed — now!",
+      "offending": [
+        {
+          "word": "now",
+          "requiredPattern": "TEAM_OA_OW",
+          "positions": [3]
+        }
+      ]
+    }
+  ]
+}

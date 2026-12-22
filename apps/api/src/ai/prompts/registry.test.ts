@@ -14,6 +14,8 @@ const EXPECTED_PROMPTS: Readonly<
   // P3-03: a parent reads it once a week; it is written with the teaching model.
   'learner-brief': { tier: 'TEACH', version: '1.0.0' },
   'memory-proposals': { tier: 'TEACH', version: '1.1.0' },
+  // P4-03: a decodable passage; the filter, not the prompt, is what guarantees it.
+  passage: { tier: 'TEACH' },
   'plan-move': { tier: 'TEACH' },
   'practice-item': { tier: 'TEACH', version: '1.2.0' },
   // 1.1.0: P3-03 put this week's learner brief into the situation.
@@ -31,6 +33,7 @@ const PROMPT_NAMES = [
   'hint',
   'learner-brief',
   'memory-proposals',
+  'passage',
   'plan-move',
   'practice-item',
   'respond',
