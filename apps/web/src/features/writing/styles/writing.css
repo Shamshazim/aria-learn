@@ -1,0 +1,79 @@
+/* P4-07: the writing coach beside the lesson, in the middle and senior bands. */
+.writing-coach {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: var(--surface, #fff);
+}
+
+.writing-coach__heading {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.writing-box {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.writing-box__prompt-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.writing-box__prompt {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.writing-box textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 1.1rem;
+  line-height: 1.5;
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  box-sizing: border-box;
+}
+
+.writing-box--senior textarea {
+  font-size: 1rem;
+}
+
+.writing-box__count {
+  margin: 0;
+  justify-self: end;
+  font-size: 0.85rem;
+}
+
+.writing-box__count--over,
+.writing-box__gentle {
+  color: var(--attention, #8a4b00);
+}
+
+.writing-box button,
+.aria-note button,
+.writing-coach__done button {
+  min-height: 48px;
+  justify-self: start;
+}
+
+.aria-note {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.aria-note__note {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.aria-note__draft blockquote {
+  margin: 0;
+  white-space: pre-wrap;
+}
