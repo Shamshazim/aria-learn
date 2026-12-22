@@ -242,8 +242,10 @@ export const FALLBACK_CONTENT: readonly FallbackDefinition[] = [
   reviewedText('FL.WCPM.90', 'early', 'Read the story out loud.', 'passage'),
   reviewedText('CMP.PREDICT', 'early', 'What will the dog do next?', 'activity'),
   reviewedText('CMP.INFER', 'middle', 'How do you think the girl felt?', 'activity'),
+  reviewedText('WR.LETTER', 'early', 'Write the letter m.', 'writing-prompt'),
   reviewedText('WR.WORD', 'early', 'Write one word.', 'writing-prompt'),
   reviewedText('WR.SENTENCE', 'early', 'Write one sentence.', 'writing-prompt'),
+  reviewedText('WR.SENTENCES', 'middle', 'Write three sentences about your day.', 'writing-prompt'),
   reviewedText('WR.PARAGRAPH', 'middle', 'Write one paragraph.', 'writing-prompt'),
   reviewedText(
     'WR.SHORT_PIECE',

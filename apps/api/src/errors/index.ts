@@ -11,6 +11,7 @@ export {
   ConflictError,
   PaymentRequiredError,
   ChildLimitError,
+  WritingTooLongError,
   DisclosureRequiredError,
   RateLimitedError,
   ServiceUnavailableError,

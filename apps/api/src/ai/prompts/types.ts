@@ -3,10 +3,26 @@ import type { Intent } from '@aria/tutor';
 
 import type { ModelTier } from '@/ai/provider';
 import type { ScrubbedContext } from '@/privacy';
+import type { WritingFocus } from '@/types/writing';
 
 import type { ZodType } from 'zod';
 
 type ContextInput = Readonly<{ context: ScrubbedContext }>;
+
+/** P4-07: one note on a child's writing (`writing-note.prompt.ts`). */
+export type WritingNotePromptInput = ContextInput &
+  Readonly<{
+    prompt: string;
+    draft: string;
+    band: 'middle' | 'senior';
+    allowedFocuses: readonly WritingFocus[];
+    focus?: WritingFocus | undefined;
+  }>;
+export type WritingNotePromptOutput = Readonly<{
+  focus: WritingFocus;
+  note: string;
+  reason: string;
+}>;
 
 export type ExplainPromptInput = ContextInput &
   Readonly<{ concept: string; learnerQuestion: string; approach: string }>;
@@ -152,6 +168,7 @@ export type PromptContractMap = {
   'practice-item': { input: PracticeItemPromptInput; output: PracticeItemPromptOutput };
   respond: { input: RespondPromptInput; output: RespondPromptOutput };
   'respond-stream': { input: RespondPromptInput; output: RespondStreamPromptOutput };
+  'writing-note': { input: WritingNotePromptInput; output: WritingNotePromptOutput };
 };
 
 export type PromptName = keyof PromptContractMap;

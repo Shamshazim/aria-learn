@@ -9,6 +9,7 @@ import { memoryProposalsPrompt } from '@/ai/prompts/definitions/memory-proposals
 import { practiceItemPrompt } from '@/ai/prompts/definitions/practice-item.prompt';
 import { respondStreamPrompt } from '@/ai/prompts/definitions/respond-stream.prompt';
 import { respondPrompt } from '@/ai/prompts/definitions/respond.prompt';
+import { writingNotePrompt } from '@/ai/prompts/definitions/writing-note.prompt';
 import type { PromptRegistry } from '@/ai/prompts/types';
 
 /**
@@ -27,4 +28,5 @@ export const promptRegistry: PromptRegistry = {
   'practice-item': practiceItemPrompt,
   respond: respondPrompt,
   'respond-stream': respondStreamPrompt,
+  'writing-note': writingNotePrompt,
 };

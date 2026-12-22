@@ -20,6 +20,8 @@ const EXPECTED_PROMPTS: Readonly<
   respond: { tier: 'TEACH', version: '1.1.0' },
   // P2H-07: the streamed twin returns prose, because JSON cannot be cut at a full stop.
   'respond-stream': { tier: 'TEACH', version: '1.1.0', jsonMode: false },
+  // P4-07: one note on a child's writing, with the teaching model.
+  'writing-note': { tier: 'TEACH' },
 };
 const PROMPT_NAMES = [
   'classify-intent',
@@ -33,6 +35,7 @@ const PROMPT_NAMES = [
   'practice-item',
   'respond',
   'respond-stream',
+  'writing-note',
 ] as const satisfies readonly PromptName[];
 
 describe('promptRegistry', () => {
