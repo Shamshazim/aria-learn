@@ -73,6 +73,11 @@ export function toPhonicsPattern(row: PhonicsPatternRow): PhonicsPattern {
   };
 }
 
+/** Missed words read back out of JSONB, held to `AlignedWord`'s shape. */
+export function parseMissedWords(value: unknown): OralReading['missedWords'] {
+  return missedWordsSchema.parse(value);
+}
+
 export function toOralReading(row: OralReadingRow): OralReading {
   const confidence = z.enum(['low', 'adequate']).safeParse(row.confidence);
   if (!confidence.success) throw unmappableRow('oral_reading', 'confidence', row.id);

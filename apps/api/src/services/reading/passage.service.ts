@@ -118,8 +118,13 @@ async function fromBank(
 ): Promise<ResolvedPassage | null> {
   const { taught, request } = look;
   const codes = new Set(taught.patterns.map((pattern) => pattern.code));
+  // P4-04: a passage a reading showed was not decodable after all is never served again.
+  const unverified = await deps.passages.listUnverified();
   const candidates = PASSAGE_BANK.filter(
-    (passage) => passage.patterns.every((code) => codes.has(code)) && wanted(passage),
+    (passage) =>
+      passage.patterns.every((code) => codes.has(code)) &&
+      !unverified.has(bankContentId(passage.id)) &&
+      wanted(passage),
   ).sort((left, right) => right.patterns.length - left.patterns.length);
   for (const passage of candidates) {
     if (!gatePassage(deps.gate, { text: passage.text, taught, band: request.band, reviewed: true }))

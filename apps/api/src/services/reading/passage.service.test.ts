@@ -54,6 +54,8 @@ function memoryPassages(
     findByKey: (key: string) => Promise.resolve(rows.filter((row) => row.key === key)),
     recentlyRead: () => Promise.resolve(recent),
     markUsed: () => Promise.resolve(),
+    markUnverified: () => Promise.resolve(),
+    listUnverified: () => Promise.resolve(new Set<string>()),
   };
   return repository;
 }

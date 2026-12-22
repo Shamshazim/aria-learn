@@ -46,6 +46,10 @@ export type PassageRepository = Readonly<{
   /** The texts of the last few passages this child read aloud (P4-04 writes the readings). */
   recentlyRead(studentId: string, limit: number): Promise<readonly string[]>;
   markUsed(contentId: string): Promise<void>;
+  /** P4-04: a passage a reading showed was not decodable for the child; never served again. */
+  markUnverified(contentId: string, at: Date): Promise<void>;
+  /** The passages marked so, so the bank can skip its own as well as the cache's. */
+  listUnverified(): Promise<ReadonlySet<string>>;
 }>;
 
 const bodySchema = z.object({
@@ -67,13 +71,17 @@ const SQL = {
                     VALUES ($1, 'passage', $2, $3, $4::jsonb, $5, 'passage', $6, $7)
                     RETURNING id, body`,
   findByKey: `SELECT id, body FROM content_item
-              WHERE kind = 'passage' AND personalised_for IS NULL AND body ->> 'cacheKey' = $1
+              WHERE kind = 'passage' AND personalised_for IS NULL AND unverified_at IS NULL
+                AND body ->> 'cacheKey' = $1
               ORDER BY times_used, created_at, id`,
   recentlyRead: `SELECT c.body ->> 'text' AS text
                  FROM oral_reading o JOIN content_item c ON c.id = o.passage_id
                  WHERE o.student_id = $1
                  ORDER BY o.at DESC, o.id DESC LIMIT $2`,
   markUsed: 'UPDATE content_item SET times_used = times_used + 1 WHERE id = $1',
+  markUnverified: `UPDATE content_item SET unverified_at = $2
+                   WHERE id = $1 AND kind = 'passage' AND unverified_at IS NULL`,
+  listUnverified: `SELECT id FROM content_item WHERE kind = 'passage' AND unverified_at IS NOT NULL`,
 } as const;
 
 export function createPassageRepository(deps: {
@@ -102,6 +110,23 @@ export function createPassageRepository(deps: {
         params: [studentId, limit],
       });
       return rows.flatMap((row) => (row.text === null ? [] : [row.text]));
+    },
+    markUnverified: async (contentId, at) => {
+      await runQuery({
+        db,
+        operation: 'passage.markUnverified',
+        sql: SQL.markUnverified,
+        params: [contentId, at],
+      });
+    },
+    listUnverified: async () => {
+      const { rows } = await runQuery<{ id: string }>({
+        db,
+        operation: 'passage.listUnverified',
+        sql: SQL.listUnverified,
+        params: [],
+      });
+      return new Set(rows.map((row) => row.id));
     },
     markUsed: async (contentId) => {
       await runQuery({ db, operation: 'passage.markUsed', sql: SQL.markUsed, params: [contentId] });
