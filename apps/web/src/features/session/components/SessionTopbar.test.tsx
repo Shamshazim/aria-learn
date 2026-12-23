@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { Band } from '@aria/shared';
 
-import { SessionTopbar } from '@/features/session/components/SessionTopbar';
+import { SessionTopbar, subjectName } from '@/features/session/components/SessionTopbar';
 
 /**
  * The topbar names the child whose session it is, and names nobody otherwise.
@@ -43,7 +43,7 @@ describe('the session topbar', () => {
       // session the learner slot holds the class and nothing that could be read as a person.
       expect(screen.queryByText(/^(Mia|Noah|Sofia)$/u)).not.toBeInTheDocument();
       expect(document.querySelector('.session-learner')?.textContent.trim() ?? '').toBe(
-        band === 'senior' ? '' : '· mathematics',
+        band === 'senior' ? '' : '· Mathematics',
       );
     },
   );
@@ -51,6 +51,15 @@ describe('the session topbar', () => {
   it('still says which class the session is', () => {
     renderTopbar('middle', { firstName: 'Ada' });
 
-    expect(screen.getByText(/mathematics/u)).toBeInTheDocument();
+    expect(screen.getByText(/Mathematics/u)).toBeInTheDocument();
+  });
+});
+
+describe('the subject name in the session top bar', () => {
+  it('reads as a name, not as the id in the route', () => {
+    expect(subjectName('english-writing')).toBe('English Writing');
+    expect(subjectName('math-adventures')).toBe('Math Adventures');
+    expect(subjectName('history-social-science')).toBe('History-Social Science');
+    expect(subjectName('science')).toBe('Science');
   });
 });

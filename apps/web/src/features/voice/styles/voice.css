@@ -1,27 +1,63 @@
+/*
+ * The voice bar sits in the page under the lesson, like the voice notices below it. Floating
+ * fixed at the bottom centre, it covered the "Ask Aria" panel's text box on a laptop and the
+ * answer buttons on a phone. Its buttons wear the same pills as the lesson's own controls.
+ */
 .voice-controls {
   align-items: center;
-  background: var(--color-surface, #fffdf8);
-  border: 2px solid color-mix(in srgb, var(--color-ink, #241f1b) 15%, transparent);
-  border-radius: 18px;
-  bottom: 18px;
+  background: var(--color-surface, #fff);
+  border: 0.09375rem solid var(--session-line, #ddd6fe);
+  border-radius: 1.25rem;
+  box-shadow: 0 0.5rem 1.5rem rgb(76 60 170 / 8%);
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  left: 50%;
+  gap: 0.625rem;
+  justify-content: center;
+  margin: 1.5rem auto;
   max-width: min(720px, calc(100vw - 32px));
-  padding: 10px 14px;
-  position: fixed;
-  transform: translateX(-50%);
-  z-index: 20;
+  padding: 0.75rem 1rem;
 }
 
-.voice-controls button,
+.voice-controls button {
+  align-items: center;
+  background: #fff;
+  border: 0.09375rem solid var(--session-line, #ddd6fe);
+  border-radius: 999px;
+  color: var(--session-violet-deep, #4c3caa);
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-weight: 800;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+}
+
+.voice-controls button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.voice-controls label {
+  align-items: center;
+  color: var(--color-muted, #685f58);
+  display: inline-flex;
+  font-weight: 700;
+  gap: 0.5rem;
+}
+
 .voice-controls select {
-  min-height: 44px;
+  background: #fff;
+  border: 0.09375rem solid var(--session-line, #ddd6fe);
+  border-radius: 0.75rem;
+  color: inherit;
+  font: inherit;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
 }
 
 .voice-controls .voice-controls__stop {
   background: #7a2828;
+  border-color: #7a2828;
   color: #fff;
 }
 

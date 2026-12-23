@@ -121,6 +121,12 @@
   padding: 1.625rem;
 }
 
+/* Nothing to show yet (the first move has not come, or the session could not start): no
+   empty white box where a lesson should be. */
+.session-card:empty {
+  display: none;
+}
+
 .session-layout--senior .session-card {
   border: 0.0625rem solid var(--session-line);
   box-shadow: var(--session-shadow);

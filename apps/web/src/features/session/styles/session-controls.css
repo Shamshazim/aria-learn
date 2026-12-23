@@ -190,6 +190,24 @@
   text-decoration: none;
 }
 
+/* "End session" in a lesson: quiet beside the lesson's own controls, but still plainly a
+   button — underlined, with a soft pill on hover — so leaving is never a guess at which text
+   is clickable. Scoped to the lesson: the end card's solid "Pick another class" shares the
+   class and keeps its own look. */
+.session-main .session-action {
+  border-radius: 999px;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  padding: 0.5rem 1rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.session-main .session-action:hover {
+  background: color-mix(in srgb, var(--session-violet-deep, #4c3caa) 8%, transparent);
+}
+
 .session-done {
   align-items: center;
   display: flex;

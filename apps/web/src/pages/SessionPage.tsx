@@ -237,7 +237,9 @@ function SessionView(props: {
           <SeniorLayout {...layout} {...writing} />
         )}
       </main>
-      {props.scenario === null && !props.session.state.ended ? (
+      {/* Only once a lesson has started: before that there is no room for voice to join, and
+          a bar stuck on "Sound check" offers controls that can do nothing. */}
+      {props.scenario === null && props.sessionId !== null && !props.session.state.ended ? (
         <VoiceControls voice={props.voice} />
       ) : null}
     </div>

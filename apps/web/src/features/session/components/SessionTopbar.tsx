@@ -52,7 +52,7 @@ export function SessionTopbar({
           <span className="session-learner">
             {learner === null ? null : <span aria-hidden="true">🙂</span>}
             {learner?.firstName}
-            <small>· {subject}</small>
+            <small>· {subjectName(subject)}</small>
           </span>
         )}
       </div>
@@ -89,5 +89,27 @@ const FOCUS: Readonly<Record<string, string>> = {
 };
 
 function focusFor(subject: string): string {
-  return FOCUS[subject.toLowerCase()] ?? subject;
+  return FOCUS[subject.toLowerCase()] ?? subjectName(subject);
+}
+
+/** The classes whose display name is not just their id in words. */
+const SUBJECT_NAMES: Readonly<Record<string, string>> = {
+  'history-social-science': 'History-Social Science',
+  math: 'Math',
+};
+
+/**
+ * The route carries the subject id ("english-writing"); a child should read its name
+ * ("English Writing"), not the id with a capital letter on each half.
+ */
+export function subjectName(subject: string): string {
+  const id = subject.toLowerCase();
+  return (
+    SUBJECT_NAMES[id] ??
+    id
+      .split('-')
+      .filter((word) => word.length > 0)
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ')
+  );
 }

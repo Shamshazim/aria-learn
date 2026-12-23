@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Aria Learn</title>
+  <path d="M14 14 L22 22 L42 22 L50 14 L50 40 C50 52 42 58 32 58 C22 58 14 52 14 40 Z" fill="#7c5ce0"/>
+  <circle cx="24" cy="32" r="8" fill="#fff"/>
+  <circle cx="40" cy="32" r="8" fill="#fff"/>
+  <circle cx="25" cy="33" r="3.5" fill="#241f1b"/>
+  <circle cx="39" cy="33" r="3.5" fill="#241f1b"/>
+  <path d="M29 41 L32 46 L35 41 Z" fill="#f5a524"/>
+</svg>
