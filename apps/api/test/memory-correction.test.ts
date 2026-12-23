@@ -212,10 +212,13 @@ suite('P3-06 the memory correction path', () => {
 
   it("cannot reach a sibling's memory through another child, or anyone else's child", async () => {
     const theirs = await preference('Loves trains.', OTHER_STUDENT_ID);
-    const sibling = correct({ targetKind: 'fact', targetId: theirs.id, action: 'retract' });
-    const random = correct({ targetKind: 'fact', targetId: RANDOM_ID, action: 'retract' });
-    await expect(sibling).rejects.toBeInstanceOf(NotFoundError);
-    await expect(random).rejects.toBeInstanceOf(NotFoundError);
+    // Awaited as each starts: two in flight let one reject unhandled, failing the whole run.
+    await expect(
+      correct({ targetKind: 'fact', targetId: theirs.id, action: 'retract' }),
+    ).rejects.toBeInstanceOf(NotFoundError);
+    await expect(
+      correct({ targetKind: 'fact', targetId: RANDOM_ID, action: 'retract' }),
+    ).rejects.toBeInstanceOf(NotFoundError);
     await expect(
       service().correct({
         parentId: '00000000-0000-4000-8000-0000000009aa',
