@@ -1,5 +1,6 @@
 import type { TutorInputEvent, TutorMove } from '@aria/shared';
 
+import type { ReadingTurnService } from '@/services/reading/reading-turn.service';
 import type { CrisisTurnService } from '@/services/tutor/crisis-turn.service';
 import type { TutorService } from '@/services/tutor/tutor.service';
 
@@ -17,6 +18,8 @@ export async function turnMoves(
   services: Readonly<{
     crisis: Pick<CrisisTurnService, 'handle'>;
     tutor: Pick<TutorService, 'handle'>;
+    /** P4-04: a final that answers a read-aloud is assessed, never graded as an answer. */
+    reading?: Pick<ReadingTurnService, 'answer'>;
   }>,
   studentId: string,
   event: TutorInputEvent,
@@ -24,5 +27,7 @@ export async function turnMoves(
 ): Promise<readonly TutorMove[]> {
   const crisis = await services.crisis.handle(studentId, event);
   if (crisis !== null) return crisis;
+  const reading = (await services.reading?.answer(studentId, event)) ?? null;
+  if (reading !== null) return reading;
   return services.tutor.handle(studentId, event, signal);
 }

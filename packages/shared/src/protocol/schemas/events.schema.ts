@@ -102,6 +102,28 @@ export const speechFinalEventSchema = event('SPEECH_FINAL', {
     )
     .max(5)
     .optional(),
+  /**
+   * P4-04: when the child was reading a passage aloud, what the recogniser timed — each word,
+   * the time actually spent reading, and whether the voice was the expected child's. The
+   * assessment aligns these against the passage; a final without them is assessed as nothing
+   * read, never guessed at. The recogniser is never given the passage (P2-09).
+   */
+  reading: z
+    .strictObject({
+      words: z
+        .array(
+          z.strictObject({
+            text: z.string().min(1).max(64),
+            startMs: z.number().int().nonnegative(),
+            endMs: z.number().int().nonnegative(),
+            confidence: z.number().min(0).max(1),
+          }),
+        )
+        .max(600),
+      onTaskMs: z.number().int().nonnegative().max(600_000),
+      speaker: z.enum(['expected', 'uncertain']),
+    })
+    .optional(),
 });
 
 /** No response inside the age-appropriate window. The window is a policy, not a protocol value. */
