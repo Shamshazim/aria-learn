@@ -24,6 +24,7 @@ import { createArrivalService } from '@/services/arrival/arrival.service';
 import type { ClassOption } from '@/services/arrival/classes.service';
 import { createArrivalContextLoader } from '@/services/arrival/context.loader';
 import { createMoveFactory } from '@/services/moves/move-factory';
+import type { ReadingTurnService } from '@/services/reading/reading-turn.service';
 import { createEndService } from '@/services/session/end.service';
 import { createResumeService } from '@/services/session/resume.service';
 import { createSessionService } from '@/services/session/session.service';
@@ -35,6 +36,7 @@ import type { createTutorService } from '@/services/tutor/tutor.service';
 import type { Student } from '@/types/student';
 
 import { createIdentityRuntime, type IdentityRuntime } from './identity.runtime';
+import { buildReadingTurn } from './reading.runtime';
 import { buildWritingController } from './writing.runtime';
 
 import type { MemoryRuntime } from './memory.runtime';
@@ -75,9 +77,10 @@ export function buildPhase1Controllers(runtime: ControllerRuntime): Readonly<{
   });
   const arrival = buildArrival(runtime, runtime.gate);
   const serialize = createSessionTurnQueue();
+  const reading = buildReadingTurn(runtime.deps, runtime.repositories, runtime.graph, runtime.gate);
   const turn = (studentId: string, request: TurnRequest, signal?: AbortSignal) =>
     serialize(request.sessionId ?? request.event.sessionId ?? 'missing', () =>
-      turnResponse({ ...runtime, end: lifecycle.end }, studentId, request, signal),
+      turnResponse({ ...runtime, end: lifecycle.end, reading }, studentId, request, signal),
     );
   // Through the same queue as turns: a check-in must not race the answer it interrupts.
   const engagement = (studentId: string, request: EngagementRequest) =>
@@ -204,7 +207,7 @@ function buildArrival(
 }
 
 type TurnRuntime = ControllerRuntime &
-  Readonly<{ end: ReturnType<typeof createEndService>['end'] }>;
+  Readonly<{ end: ReturnType<typeof createEndService>['end']; reading?: ReadingTurnService }>;
 
 async function turnResponse(
   runtime: TurnRuntime,

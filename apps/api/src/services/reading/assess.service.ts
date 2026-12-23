@@ -50,6 +50,8 @@ export type ReadingOutcome = Readonly<{
   /** The one pattern two or more misses share, for a single hint; null when none repeats. */
   sharedMiss: string | null;
   mastered: readonly string[];
+  /** The alignment, so the move after it can name a word read well or a sentence to retry. */
+  aligned: ReadingAssessment['aligned'];
 }>;
 
 export type AssessDeps = Readonly<{
@@ -108,6 +110,7 @@ async function onReadAloudFinal(deps: AssessDeps, input: ReadAloudInput): Promis
     confidence: assessment.confidence.level,
     attribution: assessed.attribution,
     sharedMiss: sharedMissPattern(assessed.attribution),
+    aligned: assessment.aligned,
   };
 }
 
