@@ -28,6 +28,7 @@ const DEFAULT_FACE: SubjectFace = {
  *
  * "English Writing" contains both "writ" and "english", and it is a writing class, so writing
  * is tested first. "Math Adventures" is maths and should look like it, but with its own face.
+ * "History-Social Science" contains "science", so history is tested before science.
  */
 const RULES: readonly Readonly<{ test: RegExp; face: SubjectFace }>[] = [
   {
@@ -52,10 +53,6 @@ const RULES: readonly Readonly<{ test: RegExp; face: SubjectFace }>[] = [
     face: { emoji: '📖', tint: '#fdece4', edge: '#ee7a3c', note: 'Stories, sounds and new words.' },
   },
   {
-    test: /science|biolog|chemis|physic/u,
-    face: { emoji: '🔬', tint: '#e3f5ea', edge: '#3d9e63', note: 'How the world actually works.' },
-  },
-  {
     test: /histor|social|geograph/u,
     face: {
       emoji: '🌍',
@@ -63,6 +60,10 @@ const RULES: readonly Readonly<{ test: RegExp; face: SubjectFace }>[] = [
       edge: '#c79218',
       note: 'People, places and what happened.',
     },
+  },
+  {
+    test: /science|biolog|chemis|physic/u,
+    face: { emoji: '🔬', tint: '#e3f5ea', edge: '#3d9e63', note: 'How the world actually works.' },
   },
   {
     test: /art|music|draw/u,
