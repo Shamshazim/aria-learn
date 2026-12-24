@@ -1,0 +1,93 @@
+/*
+ * P4-08: the passage reader. Early band reads big, three or four words to a line; middle reads
+ * at a comfortable book size; senior is plain text. The highlight is a hint for the eyes: the
+ * word the child is on gets a soft band behind it and an underline, and words already read
+ * fade a little. Nothing is ever marked wrong here.
+ */
+.passage-reader {
+  border-left: 0.1875rem solid var(--session-violet);
+  margin: 1.25rem 0 0;
+  padding-left: 1rem;
+}
+
+.passage-reader__title {
+  color: var(--session-ink-soft);
+  font-size: 0.875rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.passage-reader__text {
+  line-height: 1.65;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.passage-word {
+  border-radius: 0.375rem;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.passage-word[data-word='read'] {
+  color: var(--session-ink-soft);
+}
+
+.passage-word[data-word='current'] {
+  background: color-mix(in srgb, var(--session-amber) 35%, transparent);
+  box-shadow: 0 0 0 0.125rem color-mix(in srgb, var(--session-amber) 35%, transparent);
+  text-decoration: underline 0.125em var(--session-violet-deep);
+  text-underline-offset: 0.25em;
+}
+
+/* Reduced motion: no sliding between words; the underline alone marks the place. */
+.passage-reader[data-motion='reduced'] .passage-word {
+  transition: none;
+}
+
+.passage-reader[data-motion='reduced'] .passage-word[data-word='current'] {
+  background: none;
+  box-shadow: none;
+}
+
+.passage-reader--early {
+  border-left: 0;
+  margin: 0;
+  padding: 0;
+  text-align: center;
+}
+
+/* Measured in the big text's own width, so a line holds three or four short words. */
+.passage-reader--early .passage-reader__text {
+  font-family: var(--session-display-font);
+  margin-inline: auto;
+  max-inline-size: 16ch;
+  font-size: clamp(2rem, 6vw, 2.75rem);
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+}
+
+.passage-reader--middle .passage-reader__text {
+  font-size: 1.375rem;
+  line-height: 1.7;
+}
+
+.passage-reader--senior {
+  border-left-width: 0.125rem;
+}
+
+.passage-reader--senior .passage-reader__text {
+  font-size: 1.0625rem;
+}
+
+.early-listen-read {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: center;
+}
+
+.early-listen-read .early-listen {
+  font-size: 4rem;
+  padding: 0.5rem;
+}

@@ -2,6 +2,8 @@ import type { Band, MoveContent, TutorMove } from '@aria/shared';
 
 import { AriaOwl, type OwlMood } from '@/features/session/components/AriaOwl';
 import { SessionIcon } from '@/features/session/components/SessionIcon';
+import { isReadAloud } from '@/features/session/model/read-aloud';
+import { PassageReader } from '@/features/session/render/renderers/shared/PassageReader';
 
 export function MoveCard(props: { band: Band; move: TutorMove }): React.JSX.Element {
   return (
@@ -23,14 +25,21 @@ export function MoveCard(props: { band: Band; move: TutorMove }): React.JSX.Elem
       )}
       <div className="move-content">
         {props.move.display.map((content, index) => (
-          <DisplayContent content={content} key={`${content.type}-${String(index)}`} />
+          <DisplayContent
+            band={props.band}
+            content={content}
+            following={isReadAloud(props.move)}
+            key={`${content.type}-${String(index)}`}
+          />
         ))}
       </div>
     </article>
   );
 }
 
-function DisplayContent(props: { content: MoveContent }): React.JSX.Element | null {
+type DisplayProps = Readonly<{ band: Band; content: MoveContent; following: boolean }>;
+
+function DisplayContent(props: DisplayProps): React.JSX.Element | null {
   switch (props.content.type) {
     case 'text':
       return <p>{props.content.body}</p>;
@@ -39,7 +48,14 @@ function DisplayContent(props: { content: MoveContent }): React.JSX.Element | nu
     case 'visual':
       return <VisualContent content={props.content} />;
     case 'passage':
-      return <blockquote>{props.content.body}</blockquote>;
+      return (
+        <PassageReader
+          band={props.band}
+          body={props.content.body}
+          following={props.following}
+          title={props.content.title}
+        />
+      );
     case 'workpad':
       // In answer mode the input surface draws the pad with its prompt; here would be twice.
       if (props.content.mode === 'answer') return null;

@@ -12,6 +12,8 @@ export type LiveVoice = Readonly<{
   transcript: string;
   /** What she last heard the child say. */
   heard: string;
+  /** P4-08: the child's words so far in what they are saying now, for the reading highlight. */
+  hearing: string;
   speaking: boolean;
 }>;
 
@@ -19,5 +21,6 @@ export const NO_LIVE_VOICE: LiveVoice = {
   talks: false,
   transcript: '',
   heard: '',
+  hearing: '',
   speaking: false,
 };

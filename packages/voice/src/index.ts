@@ -8,7 +8,7 @@ export { proportion } from './golden';
 export { evaluatePhase2Exit } from './phase2-exit';
 export { createPreSynthesisTracker } from './pre-synthesis';
 export { decideInterruption, resumeAtSentence } from './interruption';
-export { assessOralReading } from './reading';
+export { assessOralReading, normalizeReadingWord, readingWords } from './reading';
 export { spokenForm } from './spoken-form';
 export { hasProsody, stripProsody } from './prosody/markers';
 export { applyPronunciation, NO_PRONUNCIATION_HINTS } from './pronunciation/names';

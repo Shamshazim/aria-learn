@@ -79,6 +79,7 @@ describe('the session card beside a talking voice', () => {
     talks: true,
     transcript: 'Think about the ones digit. Is it five or more?',
     heard: '',
+    hearing: '',
     speaking: true,
   };
 

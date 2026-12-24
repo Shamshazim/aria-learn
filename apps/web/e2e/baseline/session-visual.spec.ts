@@ -38,6 +38,13 @@ for (const [band, route] of Object.entries(BAND_ROUTES)) {
     await expect(page).toHaveScreenshot(`${band}-wrong.png`, { animations: 'disabled' });
   });
 
+  test(`${band} read-aloud passage baseline`, async ({ page }) => {
+    await signedInChild(page);
+    await page.goto(`${route}?scenario=read-aloud`);
+    await page.locator('.passage-reader').waitFor();
+    await expect(page).toHaveScreenshot(`${band}-read-aloud.png`, { animations: 'disabled' });
+  });
+
   test(`${band} end card baseline`, async ({ page }) => {
     await signedInChild(page);
     await page.goto(`${route}?scenario=first-visit`);

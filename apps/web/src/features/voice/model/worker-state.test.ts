@@ -58,6 +58,14 @@ describe('what the worker tells the screen', () => {
     );
   });
 
+  it("keeps the child's words so far, each draft replacing the last (P4-08)", () => {
+    const drafts = applyAll([
+      { kind: 'HEARING', text: 'the cat' },
+      { kind: 'HEARING', text: 'the cat sat' },
+    ]);
+    expect(drafts.state).toMatchObject({ hearing: 'the cat sat', heard: '' });
+  });
+
   it('builds a transcript of the current turn and starts over when she speaks again', () => {
     const turn = applyAll([
       { kind: 'AGENT_STATE', state: 'speaking' },

@@ -28,8 +28,8 @@ export function assessOralReading(
     speaker: 'expected' | 'uncertain';
   }>,
 ): ReadingAssessment {
-  const reference = words(input.passage);
-  const hypothesis = input.words.map((word) => normalize(word.text));
+  const reference = readingWords(input.passage);
+  const hypothesis = input.words.map((word) => normalizeReadingWord(word.text));
   const aligned = align(reference, hypothesis, input.words);
   const wordsCorrect = aligned.filter((word) => word.result === 'correct').length;
   const minutes = Math.max(input.onTaskMs / 60_000, 1 / 60);
@@ -168,11 +168,16 @@ function assessmentConfidence(
   return Math.min(1, mean * coverage);
 }
 
-function words(text: string): readonly string[] {
-  return text.split(/\s+/u).map(normalize).filter(Boolean);
+/**
+ * The words of a passage as the assessment compares them. Exported so the screen's reading
+ * highlight (P4-08) follows the child by the same rule the grade is made by, not a copy of it.
+ */
+export function readingWords(text: string): readonly string[] {
+  return text.split(/\s+/u).map(normalizeReadingWord).filter(Boolean);
 }
 
-function normalize(text: string): string {
+/** One word, lower-cased, with everything but letters, digits and apostrophes removed. */
+export function normalizeReadingWord(text: string): string {
   return text.toLocaleLowerCase().replace(/[^a-z0-9']/gu, '');
 }
 
