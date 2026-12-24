@@ -10,6 +10,7 @@ const SCENARIOS = {
   fatigue: 'Welcome back. We can continue here.',
   'first-visit': 'What is four plus three?',
   interruption: 'You explained your idea clearly.',
+  'read-aloud': 'Read this to me.',
   'returning-child': 'That is a thoughtful question. Let us look together.',
   silence: 'Take your time. Tell me when you are ready.',
 } as const;

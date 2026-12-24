@@ -48,14 +48,9 @@ export function applyWorkerState(
       input.onAgentState?.('listening');
       return;
     case 'CAPTION':
-      input.setState((current) => ({
-        ...current,
-        caption: state.text,
-        transcript: current.transcript === '' ? state.text : `${current.transcript} ${state.text}`,
-      }));
-      return;
     case 'HEARD':
-      input.setState((current) => ({ ...current, heard: state.text }));
+    case 'HEARING':
+      applyWords(state, input.setState);
       return;
     case 'AGENT_STATE':
       input.setState((current) => ({
@@ -76,6 +71,28 @@ export function applyWorkerState(
     default:
       return assertNever(state);
   }
+}
+
+type WordsState = Extract<VoiceWorkerState, { kind: 'CAPTION' | 'HEARD' | 'HEARING' }>;
+
+/** Words either side said: Aria's sentence for the caption, the child's for "You" and reading. */
+function applyWords(
+  state: WordsState,
+  setState: React.Dispatch<React.SetStateAction<VoiceState>>,
+): void {
+  if (state.kind === 'HEARD') {
+    setState((current) => ({ ...current, heard: state.text }));
+    return;
+  }
+  if (state.kind === 'HEARING') {
+    setState((current) => ({ ...current, hearing: state.text }));
+    return;
+  }
+  setState((current) => ({
+    ...current,
+    caption: state.text,
+    transcript: current.transcript === '' ? state.text : `${current.transcript} ${state.text}`,
+  }));
 }
 
 export function statusWhenReady(room: Room, enabled: boolean): VoiceState['status'] {

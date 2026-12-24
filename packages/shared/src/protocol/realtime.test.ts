@@ -3,6 +3,14 @@ import { describe, expect, it } from 'vitest';
 import { voiceClientEventSchema, voiceWorkerStateSchema } from './realtime';
 
 describe('voice client control events', () => {
+  it('carries the child\'s words so far for the passage reader, never empty (P4-08)', () => {
+    expect(voiceWorkerStateSchema.parse({ kind: 'HEARING', text: 'the cat' })).toEqual({
+      kind: 'HEARING',
+      text: 'the cat',
+    });
+    expect(voiceWorkerStateSchema.safeParse({ kind: 'HEARING', text: '' }).success).toBe(false);
+  });
+
   it('requires a generation id to stop audio and bounds acknowledgement cursors', () => {
     expect(voiceClientEventSchema.safeParse({ kind: 'STOP' }).success).toBe(false);
     expect(voiceClientEventSchema.parse({ kind: 'STOP', generationId: 'generation-1' })).toEqual({

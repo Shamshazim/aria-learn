@@ -91,6 +91,13 @@ export const voiceWorkerStateSchema = z.discriminatedUnion('kind', [
   /** What Aria heard the child say, so the screen shows the microphone is working. */
   z.strictObject({ kind: z.literal('HEARD'), text: z.string().min(1).max(2_000) }),
   /**
+   * P4-08: the child's words so far, while they are still talking — the recogniser's draft of
+   * this utterance, replaced by each newer draft. The passage reader follows it with a
+   * highlight for the eyes. It goes to the screen only: nothing is graded or stored from a
+   * draft, and the passage is never sent the other way (P2-09).
+   */
+  z.strictObject({ kind: z.literal('HEARING'), text: z.string().min(1).max(2_000) }),
+  /**
    * Aria started or stopped talking, or is thinking. The screen's "Aria is explaining" /
    * "Your turn" line follows the voice rather than guessing from the last move, and a new
    * `speaking` starts a fresh transcript of what she is saying.

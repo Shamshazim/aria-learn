@@ -172,9 +172,10 @@ function useLiveVoice(
       talks: voice.talks,
       transcript: voice.transcript,
       heard: voice.heard,
+      hearing: voice.hearing,
       speaking: voice.speaking,
     }),
-    [voice.heard, voice.speaking, voice.talks, voice.transcript],
+    [voice.heard, voice.hearing, voice.speaking, voice.talks, voice.transcript],
   );
 }
 

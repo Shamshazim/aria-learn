@@ -8,6 +8,7 @@ import type { AcknowledgementGate } from '@/session/acknowledgement-gate';
 import { createAcknowledgementGate } from '@/session/acknowledgement-gate';
 import type { AriaAgentSession } from '@/session/agent-session';
 import { createEventValidator } from '@/session/event-validator';
+import { bindHearing } from '@/session/hearing';
 import { toVoiceMetric } from '@/session/metrics';
 import type { MoveStream } from '@/session/move-stream';
 import type { SilenceTimer } from '@/session/silence-timer';
@@ -39,6 +40,7 @@ export function bindVoiceEvents(input: VoiceEventBindings): AcknowledgementGate 
     });
   });
   bindAgentState(input);
+  bindHearing(input.session, input.localParticipant);
   input.session.on(AgentSessionEventTypes.MetricsCollected, (event) => {
     const metric = toVoiceMetric(event.metrics);
     if (metric === null) return;

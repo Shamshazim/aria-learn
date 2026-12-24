@@ -61,13 +61,6 @@
   text-align: center;
 }
 
-.move-card blockquote {
-  border-left: 0.1875rem solid var(--session-violet);
-  line-height: 1.65;
-  margin: 1.25rem 0 0;
-  padding-left: 1rem;
-}
-
 .workpad-prompt {
   border: 0.0625rem solid var(--session-line);
   border-radius: var(--session-radius-small);

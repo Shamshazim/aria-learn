@@ -52,7 +52,7 @@ function movesFor(
     case 'ARRIVED':
       return arrivalMoves(make);
     case 'SUBJECT_CHOSEN':
-      return teachingMoves(make);
+      return subjectMoves(event.subjectId, make);
     case 'ANSWER':
       return answerMoves(make, event, nextAnswerAttempt);
     case 'QUESTION':
@@ -190,6 +190,25 @@ function teachingMoves(make: MakeMove): readonly TutorMove[] {
           ],
         },
       ],
+    }),
+  ];
+}
+
+/** P4-08: the scenario that puts a passage up to be read aloud, for the reader's baselines. */
+const READ_ALOUD_SUBJECT = 'read-aloud';
+
+function subjectMoves(subjectId: string, make: MakeMove): readonly TutorMove[] {
+  return subjectId === READ_ALOUD_SUBJECT ? readAloudMoves(make) : teachingMoves(make);
+}
+
+function readAloudMoves(make: MakeMove): readonly TutorMove[] {
+  return [
+    make({
+      ...speechMove('LISTEN', 'Read this to me.'),
+      skillId: 'PH.CVC.SHORT_A',
+      purpose: 'read_aloud',
+      expects: 'speech',
+      display: [{ type: 'passage', body: 'Sam has a cat. The cat sat on a mat. Sam pats the cat.' }],
     }),
   ];
 }

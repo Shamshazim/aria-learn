@@ -27,6 +27,11 @@ export type VoiceState = Readonly<{
   transcript: string;
   /** What she heard the child say, so the screen shows the microphone is working. */
   heard: string;
+  /**
+   * P4-08: the child's words so far in what they are saying now, draft by draft — what the
+   * passage reader's highlight follows. Empty until the worker has heard something.
+   */
+  hearing: string;
   /** True where a realtime model is Aria's voice, so the screen answers through it. */
   talks: boolean;
   /** True while Aria is talking, from the worker; the status line follows this. */
@@ -44,6 +49,7 @@ export const INITIAL_VOICE_STATE: VoiceState = {
   caption: '',
   transcript: '',
   heard: '',
+  hearing: '',
   talks: false,
   speaking: false,
   blocker: null,

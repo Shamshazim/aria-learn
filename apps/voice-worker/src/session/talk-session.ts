@@ -3,6 +3,7 @@ import { voice, type JobContext } from '@livekit/agents';
 import type { VoiceBrief } from '@aria/shared';
 
 import type { VoiceWorkerConfig } from '@/config';
+import { bindHearing } from '@/session/hearing';
 import type { S2SConfig } from '@/session/s2s-config';
 import { bindS2SEvents } from '@/session/s2s-events';
 import { createRealtimeModel } from '@/session/s2s-model';
@@ -66,6 +67,7 @@ export async function runTalkVoiceAgent(
       interruption: { enabled: true, mode: 'adaptive', minDuration: 300, minWords: 1 },
     },
   });
+  bindHearing(session, localParticipant);
   const finish = (): void => {
     runtime.silence.stop();
     void job.room.disconnect();

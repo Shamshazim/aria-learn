@@ -8,6 +8,7 @@ import { SessionControls } from '@/features/session/components/SessionControls';
 import { TutorStatus } from '@/features/session/components/TutorStatus';
 import type { TutorSession } from '@/features/session/hooks/useTutorSession';
 import { NO_LIVE_VOICE, type LiveVoice } from '@/features/session/model/live-voice';
+import { ReadingHearingContext } from '@/features/session/model/reading-context';
 import { composeScreen } from '@/features/session/model/screen-composition';
 import type { SessionState } from '@/features/session/model/session-state';
 import type { VoiceAvailability } from '@/features/session/model/voice-availability';
@@ -77,7 +78,9 @@ export function LayoutContent(props: LayoutProps): React.JSX.Element {
         />
       )}
       <section className="session-card">
-        <CurrentMove {...props} />
+        <ReadingHearingContext.Provider value={props.live?.hearing ?? ''}>
+          <CurrentMove {...props} />
+        </ReadingHearingContext.Provider>
       </section>
       <SessionControls
         band={state.band}
